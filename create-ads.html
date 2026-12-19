@@ -8,8 +8,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5;--line:#1e2f4d}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
-.topbar{background:#0A1428;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
-.logo{font-size:22px;font-weight:900}.logo span{color:var(--accent)}
+.topbar{background:#0A1428;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
+.logo svg{height:38px;width:38px;display:block}
 .back{color:var(--accent);font-weight:700;text-decoration:none;font-size:14px}
 .wrap{max-width:680px;margin:0 auto;padding:22px 16px 40px}
 h1{font-size:26px;line-height:1.2} h1 span{color:var(--accent)}
@@ -51,13 +52,27 @@ video{width:100%;border-radius:12px;margin-top:12px;display:none;background:#000
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted)}
+.progress-bar{height:12px;background:#060D1A;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:8px 0 6px}
+.progress-fill{height:100%;width:0%;background:var(--accent);transition:.3s}
+.check{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:13px;color:var(--muted)}
+.check input{width:auto;margin-top:2px}
+.est-box{background:#060D1A;border:1px solid var(--accent);border-radius:12px;padding:14px;margin-top:12px;text-align:center}
+.est-box b{font-size:24px;color:var(--accent);display:block}
+.est-box small{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="logo">MOVIEE<span>.co.za</span></div><a class="back" href="creator.html">← Creator Dashboard</a></div>
+<div class="topbar">
+  <a href="welcome.html" class="logo" aria-label="Moviee home">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo">
+      <path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+  </a>
+  <a class="back" href="creator.html">← Creator Dashboard</a>
+</div>
 <div class="wrap">
 <h1>Sponsored Videos for <span>App & Website Promotion</span></h1>
-<p class="sub">Send viewers to your App or Website. Create campaign, choose audience, pay, submit for approval. Moviee reviews before publishing.</p>
+<p class="sub">Send viewers to your App or Website. Enter your own budget and days. Website calculates estimated views automatically before you pay.</p>
 
 <div class="success" id="successBox">
 <div style="font-size:28px">✅</div>
@@ -66,7 +81,6 @@ th{color:var(--muted)}
 <p style="font-size:12px;color:#888;margin-top:6px">Campaign ID: <span id="adId" style="color:#fff"></span> • Ref: <span id="txnRef" style="color:#fff"></span></p>
 </div>
 
-<!-- 1 CAMPAIGN NAME -->
 <div class="card">
 <span class="step-num">STEP 1</span>
 <h3>Campaign Name</h3>
@@ -75,24 +89,24 @@ th{color:var(--muted)}
 <input id="campaign" placeholder="e.g. Capitec - Open Account July, Shein Sale">
 </div>
 
-<!-- 2 FORMAT -->
 <div class="card">
 <span class="step-num">STEP 2</span>
 <h3>Choose Advertising Format</h3>
-<p class="hint">Skippable, Non-Skippable, Banner or Sponsored Placement.</p>
+<p class="hint">Nothing is fixed. Rate per 1,000 views depends on format. Website uses your budget and this rate to calculate views.</p>
 <div class="grid2">
-<button type="button" class="opt active" id="fmtSkip" onclick="setFormat('skippable')"><b>⏩ Skippable</b><small>Viewer can skip after 5 seconds</small><span class="p">R350 / 5,000 views</span></button>
-<button type="button" class="opt" id="fmtNon" onclick="setFormat('non_skippable')"><b>🚫 Non-Skippable</b><small>Must watch full ad, no skip</small><span class="p">R1,500 / 5,000 views</span></button>
-<button type="button" class="opt" id="fmtBanner" onclick="setFormat('banner')"><b>🖼️ Banner</b><small>Image banner on home / video page</small><span class="p">R200 / 5,000 views</span></button>
-<button type="button" class="opt" id="fmtSponsored" onclick="setFormat('sponsored')"><b>📌 Sponsored Placement</b><small>Shows like a normal video in feed, labelled Sponsored</small><span class="p">R800 / 5,000 views</span></button>
+<button type="button" class="opt active" id="fmtSkip" onclick="setFormat('skippable')"><b>⏩ Skippable</b><small>Viewer can skip after 5 seconds</small><span class="p">R70 per 1,000 views</span></button>
+<button type="button" class="opt" id="fmtNon" onclick="setFormat('non_skippable')"><b>🚫 Non-Skippable</b><small>Must watch full ad, no skip</small><span class="p" id="nonRateText">R300 per 1,000 views</span></button>
+<button type="button" class="opt" id="fmtBanner" onclick="setFormat('banner')"><b>🖼️ Banner</b><small>Image banner on home / video page</small><span class="p">R40 per 1,000 views</span></button>
+<button type="button" class="opt" id="fmtSponsored" onclick="setFormat('sponsored')"><b>📌 Sponsored Placement</b><small>Shows like a normal video in feed, labelled Sponsored</small><span class="p">R160 per 1,000 views</span></button>
 </div>
-<label id="lenLabel">Ad Length (Non-Skippable only)</label>
-<select id="length" onchange="updatePrice()" disabled>
-<option value="6">6 seconds</option><option value="15">15 seconds</option><option value="30" selected>30 seconds</option>
+<label>Ad Length (Non-Skippable only)</label>
+<select id="length" onchange="updateCalc()" disabled>
+<option value="6">6 seconds - R120 per 1,000</option>
+<option value="15">15 seconds - R200 per 1,000</option>
+<option value="30" selected>30 seconds - R300 per 1,000</option>
 </select>
 </div>
 
-<!-- 3 UPLOAD -->
 <div class="card">
 <span class="step-num">STEP 3</span>
 <h3>Upload Advertisement</h3>
@@ -103,13 +117,12 @@ th{color:var(--muted)}
 <input type="file" id="videoInput" accept="video/*,image/*" style="display:none" onchange="previewAdFile(event)">
 <video id="preview" controls playsinline></video>
 <p class="note" id="videoInfo">No file uploaded yet.</p>
-<label>Ad Title — viewers will see this *</label>
+<label>Ad Title - viewers will see this *</label>
 <input id="adTitle" placeholder="e.g. Open Bank Account in 2 Minutes">
 <label>Advertising Text / Description</label>
 <textarea id="adText" placeholder="e.g. Join Capitec today. No monthly fees. Open online in 2 minutes."></textarea>
 </div>
 
-<!-- 4 DESTINATION -->
 <div class="card">
 <span class="step-num">STEP 4</span>
 <h3>Choose Destination</h3>
@@ -124,7 +137,6 @@ th{color:var(--muted)}
 <input id="destination" placeholder="https://www.capitecbank.co.za">
 </div>
 
-<!-- 5 AUDIENCE -->
 <div class="card">
 <span class="step-num">STEP 5</span>
 <h3>Select / Edit Audience</h3>
@@ -137,7 +149,7 @@ th{color:var(--muted)}
 <select id="age">
 <option>All Ages</option><option>18 - 24</option><option>25 - 34</option><option>35 - 44</option><option>45+</option>
 </select>
-<label>Interests — tap many</label>
+<label>Interests - tap many</label>
 <div class="chips" id="interestChips">
 <button type="button" class="chip" onclick="toggleChip(this)">🎵 Music</button>
 <button type="button" class="chip" onclick="toggleChip(this)">🎬 Movies</button>
@@ -152,11 +164,10 @@ th{color:var(--muted)}
 </div>
 </div>
 
-<!-- 6 CTA + PACKAGE -->
 <div class="card">
 <span class="step-num">STEP 6</span>
-<h3>Select Advertising Package — CTA Button</h3>
-<p class="hint">Creators / Advertisers choose CTA buttons. Viewer taps this button.</p>
+<h3>CTA Button, Your Budget and Duration</h3>
+<p class="hint">Creators / Advertisers choose CTA buttons. Viewer taps this button. Type your own budget and days, estimated views calculate automatically.</p>
 <div class="chips" id="ctaChips">
 <button type="button" class="chip active" onclick="pickCTA(this)">Shop Now</button>
 <button type="button" class="chip" onclick="pickCTA(this)">Learn More</button>
@@ -171,47 +182,87 @@ th{color:var(--muted)}
 <button type="button" class="chip" onclick="pickCTA(this)">Send WhatsApp Message</button>
 </div>
 
-<label>Choose number of views and price</label>
-<select id="package" onchange="updatePrice()">
-<option value="5000">5,000 views</option><option value="10000">10,000 views</option><option value="25000">25,000 views</option>
-</select>
+<label>Your Budget (R) *</label>
+<input id="budget" type="number" min="0" step="10" value="350" oninput="updateCalc()">
+<p class="note" id="minNote">Minimum budget: R200 (set by Moviee admin)</p>
+
+<label>Number of Days *</label>
+<input id="days" type="number" min="1" max="90" step="1" value="7" oninput="updateCalc()">
+
+<label>Start Date *</label>
+<input id="startDate" type="date" onchange="updateCalc()">
+
+<div class="est-box">
+<small>ESTIMATED VIEWS YOU WILL GET</small>
+<b id="estViews">5,000</b>
+<small id="estDetail">R350 at R70 per 1,000 views</small>
+</div>
+
 <div style="margin-top:12px">
 <div class="row"><span>Format</span><b id="rowType">Skippable</b></div>
-<div class="row"><span>Views</span><span id="rowViews">5,000</span></div>
+<div class="row"><span>Rate</span><span id="rowRate">R70 per 1,000 views</span></div>
+<div class="row"><span>Your Budget</span><b id="rowBudget" style="color:#00E5C0">R350</b></div>
+<div class="row"><span>Duration</span><span id="rowDays">7 days</span></div>
+<div class="row"><span>Start Date</span><span id="rowStart">-</span></div>
+<div class="row"><span>End Date</span><span id="rowEnd">-</span></div>
+<div class="row"><span>Estimated Views</span><span id="rowViews">5,000</span></div>
+<div class="row"><span>Daily View Target</span><b id="rowDaily" style="color:#00E5C0">715 views / day</b></div>
 <div class="row"><span>CTA Button</span><b id="rowCTA" style="color:#00E5C0">Shop Now</b></div>
 <div class="row" style="border:0"><b>Total to Pay</b><b id="rowTotal" style="color:#00E5C0;font-size:18px">R350</b></div>
 </div>
+<p class="note">Campaign stops automatically when budget is exhausted OR end date is reached, whichever comes first.</p>
 </div>
 
-<!-- 7 PAYMENT + SUBMIT -->
 <div class="card">
 <span class="step-num">STEP 7</span>
-<h3>Payment</h3>
+<h3>Payment and Unfulfilled Views</h3>
 <p class="hint">Pay using available payment methods.</p>
-<div class="pay-row">
+
+<label>If we cannot deliver all estimated views by end date, choose one:</label>
+<div class="grid2">
+<button type="button" class="opt active" id="policyRefund" onclick="setPolicy('refund')"><b>💵 Refund</b><small>Refund money for unfulfilled views</small></button>
+<button type="button" class="opt" id="policyExtend" onclick="setPolicy('extend')"><b>📅 Extend Free</b><small>Extend campaign days for free until views delivered</small></button>
+</div>
+
+<div class="pay-row" style="margin-top:12px">
 <button type="button" class="pay-opt active" onclick="setPay(this,'Capitec Pay')">🏦<br>Capitec Pay</button>
 <button type="button" class="pay-opt" onclick="setPay(this,'Card')">💳<br>Card</button>
 <button type="button" class="pay-opt" onclick="setPay(this,'EFT')">🧾<br>EFT</button>
 <button type="button" class="pay-opt" onclick="setPay(this,'SnapScan')">📱<br>SnapScan</button>
 </div>
+
+<div class="check">
+<input type="checkbox" id="approveCharge">
+<span>I approve paying only this exact budget amount. Moviee must not charge me extra without my approval.</span>
+</div>
+
 <button class="btn" id="payBtn" onclick="submitForApproval()">Pay R350 • Submit for Approval</button>
 <p class="note">Submit for approval: Moviee reviews the advertisement before publishing. Ad will NOT go live until approved.</p>
 </div>
 
-<!-- ANALYTICS -->
 <div class="card" id="analyticsCard">
 <span class="step-num">ANALYTICS</span>
-<h3>Performance</h3>
+<h3>Campaign Progress</h3>
 <p class="hint">CTR = Clicks ÷ Impressions × 100</p>
-<div class="stats">
+
+<label style="margin-top:0">Budget progress</label>
+<div class="progress-bar"><div class="progress-fill" id="budgetProgressFill"></div></div>
+<div class="row"><span>Budget spent</span><b id="progBudgetSpent">R0 / R0</b></div>
+<div class="row"><span>Billable views delivered</span><b id="progViewsDelivered">0 / 0</b></div>
+<div class="row"><span>Daily target</span><span id="progDaily">0 views / day</span></div>
+<div class="row"><span>Days left</span><span id="progDaysLeft">-</span></div>
+<div class="row"><span>Campaign status</span><b id="progStatus" style="color:#00E5C0">No campaign yet</b></div>
+
+<div class="stats" style="margin-top:14px">
 <div class="stat"><b id="statImp">0</b><small>Impressions</small></div>
-<div class="stat"><b id="statBill">0</b><small>Billable Views</small></div>
-<div class="stat"><b id="statComp">0</b><small>Completed Views</small></div>
+<div class="stat"><b id="statBill">0</b><small>Billable Views (charged)</small></div>
+<div class="stat"><b id="statComp">0</b><small>Completed Views (watched full)</small></div>
 <div class="stat"><b id="statSkip">0</b><small>Skipped Ads</small></div>
 <div class="stat"><b id="statClicks">0</b><small>Clicks</small></div>
 <div class="stat"><b id="statCTR">0%</b><small>CTR</small></div>
 </div>
 <div class="row" style="margin-top:10px"><span>Amount spent on advertising</span><b id="statSpent" style="color:#00E5C0">R0</b></div>
+<p class="note">Billable Views and Completed Views are recorded separately. Billable = charged to budget. Completed = watched full ad.</p>
 
 <label>Daily and Monthly Performance</label>
 <table>
@@ -220,15 +271,14 @@ th{color:var(--muted)}
 <tr><td>Last 7 Days</td><td id="wImp">0</td><td id="wClick">0</td><td id="wCTR">0%</td></tr>
 <tr><td>This Month</td><td id="mImp">0</td><td id="mClick">0</td><td id="mCTR">0%</td></tr>
 </table>
-<p class="note">Numbers update after ad is approved and starts showing. For now they stay 0 until views come in.</p>
+<p class="note">Numbers update after ad is approved and starts showing.</p>
 </div>
 
-<!-- PAYMENTS & BILLING -->
 <div class="card">
 <span class="step-num">BILLING</span>
 <h3>Payments & Billing</h3>
 <div class="row"><span>Total amount spent</span><b id="billTotal" style="color:#00E5C0">R0</b></div>
-<label>Payment History — Transaction References</label>
+<label>Payment History - Transaction References</label>
 <div id="txnList"><p class="note">No payments yet. Your transactions will appear here after you pay.</p></div>
 </div>
 
@@ -236,104 +286,236 @@ th{color:var(--muted)}
 </div>
 
 <script>
-let format='skippable', destType='website', cta='Shop Now', payMethod='Capitec Pay';
-const base={skippable:{5000:350,10000:650,25000:1500},banner:{5000:200,10000:380,25000:900},sponsored:{5000:800,10000:1500,25000:3500}};
-const nonBase={6:{5000:600,10000:1100,25000:2500},15:{5000:1000,10000:1900,25000:4500},30:{5000:1500,10000:2800,25000:6500}};
+let format='skippable', destType='website', cta='Shop Now', payMethod='Capitec Pay', policy='refund';
 function fmt(n){return Number(n).toLocaleString('en-ZA');}
-function setFormat(f){
-format=f;
-['Skip','Non','Banner','Sponsored'].forEach(x=>document.getElementById('fmt'+x).classList.remove('active'));
-if(f==='skippable')document.getElementById('fmtSkip').classList.add('active');
-if(f==='non_skippable')document.getElementById('fmtNon').classList.add('active');
-if(f==='banner')document.getElementById('fmtBanner').classList.add('active');
-if(f==='sponsored')document.getElementById('fmtSponsored').classList.add('active');
-document.getElementById('length').disabled = f!=='non_skippable';
-updatePrice();
+function getMinBudget(){
+  try{
+    let s=JSON.parse(localStorage.getItem('moviee_admin_settings')||'{}');
+    let m=parseInt(s.minBudget);
+    if(m && m>0) return m;
+  }catch(e){}
+  return 200;
 }
-function updatePrice(){
-let pkg=parseInt(document.getElementById('package').value);
-let len=parseInt(document.getElementById('length').value);
-let total = format==='non_skippable' ? nonBase[len][pkg] : base[format][pkg];
-let label = format==='skippable'?'Skippable':format==='non_skippable'?'Non-Skippable '+len+' sec':format==='banner'?'Banner':'Sponsored Placement';
-document.getElementById('rowType').textContent=label;
-document.getElementById('rowViews').textContent=fmt(pkg);
-document.getElementById('rowCTA').textContent=cta;
-document.getElementById('rowTotal').textContent='R'+fmt(total);
-document.getElementById('payBtn').textContent='Pay R'+fmt(total)+' • Submit for Approval';
-return total;
+function getRate(){
+  let len=parseInt(document.getElementById('length').value||30);
+  if(format==='skippable') return 70;
+  if(format==='banner') return 40;
+  if(format==='sponsored') return 160;
+  if(format==='non_skippable'){
+    if(len===6) return 120;
+    if(len===15) return 200;
+    return 300;
+  }
+  return 70;
+}
+function getDates(){
+  let days=parseInt(document.getElementById('days').value||0);
+  let startVal=document.getElementById('startDate').value;
+  let start=startVal?new Date(startVal+'T00:00:00'):new Date();
+  let end=new Date(start);
+  if(days>0) end.setDate(end.getDate()+days-1);
+  return {days:days,start:start,end:end};
+}
+function calcValues(){
+  let budget=parseFloat(document.getElementById('budget').value||0);
+  if(isNaN(budget)||budget<0) budget=0;
+  let rate=getRate();
+  let est=rate>0?Math.floor(budget/rate*1000):0;
+  let d=getDates();
+  let daily=d.days>0?Math.ceil(est/d.days):0;
+  return {budget:budget,rate:rate,est:est,days:d.days,start:d.start,end:d.end,daily:daily};
+}
+function updateCalc(){
+  let v=calcValues();
+  let len=parseInt(document.getElementById('length').value||30);
+  if(format==='non_skippable') document.getElementById('nonRateText').textContent='R'+v.rate+' per 1,000 views';
+  let label=format==='skippable'?'Skippable':format==='non_skippable'?'Non-Skippable '+len+' sec':format==='banner'?'Banner':'Sponsored Placement';
+  document.getElementById('rowType').textContent=label;
+  document.getElementById('rowRate').textContent='R'+v.rate+' per 1,000 views';
+  document.getElementById('rowBudget').textContent='R'+fmt(v.budget);
+  document.getElementById('rowDays').textContent=v.days+' days';
+  document.getElementById('rowStart').textContent=v.start.toLocaleDateString('en-ZA');
+  document.getElementById('rowEnd').textContent=v.days>0?v.end.toLocaleDateString('en-ZA'):'-';
+  document.getElementById('rowViews').textContent=fmt(v.est);
+  document.getElementById('rowDaily').textContent=fmt(v.daily)+' views / day';
+  document.getElementById('rowCTA').textContent=cta;
+  document.getElementById('rowTotal').textContent='R'+fmt(v.budget);
+  document.getElementById('estViews').textContent=fmt(v.est);
+  document.getElementById('estDetail').textContent='R'+fmt(v.budget)+' at R'+v.rate+' per 1,000 views • '+v.days+' days • '+fmt(v.daily)+' per day';
+  document.getElementById('payBtn').textContent='Pay R'+fmt(v.budget)+' • Submit for Approval';
+  document.getElementById('minNote').textContent='Minimum budget: R'+fmt(getMinBudget())+' (set by Moviee admin)';
+  return v;
+}
+function updatePrice(){return updateCalc();}
+function setFormat(f){
+  format=f;
+  ['Skip','Non','Banner','Sponsored'].forEach(x=>document.getElementById('fmt'+x).classList.remove('active'));
+  if(f==='skippable')document.getElementById('fmtSkip').classList.add('active');
+  if(f==='non_skippable')document.getElementById('fmtNon').classList.add('active');
+  if(f==='banner')document.getElementById('fmtBanner').classList.add('active');
+  if(f==='sponsored')document.getElementById('fmtSponsored').classList.add('active');
+  document.getElementById('length').disabled=f!=='non_skippable';
+  updateCalc();
 }
 function pickCTA(el){
-document.querySelectorAll('#ctaChips .chip').forEach(c=>c.classList.remove('active'));
-el.classList.add('active'); cta=el.textContent.trim(); updatePrice();
+  document.querySelectorAll('#ctaChips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); cta=el.textContent.trim(); updateCalc();
 }
 function toggleChip(el){el.classList.toggle('active');}
+function setPolicy(p){
+  policy=p;
+  document.getElementById('policyRefund').classList.toggle('active',p==='refund');
+  document.getElementById('policyExtend').classList.toggle('active',p==='extend');
+}
 function setDest(d){
-destType=d;
-['Web','Play','App','Wa'].forEach(x=>document.getElementById('dest'+x).classList.remove('active'));
-let label=document.getElementById('destLabel'), inp=document.getElementById('destination');
-if(d==='website'){document.getElementById('destWeb').classList.add('active');label.textContent='Website URL *';inp.placeholder='https://www.yourshop.co.za';}
-if(d==='playstore'){document.getElementById('destPlay').classList.add('active');label.textContent='Google Play Store Link *';inp.placeholder='https://play.google.com/store/apps/details?id=...';}
-if(d==='appstore'){document.getElementById('destApp').classList.add('active');label.textContent='Apple App Store Link *';inp.placeholder='https://apps.apple.com/...';}
-if(d==='whatsapp'){document.getElementById('destWa').classList.add('active');label.textContent='WhatsApp Number *';inp.placeholder='+27 82 123 4567';}
+  destType=d;
+  ['Web','Play','App','Wa'].forEach(x=>document.getElementById('dest'+x).classList.remove('active'));
+  let label=document.getElementById('destLabel'), inp=document.getElementById('destination');
+  if(d==='website'){document.getElementById('destWeb').classList.add('active');label.textContent='Website URL *';inp.placeholder='https://www.yourshop.co.za';}
+  if(d==='playstore'){document.getElementById('destPlay').classList.add('active');label.textContent='Google Play Store Link *';inp.placeholder='https://play.google.com/store/apps/details?id=...';}
+  if(d==='appstore'){document.getElementById('destApp').classList.add('active');label.textContent='Apple App Store Link *';inp.placeholder='https://apps.apple.com/...';}
+  if(d==='whatsapp'){document.getElementById('destWa').classList.add('active');label.textContent='WhatsApp Number *';inp.placeholder='+27 82 123 4567';}
 }
 function setPay(el,m){document.querySelectorAll('.pay-opt').forEach(x=>x.classList.remove('active'));el.classList.add('active');payMethod=m;}
 function previewAdFile(e){
-let f=e.target.files[0]; if(!f)return;
-document.getElementById('videoInfo').textContent='File: '+f.name+' • '+(f.size/1024/1024).toFixed(1)+' MB';
-if(f.type.startsWith('video')){
-let v=document.getElementById('preview'); v.src=URL.createObjectURL(f); v.style.display='block';
-v.onloadedmetadata=()=>{document.getElementById('videoInfo').textContent='Video: '+f.name+' • '+Math.round(v.duration)+' seconds';};
-}
+  let f=e.target.files[0]; if(!f)return;
+  document.getElementById('videoInfo').textContent='File: '+f.name+' • '+(f.size/1024/1024).toFixed(1)+' MB';
+  if(f.type.startsWith('video')){
+    let v=document.getElementById('preview'); v.src=URL.createObjectURL(f); v.style.display='block';
+    v.onloadedmetadata=()=>{document.getElementById('videoInfo').textContent='Video: '+f.name+' • '+Math.round(v.duration)+' seconds';};
+  }
 }
 function getInterests(){
-let arr=[]; document.querySelectorAll('#interestChips .chip.active').forEach(c=>arr.push(c.textContent.trim())); return arr;
+  let arr=[]; document.querySelectorAll('#interestChips .chip.active').forEach(c=>arr.push(c.textContent.trim())); return arr;
 }
-function calcCTR(clicks,imp){return imp>0 ? ((clicks/imp)*100).toFixed(2)+'%' : '0%';}
+function calcCTR(clicks,imp){return imp>0?((clicks/imp)*100).toFixed(2)+'%':'0%';}
+function campaignStatus(ad){
+  if(!ad) return 'No campaign yet';
+  let now=new Date();
+  let end=ad.endDate?new Date(ad.endDate):null;
+  let spent=ad.spent||0;
+  let budget=ad.budget||ad.price||0;
+  if(end && now>end) return 'Stopped: End date reached';
+  if(budget>0 && spent>=budget) return 'Stopped: Budget exhausted';
+  if(ad.status==='pending_review') return 'Pending Review';
+  if(ad.status==='active') return 'Active';
+  return ad.status||'Pending Review';
+}
 function loadAnalytics(){
-let ads=JSON.parse(localStorage.getItem('moviee_ads')||'[]');
-let totalSpent=0, imp=0, bill=0, comp=0, skip=0, clicks=0;
-ads.forEach(a=>{totalSpent+=a.price||0; imp+=a.impressions||0; bill+=a.billable||0; comp+=a.completed||0; skip+=a.skipped||0; clicks+=a.clicks||0;});
-document.getElementById('statImp').textContent=fmt(imp);
-document.getElementById('statBill').textContent=fmt(bill);
-document.getElementById('statComp').textContent=fmt(comp);
-document.getElementById('statSkip').textContent=fmt(skip);
-document.getElementById('statClicks').textContent=fmt(clicks);
-document.getElementById('statCTR').textContent=calcCTR(clicks,imp);
-document.getElementById('statSpent').textContent='R'+fmt(totalSpent);
-document.getElementById('billTotal').textContent='R'+fmt(totalSpent);
-document.getElementById('dImp').textContent=fmt(imp); document.getElementById('dClick').textContent=fmt(clicks); document.getElementById('dCTR').textContent=calcCTR(clicks,imp);
-document.getElementById('wImp').textContent=fmt(imp); document.getElementById('wClick').textContent=fmt(clicks); document.getElementById('wCTR').textContent=calcCTR(clicks,imp);
-document.getElementById('mImp').textContent=fmt(imp); document.getElementById('mClick').textContent=fmt(clicks); document.getElementById('mCTR').textContent=calcCTR(clicks,imp);
-let list=document.getElementById('txnList');
-if(ads.length===0){list.innerHTML='<p class="note">No payments yet. Your transactions will appear here after you pay.</p>';}
-else{
-list.innerHTML=ads.map(a=>'<div class="txn"><b>'+a.txnRef+'</b> • R'+fmt(a.price)+' • '+a.payMethod+'<br><span style="color:#B0B8C5">'+a.campaign+' • '+a.status+' • '+new Date(a.date).toLocaleDateString('en-ZA')+'</span></div>').join('');
-}
+  let ads=JSON.parse(localStorage.getItem('moviee_ads')||'[]');
+  let totalSpent=0, imp=0, bill=0, comp=0, skip=0, clicks=0;
+  ads.forEach(a=>{
+    totalSpent+=(a.budget||a.price||0);
+    imp+=a.impressions||0;
+    bill+=a.billable||0;
+    comp+=a.completed||0;
+    skip+=a.skipped||0;
+    clicks+=a.clicks||0;
+  });
+  document.getElementById('statImp').textContent=fmt(imp);
+  document.getElementById('statBill').textContent=fmt(bill);
+  document.getElementById('statComp').textContent=fmt(comp);
+  document.getElementById('statSkip').textContent=fmt(skip);
+  document.getElementById('statClicks').textContent=fmt(clicks);
+  document.getElementById('statCTR').textContent=calcCTR(clicks,imp);
+  document.getElementById('statSpent').textContent='R'+fmt(totalSpent);
+  document.getElementById('billTotal').textContent='R'+fmt(totalSpent);
+  document.getElementById('dImp').textContent=fmt(imp); document.getElementById('dClick').textContent=fmt(clicks); document.getElementById('dCTR').textContent=calcCTR(clicks,imp);
+  document.getElementById('wImp').textContent=fmt(imp); document.getElementById('wClick').textContent=fmt(clicks); document.getElementById('wCTR').textContent=calcCTR(clicks,imp);
+  document.getElementById('mImp').textContent=fmt(imp); document.getElementById('mClick').textContent=fmt(clicks); document.getElementById('mCTR').textContent=calcCTR(clicks,imp);
+
+  let latest=ads.length?ads[ads.length-1]:null;
+  if(latest){
+    let budget=latest.budget||latest.price||0;
+    let rate=latest.ratePer1000||70;
+    let est=latest.estimatedViews||0;
+    let delivered=latest.billable||0;
+    let spentMoney=latest.spent||(delivered*rate/1000);
+    let pct=budget>0?Math.min(100,Math.round(spentMoney/budget*100)):0;
+    document.getElementById('budgetProgressFill').style.width=pct+'%';
+    document.getElementById('progBudgetSpent').textContent='R'+fmt(Math.round(spentMoney))+' / R'+fmt(budget)+' ('+pct+'%)';
+    document.getElementById('progViewsDelivered').textContent=fmt(delivered)+' / '+fmt(est);
+    document.getElementById('progDaily').textContent=fmt(latest.dailyTarget||0)+' views / day';
+    if(latest.endDate){
+      let daysLeft=Math.ceil((new Date(latest.endDate)-new Date())/86400000);
+      document.getElementById('progDaysLeft').textContent=daysLeft>0?daysLeft+' days left':'0 days left';
+    } else {
+      document.getElementById('progDaysLeft').textContent='-';
+    }
+    document.getElementById('progStatus').textContent=campaignStatus(latest);
+  } else {
+    document.getElementById('budgetProgressFill').style.width='0%';
+    document.getElementById('progBudgetSpent').textContent='R0 / R0';
+    document.getElementById('progViewsDelivered').textContent='0 / 0';
+    document.getElementById('progDaily').textContent='0 views / day';
+    document.getElementById('progDaysLeft').textContent='-';
+    document.getElementById('progStatus').textContent='No campaign yet';
+  }
+
+  let list=document.getElementById('txnList');
+  if(ads.length===0){
+    list.innerHTML='<p class="note">No payments yet. Your transactions will appear here after you pay.</p>';
+  } else {
+    list.innerHTML=ads.map(a=>'<div class="txn"><b>'+a.txnRef+'</b> • R'+fmt(a.budget||a.price||0)+' • '+a.payMethod+'<br><span style="color:#B0B8C5">'+a.campaign+' • '+a.status+' • '+new Date(a.date).toLocaleDateString('en-ZA')+'</span></div>').join('');
+  }
 }
 function submitForApproval(){
-let campaign=document.getElementById('campaign').value.trim();
-let title=document.getElementById('adTitle').value.trim();
-let dest=document.getElementById('destination').value.trim();
-if(!campaign){alert('Please enter Campaign Name');return;}
-if(!title){alert('Please enter Ad Title — viewers will see this');return;}
-if(!dest){alert('Please enter your Destination link / WhatsApp number');return;}
-let total=updatePrice();
-let pkg=parseInt(document.getElementById('package').value);
-let len=parseInt(document.getElementById('length').value);
-let adId='AD'+Date.now().toString().slice(-6);
-let txnRef='TXN'+Date.now().toString().slice(-8);
-let ad={id:adId,txnRef:txnRef,campaign:campaign,title:title,adText:document.getElementById('adText').value.trim(),format:format,length:len,destination:dest,destType:destType,province:document.getElementById('province').value,age:document.getElementById('age').value,interests:getInterests(),cta:cta,views_total:pkg,price:total,payMethod:payMethod,status:'pending_review',impressions:0,billable:0,completed:0,skipped:0,clicks:0,date:new Date().toISOString()};
-let ads=JSON.parse(localStorage.getItem('moviee_ads')||'[]'); ads.push(ad); localStorage.setItem('moviee_ads',JSON.stringify(ads));
-document.getElementById('adId').textContent=adId;
-document.getElementById('txnRef').textContent=txnRef;
-document.getElementById('successText').textContent=campaign+' • '+cta+' • R'+fmt(total)+' paid via '+payMethod+'. Moviee will review before publishing.';
-document.getElementById('successBox').classList.add('show');
-document.getElementById('payBtn').textContent='✅ Paid R'+fmt(total)+' • Pending Review';
-loadAnalytics();
-window.scrollTo({top:0,behavior:'smooth'});
-alert('Payment Successful!\n\nCampaign: '+campaign+'\nAd ID: '+adId+'\nRef: '+txnRef+'\nStatus: PENDING REVIEW ⏳\n\nMoviee reviews the advertisement before publishing.');
+  let campaign=document.getElementById('campaign').value.trim();
+  let title=document.getElementById('adTitle').value.trim();
+  let dest=document.getElementById('destination').value.trim();
+  let v=calcValues();
+  let minBudget=getMinBudget();
+  if(!campaign){alert('Please enter Campaign Name');return;}
+  if(!title){alert('Please enter Ad Title - viewers will see this');return;}
+  if(!dest){alert('Please enter your Destination link / WhatsApp number');return;}
+  if(!v.budget||v.budget<minBudget){alert('Budget is below minimum.\nMinimum budget set by Moviee admin is R'+fmt(minBudget)+'\nPlease enter R'+fmt(minBudget)+' or more.');return;}
+  if(!v.days||v.days<1){alert('Please enter number of days for your campaign');return;}
+  if(!document.getElementById('approveCharge').checked){alert('Please tick: I approve paying only this exact amount. No extra charge without my approval.');return;}
+
+  let len=parseInt(document.getElementById('length').value||30);
+  let adId='AD'+Date.now().toString().slice(-6);
+  let txnRef='TXN'+Date.now().toString().slice(-8);
+  let ad={
+    id:adId,txnRef:txnRef,campaign:campaign,title:title,
+    adText:document.getElementById('adText').value.trim(),
+    format:format,length:len,
+    destination:dest,destType:destType,
+    province:document.getElementById('province').value,
+    age:document.getElementById('age').value,
+    interests:getInterests(),
+    cta:cta,
+    budget:v.budget,price:v.budget,
+    durationDays:v.days,
+    startDate:v.start.toISOString(),
+    endDate:v.end.toISOString(),
+    ratePer1000:v.rate,
+    estimatedViews:v.est,
+    dailyTarget:v.daily,
+    unfulfilledPolicy:policy,
+    views_total:v.est,
+    payMethod:payMethod,
+    status:'pending_review',
+    spent:0,
+    impressions:0,billable:0,completed:0,skipped:0,clicks:0,
+    date:new Date().toISOString()
+  };
+  let ads=JSON.parse(localStorage.getItem('moviee_ads')||'[]'); ads.push(ad); localStorage.setItem('moviee_ads',JSON.stringify(ads));
+  document.getElementById('adId').textContent=adId;
+  document.getElementById('txnRef').textContent=txnRef;
+  document.getElementById('successText').textContent=campaign+' • '+cta+' • R'+fmt(v.budget)+' for '+v.days+' days • Estimated '+fmt(v.est)+' views • '+fmt(v.daily)+' per day. Moviee will review before publishing.';
+  document.getElementById('successBox').classList.add('show');
+  document.getElementById('payBtn').textContent='✅ Paid R'+fmt(v.budget)+' • Pending Review';
+  loadAnalytics();
+  window.scrollTo({top:0,behavior:'smooth'});
+  alert('Payment Successful!\n\nCampaign: '+campaign+'\nBudget: R'+fmt(v.budget)+'\nDuration: '+v.days+' days\nEstimated Views: '+fmt(v.est)+'\nDaily Target: '+fmt(v.daily)+' views/day\nAd ID: '+adId+'\nRef: '+txnRef+'\nStatus: PENDING REVIEW\n\nCampaign will stop when budget finishes or end date reaches.');
 }
-updatePrice(); loadAnalytics();
+function initDates(){
+  let today=new Date();
+  document.getElementById('startDate').value=today.toISOString().slice(0,10);
+}
+initDates();
+updateCalc();
+loadAnalytics();
 </script>
 </body>
 </html>
