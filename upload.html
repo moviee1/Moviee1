@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moviee — Upload Video</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
+.topbar{background:#0A1428;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d}
+.logo{font-size:22px;font-weight:900}.logo span{color:var(--accent)}
+.back{color:var(--accent);font-weight:700;text-decoration:none;font-size:14px}
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:26px}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:14px;margin:8px 0 18px}
+.card{background:var(--card);border:1px solid #1e2f4d;border-radius:16px;padding:20px;margin-bottom:14px}
+.upload-box{border:2px dashed #2a4a73;border-radius:16px;padding:34px 16px;text-align:center;background:#071224}
+.upload-box .icon{font-size:52px;margin-bottom:12px}
+.upload-box b{font-size:18px;display:block;margin-bottom:6px}
+.upload-box p{color:var(--muted);font-size:13px;margin-bottom:18px}
+.select-btn{background:var(--accent);color:#000;font-weight:900;padding:15px 22px;border-radius:12px;border:0;font-size:16px;cursor:pointer;width:100%;max-width:320px}
+.or{color:var(--muted);font-size:13px;margin-top:14px}
+video{width:100%;border-radius:12px;background:#000;display:none;margin-bottom:12px}
+.file-info{display:none;background:#060D1A;border:1px solid #1e2f4d;border-radius:10px;padding:12px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.file-info b{color:#fff}
+.progress-wrap{display:none;margin-top:16px}
+.progress-bar{height:10px;background:#16233d;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:var(--accent);transition:.3s}
+.progress-text{font-size:13px;color:var(--accent);font-weight:800;margin-top:8px;text-align:center}
+label{font-size:13px;color:var(--muted);display:block;margin:14px 0 6px}
+label b{color:#fff}
+input,select,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;background:#060D1A;color:#fff;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+#title{font-size:17px;font-weight:700;padding:15px;border:2px solid #1e2f4d}
+#title:focus{outline:none;border-color:var(--accent)}
+.title-hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.title-hint span{color:var(--accent);font-weight:700}
+.preview-title{display:none;background:#060D1A;border:1px solid #1e2f4d;border-left:4px solid var(--accent);border-radius:10px;padding:12px;margin-top:10px}
+.preview-title small{color:var(--muted);font-size:11px;display:block;margin-bottom:4px}
+.preview-title b{font-size:16px;line-height:1.3}
+.radio-row{display:flex;gap:10px;margin-top:6px}
+.radio-card{flex:1;border:1px solid #1e2f4d;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:14px;font-weight:800;background:#060D1A}
+.radio-card.active{border:2px solid var(--accent);color:var(--accent)}
+.thumb-row{display:flex;gap:10px;margin-top:6px}
+.thumb-opt{flex:1;height:70px;border-radius:10px;border:2px solid #1e2f4d;background:linear-gradient(160deg,#12325E,#0A1428);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+.thumb-opt.active{border-color:var(--accent)}
+.btn{display:block;width:100%;background:var(--accent);color:#000;font-weight:900;padding:16px;border-radius:12px;border:0;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #16233d;font-size:14px}
+.switch{width:52px;height:28px;border-radius:20px;background:#16233d;border:0;cursor:pointer;position:relative;flex-shrink:0}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--accent)}
+.switch.on:after{left:27px;background:#000}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">MOVIEE<span>.co.za</span></div>
+  <a class="back" href="creator.html">← Dashboard</a>
+</div>
+
+<div class="wrap">
+  <h1>Upload <span>Video</span></h1>
+  <p class="sub">Tap Select Video. Your phone Gallery will open. Pick the video you want to upload.</p>
+
+  <div class="card" id="step1">
+    <div class="upload-box" id="dropZone">
+      <div class="icon">⬆️</div>
+      <b>Select video to upload</b>
+      <p>MP4, MOV, WebM • Movies, Podcasts, Vlogs, Music Videos<br>On phone this opens your Gallery / Photos</p>
+      <button type="button" class="select-btn" onclick="document.getElementById('videoInput').click()">📁 SELECT VIDEO FROM GALLERY</button>
+      <div class="or">or drag &amp; drop video here on laptop</div>
+    </div>
+    <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="selectVideo(event)">
+    <p class="note">Same method as YouTube / Facebook Upload</p>
+  </div>
+
+  <div class="card hidden" id="step2">
+    <video id="preview" controls playsinline></video>
+    <div class="file-info" id="fileInfo"></div>
+    <button type="button" onclick="document.getElementById('videoInput').click()" style="background:none;border:1px solid #00E5C0;color:#00E5C0;font-weight:800;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:13px">Change Video</button>
+
+    <label><b>Title *</b> — write the whole name viewers will see</label>
+    <input id="title" placeholder="e.g. Love Show Season 1 Episode 1" oninput="updateTitlePreview()">
+    <div class="title-hint">Write it exactly like this, full sentence. <span>Viewers will see exactly what you write here.</span> Like YouTube — no Season box, no Episode box.</div>
+
+    <div class="preview-title" id="previewTitleBox">
+      <small>👀 VIEWERS WILL SEE THIS TITLE:</small>
+      <b id="previewTitleText"></b>
+    </div>
+
+    <label>Description</label>
+    <textarea id="desc" placeholder="Tell viewers what this video is about..."></textarea>
+
+    <label>Category</label>
+    <select id="category">
+      <option>Movie</option><option>Podcast</option><option>Vlog</option>
+      <option>Series</option><option>Reality Show</option><option>Music Video</option>
+      <option>Comedy</option><option>Documentary</option>
+    </select>
+
+    <label>Thumbnail - Tap One</label>
+    <div class="thumb-row">
+      <div class="thumb-opt active" onclick="pickThumb(this,'Auto 1')">🎬</div>
+      <div class="thumb-opt" onclick="pickThumb(this,'Auto 2')">🎙️</div>
+      <div class="thumb-opt" onclick="pickThumb(this,'Auto 3')">📹</div>
+      <div class="thumb-opt" onclick="pickThumb(this,'Custom')">➕</div>
+    </div>
+
+    <label>Who can watch?</label>
+    <div class="radio-row">
+      <div class="radio-card active" id="visPublic" onclick="setVis('Public')">🌍<br>Public</div>
+      <div class="radio-card" id="visPrivate" onclick="setVis('Private')">🔒<br>Private</div>
+      <div class="radio-card" id="visUnlisted" onclick="setVis('Unlisted')">🔗<br>Unlisted</div>
+    </div>
+
+    <div class="toggle-row" style="margin-top:14px">
+      <span>💰 Earn from Ads<br><small style="color:#B0B8C5">Show ads to R35 viewers, earn per watch hour</small></span>
+      <button type="button" class="switch on" id="earnSwitch" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="toggle-row">
+      <span>👨‍👩‍👧 Made for Kids?</span>
+      <button type="button" class="switch" id="kidsSwitch" onclick="this.classList.toggle('on')"></button>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">Uploading... 0%</div>
+    </div>
+
+    <button class="btn" id="publishBtn" disabled onclick="publishVideo()" style="margin-top:18px">Publish Video</button>
+    <p class="note">By publishing you agree to Moviee Terms &amp; POPIA</p>
+  </div>
+</div>
+
+<script>
+let selectedFile = null;
+let visibility = 'Public';
+let thumbnail = 'Auto 1';
+let videoURL = '';
+
+function selectVideo(e){
+  let file = e.target.files[0];
+  if(!file) return;
+  selectedFile = file;
+  videoURL = URL.createObjectURL(file);
+  let v = document.getElementById('preview');
+  v.src = videoURL; v.style.display = 'block';
+  document.getElementById('step2').classList.remove('hidden');
+  v.onloadedmetadata = function(){
+    let sizeMB = (file.size/1024/1024).toFixed(1);
+    let dur = Math.round(v.duration);
+    let mins = Math.floor(dur/60), secs = dur%60;
+    document.getElementById('fileInfo').style.display = 'block';
+    document.getElementById('fileInfo').innerHTML = '<b>' + file.name + '</b><br>' + sizeMB + ' MB • ' + mins + ':' + (secs<10?'0':'') + secs + ' • Ready to publish';
+  };
+  document.getElementById('step2').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{ document.getElementById('title').focus(); }, 400);
+}
+function updateTitlePreview(){
+  let t = document.getElementById('title').value.trim();
+  let box = document.getElementById('previewTitleBox');
+  let btn = document.getElementById('publishBtn');
+  if(t){
+    box.style.display = 'block';
+    document.getElementById('previewTitleText').textContent = t;
+    btn.disabled = false;
+  } else {
+    box.style.display = 'none';
+    btn.disabled = true;
+  }
+}
+function pickThumb(el, val){
+  document.querySelectorAll('.thumb-opt').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active'); thumbnail = val;
+}
+function setVis(v){
+  visibility = v;
+  ['Public','Private','Unlisted'].forEach(x=>{
+    document.getElementById('vis'+x).classList.toggle('active', x===v);
+  });
+}
+let dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e=>{e.preventDefault(); dz.style.borderColor='#00E5C0';});
+dz.addEventListener('dragleave', ()=>{dz.style.borderColor='#2a4a73';});
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.style.borderColor='#2a4a73';
+  let file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('video')){
+    let dt = new DataTransfer(); dt.items.add(file);
+    document.getElementById('videoInput').files = dt.files;
+    selectVideo({target:{files:dt.files}});
+  }
+});
+function publishVideo(){
+  let title = document.getElementById('title').value.trim();
+  if(!title){ alert('Please write a Title first. Viewers need a name to see.'); return; }
+  let wrap = document.getElementById('progressWrap');
+  let fill = document.getElementById('progressFill');
+  let txt = document.getElementById('progressText');
+  let btn = document.getElementById('publishBtn');
+  wrap.style.display = 'block'; btn.disabled = true; btn.textContent = 'Uploading...';
+  let p = 0;
+  let timer = setInterval(()=>{
+    p += Math.floor(Math.random()*14)+6;
+    if(p >= 100){
+      p = 100; clearInterval(timer);
+      txt.textContent = 'Processing HD... Almost done';
+      setTimeout(finishPublish, 800);
+    }
+    fill.style.width = p + '%';
+    txt.textContent = (p<100 ? 'Uploading... ' : 'Processing... ') + p + '%';
+  }, 350);
+}
+function finishPublish(){
+  let user = {};
+  try{ user = JSON.parse(localStorage.getItem('moviee_user')||'{}'); }catch(e){}
+  let video = {
+    id: 'VID' + Date.now(),
+    title: document.getElementById('title').value.trim(),
+    desc: document.getElementById('desc').value.trim(),
+    category: document.getElementById('category').value,
+    visibility: visibility,
+    thumbnail: thumbnail,
+    earn: document.getElementById('earnSwitch').classList.contains('on'),
+    channel: user.channel || user.name || 'My Channel',
+    fileName: selectedFile ? selectedFile.name : 'video.mp4',
+    views: 0, watchHours: 0,
+    date: new Date().toISOString()
+  };
+  let videos = JSON.parse(localStorage.getItem('moviee_videos') || '[]');
+  videos.unshift(video);
+  localStorage.setItem('moviee_videos', JSON.stringify(videos));
+  alert('✅ Video Published!\n\n' + video.title + '\n\nVisibility: ' + visibility + '\nCategory: ' + video.category);
+  window.location.href = 'my-content.html';
+}
+</script>
+</body>
+</html>
