@@ -8,9 +8,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
-.topbar{background:#0A1428;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:10}
-.logo{font-size:24px;font-weight:900}.logo span{color:var(--accent)}
-.top-btns{display:flex;gap:8px}
+.topbar{background:#0A1428;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
+.logo svg{height:38px;width:38px;display:block}
+.top-btns{display:flex;gap:8px;align-items:center}
 .btn-login{color:#fff;font-weight:700;text-decoration:none;padding:10px 14px;font-size:14px}
 .btn-join{background:var(--accent);color:#000;font-weight:900;padding:10px 18px;border-radius:30px;text-decoration:none;font-size:14px}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
@@ -57,7 +58,11 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">MOVIEE<span>.co.za</span></div>
+  <a href="welcome.html" class="logo" aria-label="Moviee home">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo">
+      <path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+  </a>
   <div class="top-btns">
     <a class="btn-login" href="login.html" id="topLogin">Login</a>
     <a class="btn-join" href="signup.html" id="topJoin">Join Now</a>
@@ -73,7 +78,6 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
       <a class="btn-main" href="signup.html" id="heroJoin">▶ Join Now — From R35</a>
       <a class="btn-ghost" href="pricing.html">See Plans</a>
     </div>
-
     <div class="welcome-back" id="welcomeBack">
       <b id="welcomeName">Welcome back!</b>
       <div style="color:#B0B8C5;font-size:13px;margin-top:4px" id="welcomeSub">You are logged in.</div>
@@ -85,7 +89,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
   </div>
 
   <div class="chips">
-    <span class="chip active">All</span><span class="chip">🎬 Movies</span><span class="chip">📺 Series</span><span class="chip">🎙️ Podcasts</span><span class="chip">🎵 Music Videos</span><span class="chip">📹 Vlogs</span><span class="chip">🎭 Reality</span><span class="chip">😂 Comedy</span><span class="chip">📚 Docs</span>
+    <span class="chip active">All</span><span class="chip">🎬 Movies</span><span class="chip">📺 Series</span><span class="chip">🎙️ Podcasts</span><span class="chip">🎵 Music Videos</span><span class="chip">📹 Vlogs</span><span class="chip">🎭 Reality Shows</span><span class="chip">😂 Comedy</span><span class="chip">📚 Documentaries</span>
   </div>
 
   <div class="section-title"><h2>🔥 Trending in SA — By Watch Hours</h2><a href="pricing.html">See All →</a></div>
@@ -114,7 +118,6 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <div class="footer">MOVIEE.co.za • Support: WhatsApp 081 263 3193 • POPIA Protected</div>
 
 <script>
-// If user already logged in, show Welcome Back
 try{
   let user = JSON.parse(localStorage.getItem('moviee_user') || 'null');
   let logged = localStorage.getItem('moviee_logged_in')==='true';
