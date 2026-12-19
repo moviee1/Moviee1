@@ -6,40 +6,46 @@
 <title>Moviee Creator Dashboard</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--muted:#B0B8C5}
+:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--muted:#B0B8C5}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
-.topbar{background:#0A1428;padding:12px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20}
-.burger{width:44px;height:44px;border-radius:50%;background:#fff;color:#000;border:0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.logo{font-size:22px;font-weight:900}.logo span{color:var(--accent)}
-.top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px}
+.topbar{background:#0A1428;padding:14px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20}
+.burger{width:46px;height:46px;border-radius:50%;background:#fff;color:#000;border:0;font-size:20px;cursor:pointer;flex-shrink:0}
+.logo{font-size:24px;font-weight:900;letter-spacing:.02em}.logo span{color:var(--accent)}
+.top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.06em}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
 .overlay.show{display:block}
-.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px 18px 22px}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
 .drawer.open{transform:translateX(0)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #1e2f4d}
 .drawer-head .logo{font-size:26px}
-.close{background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
 .creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #1e2f4d}
 .avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
 .creator b{display:block;font-size:17px}
 .creator small{color:var(--muted);font-size:13px}
-.section{font-size:14px;font-weight:900;letter-spacing:.04em;margin:20px 0 8px;color:#fff}
+.section{font-size:14px;font-weight:900;margin:20px 0 8px}
 .item{display:flex;align-items:center;gap:14px;padding:13px 4px;color:#E8EEF7;text-decoration:none;font-size:16px;border-radius:10px}
 .item:active{background:#0A1E38}
-.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0;flex-shrink:0}
+.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0}
 .divider{height:1px;background:#1e2f4d;margin:16px 0 4px}
-.logout{color:#FF6B6B !important}
-.logout .ic{color:#FF6B6B}
-.wrap{max-width:680px;margin:0 auto;padding:22px 16px}
-.wrap h1{font-size:24px}
-.wrap h1 span{color:var(--accent)}
-.sub{color:var(--muted);font-size:14px;margin:8px 0 16px}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.stat{background:#0A1428;border:1px solid #1e2f4d;border-radius:14px;padding:16px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--accent)}
-.stat small{color:var(--muted);font-size:12px}
-@media(max-width:500px){.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:16px}}
-.hint{background:#0A1428;border:1px dashed #1e2f4d;border-radius:14px;padding:16px;text-align:center;color:var(--muted);font-size:14px;margin-top:16px}
+.logout{color:#FF6B6B !important}.logout .ic{color:#FF6B6B}
+
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px 30px}
+.wrap h1{font-size:30px;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;padding:18px 8px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--accent);font-weight:900;margin-bottom:6px}
+.stat small{color:#D6DEEA;font-size:13px;line-height:1.3;display:block}
+.big-card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
+.big-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.big-card-head h2{font-size:18px;color:#fff}
+.pill{background:#12325E;color:#7EC8FF;font-size:12px;font-weight:800;padding:7px 12px;border-radius:20px}
+.empty{text-align:center;padding:18px 10px 8px}
+.empty .icon{font-size:36px;color:var(--accent);margin-bottom:12px}
+.empty b{display:block;font-size:17px;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:14px}
+.upload-btn{display:inline-block;margin-top:16px;background:var(--accent);color:#000;font-weight:900;padding:13px 20px;border-radius:12px;text-decoration:none;font-size:15px}
 </style>
 </head>
 <body>
@@ -52,19 +58,14 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-<!-- HAMBURGER MENU - EXACT STRUCTURE -->
 <div class="drawer" id="drawer">
   <div class="drawer-head">
     <div class="logo">MOVIEE</div>
     <button class="close" onclick="closeMenu()">×</button>
   </div>
-
   <div class="creator">
     <div class="avatar">👤</div>
-    <div>
-      <b id="creatorName">Creator Name</b>
-      <small id="creatorHandle">@username</small>
-    </div>
+    <div><b id="creatorName">Creator Name</b><small id="creatorHandle">@username</small></div>
   </div>
 
   <div class="section">MAIN MENU</div>
@@ -91,30 +92,43 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 </div>
 
 <div class="wrap">
-  <h1>Creator <span>Dashboard</span></h1>
-  <p class="sub">Welcome back. Tap the ☰ menu top left to navigate.</p>
+  <h1>Creator Dashboard</h1>
+  <p class="sub">Welcome back! Here's an overview of your channel's performance.</p>
+
   <div class="stats">
     <div class="stat"><b>0</b><small>Total Views</small></div>
     <div class="stat"><b>0h</b><small>Watch Hours</small></div>
-    <div class="stat"><b>R0</b><small>Earnings</small></div>
+    <div class="stat"><b>R0</b><small>Estimated Earnings</small></div>
   </div>
-  <div class="hint">👆 Tap ☰ to open the menu<br>Menu is ready. Next we build the pages behind it.</div>
+
+  <div class="big-card">
+    <div class="big-card-head">
+      <h2>Performance Overview</h2>
+      <span class="pill">Last 7 days</span>
+    </div>
+    <div class="empty">
+      <div class="icon">📈</div>
+      <p>Your performance data will appear here.</p>
+    </div>
+  </div>
+
+  <div class="big-card">
+    <div class="big-card-head">
+      <h2>Your Content</h2>
+    </div>
+    <div class="empty">
+      <div class="icon">🎬</div>
+      <b>No videos uploaded yet</b>
+      <p>Upload your first video to get started.</p>
+      <a class="upload-btn" href="upload.html">⬆️ Upload Video</a>
+    </div>
+  </div>
 </div>
 
 <script>
-function openMenu(){
-  document.getElementById('drawer').classList.add('open');
-  document.getElementById('overlay').classList.add('show');
-}
-function closeMenu(){
-  document.getElementById('drawer').classList.remove('open');
-  document.getElementById('overlay').classList.remove('show');
-}
-function logout(){
-  localStorage.removeItem('moviee_logged_in');
-  window.location.href = 'login.html';
-}
-// Show real creator name from signup
+function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function logout(){localStorage.removeItem('moviee_logged_in');window.location.href='login.html';}
 try{
   let user = JSON.parse(localStorage.getItem('moviee_user') || 'null');
   if(user){
