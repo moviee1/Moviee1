@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moviee — Watch Movies, Podcasts & More</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
+.topbar{background:#0A1428;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:10}
+.logo{font-size:24px;font-weight:900}.logo span{color:var(--accent)}
+.top-btns{display:flex;gap:8px}
+.btn-login{color:#fff;font-weight:700;text-decoration:none;padding:10px 14px;font-size:14px}
+.btn-join{background:var(--accent);color:#000;font-weight:900;padding:10px 18px;border-radius:30px;text-decoration:none;font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+.hero{margin:18px -16px 0;background:linear-gradient(180deg,#0A2A4A 0%,#060D1A 85%);padding:28px 16px 22px;text-align:center;border-bottom:1px solid #16233d}
+.badge{display:inline-block;background:#0A1428;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:800;padding:6px 12px;border-radius:20px;margin-bottom:14px}
+.hero h1{font-size:34px;line-height:1.1}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);margin:12px auto 18px;font-size:15px;max-width:520px}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-main{background:var(--accent);color:#000;font-weight:900;padding:15px 22px;border-radius:12px;text-decoration:none;font-size:16px}
+.btn-ghost{border:1px solid var(--accent);color:var(--accent);font-weight:800;padding:14px 20px;border-radius:12px;text-decoration:none;font-size:15px}
+.welcome-back{display:none;background:#0A1428;border:1px solid #1e2f4d;border-radius:14px;padding:16px;margin:16px 0 0;text-align:left}
+.welcome-back.show{display:block}
+.welcome-back b{color:var(--accent)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:#0A1428;border:1px solid #1e2f4d;color:#fff;padding:9px 14px;border-radius:20px;font-size:13px;font-weight:700}
+.chip.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}
+.section-title h2{font-size:18px}
+.section-title a{color:var(--accent);font-size:13px;text-decoration:none;font-weight:700}
+.row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.poster{min-width:138px}
+.thumb{width:138px;height:190px;border-radius:12px;background:linear-gradient(160deg,#12325E,#0A1428);display:flex;align-items:flex-end;padding:10px;position:relative;overflow:hidden}
+.thumb span{font-size:28px}
+.play{position:absolute;top:10px;right:10px;background:var(--accent);color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.poster b{display:block;font-size:13px;margin-top:8px;line-height:1.3}
+.poster small{color:var(--muted);font-size:12px}
+.plans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}
+@media(max-width:600px){.plans{grid-template-columns:1fr}}
+.plan-mini{background:var(--card);border:1px solid #1e2f4d;border-radius:14px;padding:16px;text-align:center}
+.plan-mini.pop{border:2px solid var(--accent)}
+.plan-mini b{font-size:22px;color:var(--accent)}
+.plan-mini p{color:var(--muted);font-size:12px;margin:6px 0 12px}
+.plan-mini a{display:block;background:var(--accent);color:#000;font-weight:900;padding:11px;border-radius:10px;text-decoration:none;font-size:14px}
+.plan-mini.out a{background:transparent;color:#fff;border:1px solid var(--accent)}
+.creator-banner{background:linear-gradient(90deg,#00E5C0,#00B8FF);color:#000;border-radius:16px;padding:20px;margin-top:22px}
+.creator-banner h3{font-size:19px;margin-bottom:6px}
+.creator-banner p{font-size:13px;margin-bottom:12px}
+.creator-banner a{display:inline-block;background:#000;color:#fff;font-weight:900;padding:12px 18px;border-radius:10px;text-decoration:none;font-size:14px}
+.footer{color:#5a6b84;font-size:12px;text-align:center;padding:22px 10px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">MOVIEE<span>.co.za</span></div>
+  <div class="top-btns">
+    <a class="btn-login" href="login.html" id="topLogin">Login</a>
+    <a class="btn-join" href="signup.html" id="topJoin">Join Now</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">🇿🇦 MADE FOR SOUTH AFRICA • FROM R35/MONTH</div>
+    <h1>Watch Movies, Podcasts, Vlogs & <span>More</span></h1>
+    <p>Series, Reality Shows, Music Videos, Comedy & Documentaries — all in one app. Cancel anytime.</p>
+    <div class="hero-btns">
+      <a class="btn-main" href="signup.html" id="heroJoin">▶ Join Now — From R35</a>
+      <a class="btn-ghost" href="pricing.html">See Plans</a>
+    </div>
+
+    <div class="welcome-back" id="welcomeBack">
+      <b id="welcomeName">Welcome back!</b>
+      <div style="color:#B0B8C5;font-size:13px;margin-top:4px" id="welcomeSub">You are logged in.</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a href="home.html" style="background:#00E5C0;color:#000;font-weight:900;padding:11px 16px;border-radius:10px;text-decoration:none;font-size:14px">▶ Continue Watching</a>
+        <a href="pricing.html" style="border:1px solid #00E5C0;color:#00E5C0;font-weight:800;padding:10px 14px;border-radius:10px;text-decoration:none;font-size:14px">My Plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip active">All</span><span class="chip">🎬 Movies</span><span class="chip">📺 Series</span><span class="chip">🎙️ Podcasts</span><span class="chip">🎵 Music Videos</span><span class="chip">📹 Vlogs</span><span class="chip">🎭 Reality</span><span class="chip">😂 Comedy</span><span class="chip">📚 Docs</span>
+  </div>
+
+  <div class="section-title"><h2>🔥 Trending in SA — By Watch Hours</h2><a href="pricing.html">See All →</a></div>
+  <div class="row">
+    <div class="poster"><div class="thumb"><span>🎬</span><div class="play">▶</div></div><b>Action Movie</b><small>120K views • 8,500h watched</small></div>
+    <div class="poster"><div class="thumb"><span>🎙️</span><div class="play">▶</div></div><b>Top Podcast Ep 12</b><small>45K views • 32,000h</small></div>
+    <div class="poster"><div class="thumb"><span>🎭</span><div class="play">▶</div></div><b>Reality Show SA</b><small>98K views • 18,000h</small></div>
+    <div class="poster"><div class="thumb"><span>🎵</span><div class="play">▶</div></div><b>Music Video</b><small>200K views • 3 min</small></div>
+    <div class="poster"><div class="thumb"><span>📹</span><div class="play">▶</div></div><b>Vlog Daily</b><small>60K views • 12 min</small></div>
+  </div>
+
+  <div class="section-title"><h2>Choose Your Plan</h2><a href="pricing.html">Full Details →</a></div>
+  <div class="plans">
+    <div class="plan-mini out"><b>R35</b><p>Mobile • 1 screen<br>480p • Light Ads</p><a href="signup.html">Start R35</a></div>
+    <div class="plan-mini pop"><b>R75</b><p>Standard • 2 screens<br>1080p • No Ads ⭐</p><a href="signup.html">Start R75</a></div>
+    <div class="plan-mini out"><b>R105</b><p>Premium • 4 screens<br>1080p / 4K • No Ads</p><a href="signup.html">Start R105</a></div>
+  </div>
+
+  <div class="creator-banner">
+    <h3>💰 Are you a Creator?</h3>
+    <p>Upload Movies, Podcasts, Vlogs, Music Videos — Earn by Views & Watch Hours. Get paid Weekly or Monthly.</p>
+    <a href="signup.html" onclick="localStorage.setItem('next_role','creator')">Become a Creator →</a>
+  </div>
+</div>
+
+<div class="footer">MOVIEE.co.za • Support: WhatsApp 081 263 3193 • POPIA Protected</div>
+
+<script>
+// If user already logged in, show Welcome Back
+try{
+  let user = JSON.parse(localStorage.getItem('moviee_user') || 'null');
+  let logged = localStorage.getItem('moviee_logged_in')==='true';
+  if(logged && user){
+    document.getElementById('welcomeBack').classList.add('show');
+    document.getElementById('welcomeName').textContent = 'Welcome back, ' + (user.name || 'Moviee Viewer') + '!';
+    document.getElementById('welcomeSub').textContent = user.role==='creator' ? 'Creator account • ' + (user.channel || 'Your Channel') : 'Viewer account • ' + (user.phone || '');
+    document.getElementById('topJoin').textContent = 'Watch Now';
+    document.getElementById('topJoin').href = user.role==='creator' ? 'creator.html' : 'home.html';
+    document.getElementById('topLogin').textContent = 'Logout';
+    document.getElementById('topLogin').href = '#';
+    document.getElementById('topLogin').onclick = function(){ localStorage.removeItem('moviee_logged_in'); location.reload(); return false; };
+    document.getElementById('heroJoin').textContent = '▶ Continue Watching';
+    document.getElementById('heroJoin').href = user.role==='creator' ? 'creator.html' : 'home.html';
+  }
+}catch(e){}
+</script>
+</body>
+</html>
