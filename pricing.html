@@ -8,9 +8,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;line-height:1.5}
-.topbar{background:#0A1428;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d}
-.logo{font-size:24px;font-weight:900;letter-spacing:.02em}
-.logo span{color:var(--accent)}
+.topbar{background:#0A1428;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
+.logo svg{height:38px;width:38px;display:block}
 .join{background:var(--accent);color:#000;font-weight:900;padding:10px 18px;border-radius:30px;text-decoration:none;font-size:14px}
 .wrap{max-width:980px;margin:0 auto;padding:28px 16px 40px;text-align:center}
 h1{font-size:32px;line-height:1.15}
@@ -43,13 +43,17 @@ h1 span{color:var(--accent)}
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">MOVIEE<span>.co.za</span></div>
+  <a href="welcome.html" class="logo" aria-label="Moviee home">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo">
+      <path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+  </a>
   <a class="join" href="signup.html">Join Now</a>
 </div>
 
 <div class="wrap">
   <h1>Choose Your <span>Moviee</span> Plan</h1>
-  <p class="sub">Watch movies, podcasts, vlogs, series, reality & music videos. Cancel anytime.</p>
+  <p class="sub">Watch movies, podcasts, vlogs, series, reality shows & music videos. Cancel anytime.</p>
 
   <div class="toggle">
     <button id="btnMonthly" class="active" onclick="setBilling('monthly')">MONTHLY</button>
@@ -143,12 +147,10 @@ function setBilling(type){
   }
 }
 function choosePlan(plan){
-  // If NOT logged in -> go to signup first
   if(localStorage.getItem('moviee_logged_in') !== 'true'){
     window.location.href = 'signup.html';
     return;
   }
-  // If already logged in -> go to checkout with plan
   window.location.href = 'checkout.html?plan='+plan+'&billing='+billing;
 }
 setBilling('monthly');
