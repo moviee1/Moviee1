@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>Creator Verification - Moviee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#04101F;--panel:#071224;--card:#0A1930;--line:#1C304A;--input:#12233F;--muted:#B0B8C5;--yellow:#F5C518;--red:#FF5C7A}
+body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
+.layout{display:flex;min-height:100vh}
+.side{width:230px;flex-shrink:0;background:#050E1D;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-size:22px;font-weight:900;margin:2px 6px 22px}
+.logo svg{width:34px;height:34px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:11px;color:#D5DEEA;text-decoration:none;font-size:14.5px;padding:11px 12px;border-radius:10px}
+.nav a:hover{background:#0A1B31}
+.nav a.active{background:linear-gradient(90deg,#063B36,#0A2E3A);color:#fff;font-weight:700}
+.nav .ico{width:20px;text-align:center;font-size:16px;flex-shrink:0}
+.navhead{color:var(--muted);font-size:12.5px;font-weight:700;margin:18px 12px 7px}
+.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.main{flex:1;padding:26px 28px 40px;min-width:0}
+.toprow{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-bottom:6px}
+.bell{position:relative;font-size:21px;background:none;border:0;color:#fff;cursor:pointer}
+.bell:after{content:"";position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-weight:900;font-size:15px;border:2px solid #0E5F55}
+h1{font-size:31px;line-height:1.2}
+.sub{color:var(--muted);font-size:15.5px;margin:7px 0 22px;line-height:1.5}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.statusrow{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.shield{width:46px;height:46px;border-radius:12px;background:#063B36;color:var(--accent);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.statustitle{font-size:16.5px;font-weight:900}
+.pill{background:var(--yellow);color:#000;font-size:12px;font-weight:900;padding:6px 12px;border-radius:16px}
+.pill.done{background:var(--accent)}
+.proglabel{color:#D5DEEA;font-size:14px;margin:20px 0 10px}
+.track{height:9px;border-radius:10px;background:#33415C;overflow:hidden}
+.fill{height:100%;width:0%;background:#8B98AD;border-radius:10px;transition:width .4s}
+.count{color:var(--muted);font-size:13px;margin-top:9px}
+.step{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.stephead{display:flex;align-items:center;gap:14px;cursor:pointer;background:none;border:0;color:#fff;width:100%;text-align:left;padding:0;font-family:inherit}
+.num{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-weight:900;font-size:16px;flex-shrink:0}
+.num.done{background:#fff}
+.steptitle{font-size:17px;font-weight:900}
+.stepdesc{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:3px}
+.chev{margin-left:auto;font-size:20px;color:#D5DEEA;flex-shrink:0}
+.stepbody{display:none;margin-top:16px}
+.stepbody.open{display:block}
+.stepbody p{color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px}
+label.flabel{display:block;font-size:14px;font-weight:700;margin:14px 0 8px}
+label.flabel:first-child{margin-top:0}
+.req{color:var(--red)}
+input[type=text],input[type=tel],input[type=number],select{width:100%;background:var(--input);border:1px solid #2A415F;color:#fff;border-radius:12px;padding:14px 15px;font-size:15px;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--accent)}
+input::placeholder{color:#7E8CA3}
+select{cursor:pointer}
+.bankicon{width:46px;height:46px;border-radius:12px;background:#063B36;color:var(--accent);display:grid;place-items:center;font-size:23px;flex-shrink:0}
+.formhead{display:flex;align-items:center;gap:13px;margin-bottom:6px}
+.formhead h2{font-size:23px}
+.formsub{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:8px}
+.radios{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+.radio{display:flex;align-items:center;gap:11px;font-size:15px;cursor:pointer}
+.radio input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.agree{display:flex;gap:11px;align-items:flex-start;background:#071224;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:20px;font-size:13px;line-height:1.55;color:#D5DEEA;cursor:pointer}
+.agree input{width:19px;height:19px;accent-color:var(--accent);margin-top:2px;flex-shrink:0;cursor:pointer}
+.agree a{color:var(--accent)}
+.savebtn{width:100%;background:var(--accent);color:#000;border:0;border-radius:13px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:9px}
+.savebtn:hover{filter:brightness(1.07)}
+.privnote{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:13px;margin-top:15px;line-height:1.5}
+.privnote .info{width:21px;height:21px;border:1.5px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;flex-shrink:0}
+.securebox{display:flex;gap:13px;background:#063B36;border:1px solid #0E5F55;border-radius:13px;padding:16px;margin-top:20px}
+.securebox .lock{font-size:26px;color:var(--accent)}
+.securebox strong{color:var(--accent);font-size:15px;display:block;margin-bottom:4px}
+.securebox p{color:#CDEDE6;font-size:13.5px;line-height:1.55}
+.savedbox{display:none;background:#063B36;border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.6}
+.savedbox.show{display:block}
+.savedbox strong{color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:#000;border:1px solid var(--accent);color:#fff;padding:12px 18px;border-radius:22px;font-size:13.5px;display:none;max-width:92%;text-align:center}
+.filebtn{display:inline-block;background:var(--input);border:1px solid #2A415F;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.filebtn input{display:none}
+.minirow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:980px){
+.layout{flex-direction:column}
+.side{width:100%;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}
+.logo{margin:0 0 12px}
+.nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+.nav a{white-space:nowrap;padding:9px 12px}
+.navhead,.sidebottom{display:none}
+.cols{grid-template-columns:1fr}
+.main{padding:20px 16px 36px}
+h1{font-size:26px}
+.minirow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="side">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
+      Moviee
+    </a>
+    <nav class="nav">
+      <a href="creator.html"><span class="ico">⌂</span> Dashboard</a>
+      <a href="index.html"><span class="ico">▶</span> My Content</a>
+      <a href="creator.html"><span class="ico">▥</span> Analytics</a>
+      <a href="index.html"><span class="ico">📣</span> Create Ad</a>
+      <div class="navhead">Content Management</div>
+      <a href="index.html"><span class="ico">▣</span> All Videos</a>
+      <a href="index.html"><span class="ico">☰</span> Playlists &amp; Collections</a>
+      <div class="navhead">Account</div>
+      <a href="profile.html"><span class="ico">👤</span> Creator Profile</a>
+      <a href="verification.html" class="active"><span class="ico">🛡</span> Verification</a>
+      <a href="profile.html"><span class="ico">⚙</span> Settings</a>
+      <a href="index.html"><span class="ico">?</span> Help &amp; Support</a>
+    </nav>
+    <div class="sidebottom nav">
+      <a href="index.html"><span class="ico">↩</span> Log Out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toprow">
+      <button class="bell" type="button" aria-label="Notifications" onclick="toast('No new notifications')">🔔</button>
+      <div class="avatar" id="avatar">MM</div>
+    </div>
+
+    <h1>Creator Verification</h1>
+    <p class="sub">Complete your verification to become eligible for creator payouts.</p>
+
+    <div class="cols">
+      <section class="card">
+        <div class="statusrow">
+          <div class="shield">✓</div>
+          <div class="statustitle">Verification Status</div>
+          <span class="pill" id="statusPill">Not Verified</span>
+        </div>
+
+        <p class="proglabel">Complete all 3 sections below:</p>
+        <div class="track"><div class="fill" id="progFill"></div></div>
+        <p class="count" id="progCount">0 of 3 sections completed</p>
+
+        <div class="step">
+          <button class="stephead" type="button" onclick="toggleStep('step1')">
+            <span class="num" id="num1">1</span>
+            <span>
+              <span class="steptitle">Personal Information</span>
+              <span class="stepdesc" style="display:block">Provide your personal details as they appear on your ID.</span>
+            </span>
+            <span class="chev">›</span>
+          </button>
+          <div class="stepbody" id="step1">
+            <p>Use the exact spelling on your South African ID. This must match your bank account name.</p>
+            <label class="flabel" for="phone">Cell number <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="e.g. 082 123 4567" autocomplete="tel">
+            <label class="flabel" for="province">Province</label>
+            <select id="province">
+              <option value="">Select province</option>
+              <option>Gauteng</option><option>Western Cape</option><option>KwaZulu-Natal</option>
+              <option>Eastern Cape</option><option>Limpopo</option><option>Mpumalanga</option>
+              <option>North West</option><option>Free State</option><option>Northern Cape</option>
+            </select>
+            <button class="savebtn" type="button" onclick="savePersonal()">Save Personal Information</button>
+          </div>
+        </div>
+
+        <div class="step">
+          <button class="stephead" type="button" onclick="toggleStep('step2')">
+            <span class="num" id="num2">2</span>
+            <span>
+              <span class="steptitle">Identity Verification</span>
+              <span class="stepdesc" style="display:block">Upload your South African ID and complete a selfie verification.</span>
+            </span>
+            <span class="chev">›</span>
+          </button>
+          <div class="stepbody" id="step2">
+            <p>Choose a clear photo of your ID. On this website version the file stays on your phone, it is not uploaded yet. Full ID upload will be switched on with the secure backend.</p>
+            <label class="filebtn">📷 Choose ID photo
+              <input type="file" id="idFile" accept="image/*,.pdf" onchange="idChosen(this)">
+            </label>
+            <p id="idChosenText" style="margin-top:12px"></p>
+            <button class="savebtn" type="button" id="idSaveBtn" onclick="saveIdentity()" style="display:none">Confirm ID Submitted</button>
+          </div>
+        </div>
+
+        <div class="step">
+          <button class="stephead" type="button" onclick="toggleStep('step3')">
+            <span class="num" id="num3">3</span>
+            <span>
+              <span class="steptitle">Bank Account Details</span>
+              <span class="stepdesc" style="display:block">Add your bank account to receive your Moviee earnings.</span>
+            </span>
+            <span class="chev">›</span>
+          </button>
+          <div class="stepbody open" id="step3">
+            <p>Your earnings will be paid into this account. Use the form on the right. The account name must match your ID name.</p>
+          </div>
+        </div>
+
+        <div class="securebox">
+          <div class="lock">🔒</div>
+          <div>
+            <strong>Your Information is Secure</strong>
+            <p>Your identity documents and banking details are private and protected.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="formhead">
+          <div class="bankicon">🏛</div>
+          <div>
+            <h2>Payout Account</h2>
+            <p class="formsub" style="margin:4px 0 0">Enter your banking details to receive your Moviee earnings.</p>
+          </div>
+        </div>
+
+        <form id="bankForm" novalidate>
+          <label class="flabel" for="firstName">First name (as it appears on your ID) <span class="req">*</span></label>
+          <input type="text" id="firstName" placeholder="Enter first name" autocomplete="given-name">
+
+          <label class="flabel" for="lastName">Last name (as it appears on your ID) <span class="req">*</span></label>
+          <input type="text" id="lastName" placeholder="Enter last name" autocomplete="family-name">
+
+          <label class="flabel" for="bankName">Bank name <span class="req">*</span></label>
+          <select id="bankName">
+            <option value="">Select your bank</option>
+            <option>Capitec Bank</option>
+            <option>First National Bank (FNB)</option>
+            <option>Standard Bank</option>
+            <option>Absa</option>
+            <option>Nedbank</option>
+            <option>TymeBank</option>
+            <option>Discovery Bank</option>
+            <option>Investec</option>
+            <option>African Bank</option>
+            <option>Bidvest Bank</option>
+            <option>Mukuru</option>
+            <option>Other</option>
+          </select>
+
+          <label class="flabel" for="accountNumber">Account number <span class="req">*</span></label>
+          <input type="text" id="accountNumber" placeholder="Enter account number" inputmode="numeric" autocomplete="off">
+
+          <label class="flabel">Account type <span class="req">*</span></label>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="acctType" value="Savings account"> Savings account</label>
+            <label class="radio"><input type="radio" name="acctType" value="Cheque / Current account"> Cheque / Current account</label>
+            <label class="radio"><input type="radio" name="acctType" value="Transmission account"> Transmission account</label>
+          </div>
+
+          <label class="agree">
+            <input type="checkbox" id="agreeRefund">
+            <span>I agree that if a viewer proves a mistaken tip, I will return it, or Moviee may deduct it from my next tips. <a href="refund.html">Read the refund policy</a></span>
+          </label>
+
+          <button class="savebtn" type="submit">🔒 Save Bank Details</button>
+        </form>
+
+        <div class="savedbox" id="savedBox"></div>
+
+        <p class="privnote"><span class="info">i</span> Your banking information is private and securely stored.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var store = {
+  get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} }
+};
+function loadSaved(){
+  try { return JSON.parse(store.get("moviee_verification") || "{}"); } catch(e){ return {}; }
+}
+var saved = loadSaved();
+
+var profile = null;
+try { profile = JSON.parse(store.get("moviee_profile") || "null"); } catch(e){}
+if(profile && profile.name){
+  var parts = profile.name.trim().split(/\s+/);
+  document.getElementById("avatar").textContent = ((parts[0]||"M").charAt(0) + ((parts[1]||"M").charAt(0))).toUpperCase();
+}
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(function(){ t.style.display = "none"; }, 3200);
+}
+function toggleStep(id){
+  document.getElementById(id).classList.toggle("open");
+}
+function refreshProgress(){
+  var done = 0;
+  ["personal","identity","bank"].forEach(function(k){ if(saved[k]) done++; });
+  document.getElementById("progFill").style.width = Math.round(done / 3 * 100) + "%";
+  document.getElementById("progCount").textContent = done + " of 3 sections completed";
+  var pill = document.getElementById("statusPill");
+  if(done === 3){
+    pill.textContent = "Verified";
+    pill.classList.add("done");
+  } else {
+    pill.textContent = "Not Verified";
+    pill.classList.remove("done");
+  }
+  ["1","2","3"].forEach(function(n, i){
+    var keys = ["personal","identity","bank"];
+    var el = document.getElementById("num" + n);
+    if(saved[keys[i]]){ el.textContent = "✓"; el.classList.add("done"); }
+    else { el.textContent = n; el.classList.remove("done"); }
+  });
+}
+function saveAll(){ store.set("moviee_verification", JSON.stringify(saved)); refreshProgress(); }
+
+function savePersonal(){
+  var phone = document.getElementById("phone").value.trim();
+  if(phone.replace(/\D/g,"").length < 10){ toast("Enter a valid cell number"); return; }
+  saved.personal = true;
+  saved.phone = phone;
+  saved.province = document.getElementById("province").value;
+  saveAll();
+  toast("Personal information saved");
+  toggleStep("step1");
+}
+var idFileName = "";
+function idChosen(input){
+  if(input.files && input.files[0]){
+    idFileName = input.files[0].name;
+    document.getElementById("idChosenText").textContent = "Selected: " + idFileName;
+    document.getElementById("idSaveBtn").style.display = "flex";
+  }
+}
+function saveIdentity(){
+  if(!idFileName){ toast("Choose your ID photo first"); return; }
+  saved.identity = true;
+  saved.idFileName = idFileName;
+  saveAll();
+  toast("Identity marked as submitted");
+  toggleStep("step2");
+}
+
+if(saved.firstName) document.getElementById("firstName").value = saved.firstName;
+if(saved.lastName) document.getElementById("lastName").value = saved.lastName;
+if(saved.bank) document.getElementById("bankName").value = saved.bank;
+if(saved.phone) document.getElementById("phone").value = saved.phone;
+if(saved.province) document.getElementById("province").value = saved.province;
+if(saved.accountType){
+  var radios = document.querySelectorAll('input[name="acctType"]');
+  radios.forEach(function(r){ if(r.value === saved.accountType) r.checked = true; });
+}
+if(saved.refundAgreed) document.getElementById("agreeRefund").checked = true;
+if(saved.bank && saved.last4){
+  var box = document.getElementById("savedBox");
+  box.innerHTML = "<strong>✓ Bank details saved</strong><br>" + saved.bank + " • " + saved.accountType + " • ••••" + saved.last4 + "<br><span style='color:#B0B8C5;font-size:12.5px'>Full account number is not saved in this browser.</span>";
+  box.classList.add("show");
+  document.getElementById("accountNumber").placeholder = "••••" + saved.last4 + " saved. Type again only to change it";
+}
+if(saved.idFileName){
+  document.getElementById("idChosenText").textContent = "Selected: " + saved.idFileName;
+  document.getElementById("idSaveBtn").style.display = "flex";
+}
+refreshProgress();
+
+document.getElementById("bankForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var first = document.getElementById("firstName").value.trim();
+  var last = document.getElementById("lastName").value.trim();
+  var bank = document.getElementById("bankName").value;
+  var acctRaw = document.getElementById("accountNumber").value.replace(/\s/g, "");
+  var typeEl = document.querySelector('input[name="acctType"]:checked');
+  if(!first){ toast("Enter your first name as on your ID"); return; }
+  if(!last){ toast("Enter your last name as on your ID"); return; }
+  if(!bank){ toast("Select your bank"); return; }
+  if(!/^\d{6,}$/.test(acctRaw)){ toast("Enter a valid account number, digits only"); return; }
+  if(!typeEl){ toast("Select your account type"); return; }
+  if(!document.getElementById("agreeRefund").checked){ toast("Please tick the refund agreement first"); return; }
+
+  saved.firstName = first;
+  saved.lastName = last;
+  saved.bank = bank;
+  saved.accountType = typeEl.value;
+  saved.last4 = acctRaw.slice(-4);
+  saved.bankComplete = true;
+  saved.bank = true;
+  saved.refundAgreed = true;
+  saved.refundAgreedAt = new Date().toISOString();
+  saved.bankSavedAt = new Date().toISOString();
+  store.set("moviee_verification", JSON.stringify(saved));
+
+  var box2 = document.getElementById("savedBox");
+  box2.innerHTML = "<strong>✓ Bank details saved</strong><br>" + bank + " • " + typeEl.value + " • ••••" + saved.last4 + "<br><span style='color:#B0B8C5;font-size:12.5px'>Full account number is not saved in this browser.</span>";
+  box2.classList.add("show");
+  document.getElementById("accountNumber").value = "";
+  document.getElementById("accountNumber").placeholder = "••••" + saved.last4 + " saved. Type again only to change it";
+  refreshProgress();
+  toast("Bank details saved");
+});
+</script>
+</body>
+</html>
