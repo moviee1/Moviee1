@@ -72,7 +72,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
     <button class="close" onclick="closeMenu()">×</button>
   </div>
   <div class="creator">
-    <div class="avatar">👤</div>
+    <div class="avatar" id="drawerAvatar">👤</div>
     <div><b id="creatorName">Creator Name</b><small id="creatorHandle">@username</small></div>
   </div>
 
@@ -90,7 +90,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
   <div class="divider"></div>
   <div class="section">ACCOUNT</div>
-  <a class="item" href="creator-profile.html"><span class="ic">👤</span>Creator Profile</a>
+  <a class="item" href="profile.html"><span class="ic">👤</span>Creator Profile</a>
   <a class="item" href="verification.html"><span class="ic">✔️</span>Verification</a>
   <a class="item" href="settings.html"><span class="ic">⚙️</span>Settings</a>
   <a class="item" href="help.html"><span class="ic">🎧</span>Help &amp; Support</a>
@@ -104,9 +104,9 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
   <p class="sub">Welcome back! Here's an overview of your channel's performance.</p>
 
   <div class="stats">
-    <div class="stat"><b>0</b><small>Total Views</small></div>
-    <div class="stat"><b>0h</b><small>Watch Hours</small></div>
-    <div class="stat"><b>R0</b><small>Estimated Earnings</small></div>
+    <div class="stat"><b id="statViews">0</b><small>Total Views</small></div>
+    <div class="stat"><b id="statHours">0h</b><small>Watch Hours</small></div>
+    <div class="stat"><b id="statEarnings">R0</b><small>Estimated Earnings</small></div>
   </div>
 
   <div class="big-card">
@@ -116,7 +116,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
     </div>
     <div class="empty">
       <div class="icon">📈</div>
-      <p>Your performance data will appear here.</p>
+      <p id="perfText">Your performance data will appear here.</p>
     </div>
   </div>
 
@@ -134,16 +134,62 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 </div>
 
 <script>
+var store = {
+  get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set: function(k, v){ try { localStorage.setItem(k, v); } catch(e){} },
+  remove: function(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
 function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
-function logout(){localStorage.removeItem('moviee_logged_in');window.location.href='login.html';}
+function logout(){store.remove('moviee_logged_in');window.location.href='login.html';}
+
+// Use the name and @handle saved on profile.html
 try{
-  let user = JSON.parse(localStorage.getItem('moviee_user') || 'null');
-  if(user){
-    document.getElementById('creatorName').textContent = user.channel || user.name || 'Creator Name';
-    document.getElementById('creatorHandle').textContent = '@' + (user.channel ? user.channel.replace(/\s/g,'') : (user.name ? user.name.replace(/\s/g,'') : 'username'));
+  var profile = JSON.parse(store.get('moviee_profile') || 'null');
+  var user = JSON.parse(store.get('moviee_user') || 'null');
+  var displayName = (profile && profile.name) || (user && (user.channel || user.name)) || '';
+  var handle = (profile && profile.handle) || (user && user.handle) || '';
+  if(!handle && displayName) handle = displayName.replace(/\s/g,'');
+  if(displayName){
+    document.getElementById('creatorName').textContent = displayName;
+    document.getElementById('creatorHandle').textContent = '@' + handle.replace('@','');
+    document.getElementById('drawerAvatar').textContent = displayName.charAt(0).toUpperCase();
   }
 }catch(e){}
+
+// Real human counting from player.html: count only videos watched 5s or more
+function loadHumanCounts(){
+  var views = 0, seconds = 0;
+  try {
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if(k && k.indexOf('moviee_') === 0 && k.slice(-6) === '_views'){
+        var secKey = k.slice(0, -6) + '_sec';
+        var sec = parseInt(store.get(secKey) || '0', 10) || 0;
+        var vw = parseInt(store.get(k) || '0', 10) || 0;
+        if(sec >= 5 && vw > 0){
+          views += vw;
+          seconds += sec;
+        }
+      }
+    }
+  } catch(e){}
+  return {views: views, hours: seconds / 3600};
+}
+
+function renderStats(){
+  var c = loadHumanCounts();
+  var earnings = (c.views / 1000) * 4;
+  document.getElementById('statViews').textContent = c.views.toLocaleString('en-ZA');
+  document.getElementById('statHours').textContent = (Math.round(c.hours * 100) / 100) + 'h';
+  document.getElementById('statEarnings').textContent = earnings === 0 ? 'R0' : 'R' + earnings.toLocaleString('en-ZA', {minimumFractionDigits:2, maximumFractionDigits:2});
+  if(c.views > 0){
+    document.getElementById('perfText').textContent = c.views.toLocaleString('en-ZA') + ' human views counted from your player on this device.';
+  }
+}
+renderStats();
+setInterval(renderStats, 3000);
 </script>
 </body>
 </html>
