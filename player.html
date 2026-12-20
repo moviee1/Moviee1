@@ -37,7 +37,26 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 #vol{width:70px;-webkit-appearance:none;appearance:none;height:5px;border-radius:10px;background:#fff;cursor:pointer}
 #vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
 .spacer{flex:1}
-.shell.hide-ui .topbar-in,.shell.hide-ui .center-ui,.shell.hide-ui .bottom-ui{opacity:0;visibility:hidden;pointer-events:none}
+.shell.hide-ui .topbar-in,.shell.hide-ui .center-ui,.shell.hide-ui .bottom-ui,.shell.hide-ui .tip-pill{opacity:0;visibility:hidden;pointer-events:none}
+.tip-pill{position:absolute;right:12px;bottom:74px;z-index:7;background:#fff;color:#000;border:0;border-radius:22px;padding:11px 16px;font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .3s}
+.tip-pill .heart{color:#e0245e;font-size:16px}
+.shell.tip-open .tip-pill{display:none}
+.tip-panel{position:absolute;top:64px;right:12px;z-index:9;width:340px;max-width:calc(100% - 24px);background:#0A1428;border:1px solid #2a415f;border-radius:16px;padding:16px;display:none;box-shadow:0 14px 34px rgba(0,0,0,.65)}
+.tip-panel.open{display:block}
+.tip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tip-head h3{font-size:18px}
+.optional{border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:900;padding:5px 9px;border-radius:14px;white-space:nowrap}
+.tip-close{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1;padding:2px 4px}
+.tip-sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px}
+.tip-amounts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.amt-btn{background:#12233f;color:#fff;border:1px solid #2a415f;border-radius:12px;padding:12px 4px;font-weight:900;font-size:14px;cursor:pointer}
+.amt-btn.sel{background:var(--accent);color:#000;border-color:var(--accent)}
+.custom-wrap{display:flex;align-items:center;background:#071224;border:1px solid #2a415f;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.custom-wrap span{padding:0 4px 0 14px;color:var(--muted);font-weight:900}
+.custom-wrap input{border:0;background:transparent;color:#fff;font-size:16px;padding:13px 10px 13px 2px;width:100%;min-width:0;outline:none}
+.tip-note{color:var(--muted);font-size:12px;line-height:1.5;margin-bottom:12px}
+.tip-continue{width:100%;background:var(--accent);color:#000;border:0;border-radius:24px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}
+.tip-secure{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
 .settings{position:absolute;right:10px;bottom:64px;z-index:8;width:290px;max-width:88vw;background:rgba(10,16,28,.97);border:1px solid #2a415f;border-radius:14px;padding:12px;display:none;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .settings.open{display:block}
 .settings h3{font-size:16px;padding:4px 4px 10px;border-bottom:1px solid #2a415f;margin-bottom:6px}
@@ -51,10 +70,10 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 .track:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
 .switch input:checked + .track{background:#1f7aff}
 .switch input:checked + .track:before{left:23px}
-.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;z-index:9;background:rgba(0,0,0,.85);border:1px solid var(--accent);color:#fff;padding:10px 14px;border-radius:20px;font-size:13px;display:none;white-space:nowrap}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;z-index:10;background:rgba(0,0,0,.85);border:1px solid var(--accent);color:#fff;padding:10px 14px;border-radius:20px;font-size:13px;display:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .unlock{display:none;position:absolute;z-index:9;top:12px;right:12px;background:var(--accent);color:#000;border:0;font-weight:900;padding:10px 14px;border-radius:18px;cursor:pointer}
 .shell.locked .unlock{display:block}
-.shell.locked .topbar-in,.shell.locked .center-ui,.shell.locked .bottom-ui,.shell.locked .settings{opacity:0;visibility:hidden;pointer-events:none}
+.shell.locked .topbar-in,.shell.locked .center-ui,.shell.locked .bottom-ui,.shell.locked .settings,.shell.locked .tip-pill,.shell.locked .tip-panel{opacity:0;visibility:hidden;pointer-events:none}
 h1{font-size:25px;margin:18px 0 6px;line-height:1.25}
 .meta{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.5}
 .stats-line{color:var(--accent);font-weight:800}
@@ -74,6 +93,8 @@ h2{font-size:19px;margin-bottom:14px}
 .center-ui{gap:30px}
 #vol{display:none}
 .thumb{height:88px}h1{font-size:22px}
+.tip-pill{bottom:68px;padding:10px 13px;font-size:13px}
+.tip-panel{top:60px;left:12px;right:12px;width:auto}
 }
 </style>
 </head>
@@ -110,6 +131,30 @@ h2{font-size:19px;margin-bottom:14px}
       <button class="circle small" type="button" onclick="skip(-10)">↺<br>10</button>
       <button class="circle big" type="button" id="bigPlay" onclick="togglePlay()">▶</button>
       <button class="circle small" type="button" onclick="skip(10)">↻<br>10</button>
+    </div>
+
+    <button class="tip-pill" type="button" onclick="openTipPanel()"><span class="heart">♥</span> Support Creator</button>
+
+    <div class="tip-panel" id="tipPanel">
+      <div class="tip-head">
+        <h3>Support Creator</h3>
+        <span class="optional">Optional</span>
+        <button class="tip-close" type="button" onclick="closeTipPanel()" aria-label="Close">×</button>
+      </div>
+      <p class="tip-sub">Enjoying this video? Send a tip to <span id="tipCreatorName">the creator</span> to support future content.</p>
+      <div class="tip-amounts">
+        <button class="amt-btn" type="button" onclick="selectTipAmount(this,25)">R25</button>
+        <button class="amt-btn sel" type="button" onclick="selectTipAmount(this,50)">R50</button>
+        <button class="amt-btn" type="button" onclick="selectTipAmount(this,75)">R75</button>
+        <button class="amt-btn" type="button" onclick="selectTipAmount(this,100)">R100</button>
+      </div>
+      <div class="custom-wrap">
+        <span>R</span>
+        <input id="tipCustom" type="number" min="10" step="1" placeholder="Custom amount" oninput="customTipChanged(this.value)">
+      </div>
+      <p class="tip-note">Creator receives 75% of your tip. 25% supports Moviee.</p>
+      <button class="tip-continue" type="button" onclick="continueTip()">Continue to payment</button>
+      <p class="tip-secure">🔒 Secure payment · Voluntary support</p>
     </div>
 
     <div class="settings" id="settings">
@@ -175,7 +220,13 @@ h2{font-size:19px;margin-bottom:14px}
 </div>
 
 <script>
-// Safe storage: some in-app browsers block localStorage and kill the whole script
+// TIP SETUP: paste your Paystack public key and creator subaccount code here to activate live tips.
+// Public key starts with pk_live_ or pk_test_. Subaccount code starts with ACCT_.
+// Never paste your secret key sk_ into this file.
+var TIP_PAYSTACK_PUBLIC_KEY = "";
+var TIP_CREATOR_SUBACCOUNT = "";
+var TIP_CREATOR_PERCENT = 75;
+
 var store = {
   get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} }
@@ -189,10 +240,17 @@ var VIDEOS = [
  {t:"For Bigger Joyrides",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",h:72},
  {t:"For Bigger Meltdowns",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",h:168}
 ];
+var savedProfile = null;
+try { savedProfile = JSON.parse(store.get("moviee_profile") || "null"); } catch(e){}
 var title = params.get("title") || VIDEOS[0].t;
 var creator = params.get("creator") || VIDEOS[0].c;
 var src = params.get("src") || VIDEOS[0].s;
 var subsUrl = params.get("subs");
+var shownHandle = params.get("handle") || "";
+if(!shownHandle && savedProfile && savedProfile.handle && creator === savedProfile.name) shownHandle = savedProfile.handle;
+if(!shownHandle) shownHandle = creator.replace(/\s+/g, "");
+shownHandle = shownHandle.replace("@", "");
+
 var v = document.getElementById("v");
 if(params.get("src")){ v.src = src; }
 if(subsUrl){
@@ -241,9 +299,10 @@ setInterval(renderPosted, 20000);
 document.getElementById("title").textContent = title;
 document.title = title;
 document.getElementById("creatorName").textContent = creator;
-document.getElementById("handleLine").textContent = "@" + creator.replace(/\s+/g, "");
+document.getElementById("handleLine").textContent = "@" + shownHandle;
 document.getElementById("avatar").textContent = creator.charAt(0).toUpperCase();
 document.getElementById("desc").textContent = params.get("desc") || ("Watch " + title + " by " + creator + ".");
+document.getElementById("tipCreatorName").textContent = "@" + shownHandle;
 
 document.querySelectorAll("[data-home]").forEach(function(a){
   a.addEventListener("click", function(e){
@@ -253,7 +312,6 @@ document.querySelectorAll("[data-home]").forEach(function(a){
   });
 });
 
-// HUMAN COUNTING, same keys creator.html reads
 var keyBase = "moviee_" + encodeURIComponent(src);
 var baseViews = parseInt(params.get("views") || "0", 10) || 0;
 var baseSec = (parseFloat(params.get("watchHours") || "0") || 0) * 3600;
@@ -308,10 +366,10 @@ function showUI(){
   if(shell.classList.contains("locked")) return;
   shell.classList.remove("hide-ui");
   clearTimeout(hideTimer);
-  if(!v.paused) hideTimer = setTimeout(hideUI, 2500);
+  if(!v.paused && !document.getElementById("tipPanel").classList.contains("open")) hideTimer = setTimeout(hideUI, 2500);
 }
 function hideUI(){
-  if(v.paused || document.getElementById("settings").classList.contains("open")) return;
+  if(v.paused || document.getElementById("settings").classList.contains("open") || document.getElementById("tipPanel").classList.contains("open")) return;
   shell.classList.add("hide-ui");
   clearTimeout(hideTimer);
 }
@@ -387,6 +445,7 @@ function togglePiP(){
   else toast("Picture in picture not supported here");
 }
 function toggleSettings(){
+  closeTipPanel(true);
   var s = document.getElementById("settings");
   s.classList.toggle("open");
   document.getElementById("gearBtn").classList.toggle("gear-on", s.classList.contains("open"));
@@ -398,12 +457,109 @@ function closeSettings(){
   document.getElementById("gearBtn").classList.remove("gear-on");
   showUI();
 }
-function lockUI(){ closeSettings(); shell.classList.add("locked"); }
+function lockUI(){ closeSettings(); closeTipPanel(true); shell.classList.add("locked"); }
 function unlockUI(){ shell.classList.remove("locked"); showUI(); }
 function goFullscreen(){
   if(shell.requestFullscreen) shell.requestFullscreen();
   else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen();
 }
+
+// TIPS: Creator 75%, Moviee 25%. Balance and count are recorded only, never shown on player.
+var selectedTip = 50;
+function openTipPanel(){
+  closeSettings();
+  if(!v.paused) v.pause();
+  document.getElementById("tipCreatorName").textContent = "@" + shownHandle;
+  document.getElementById("tipPanel").classList.add("open");
+  shell.classList.add("tip-open");
+  shell.classList.remove("hide-ui");
+  clearTimeout(hideTimer);
+}
+function closeTipPanel(silent){
+  document.getElementById("tipPanel").classList.remove("open");
+  shell.classList.remove("tip-open");
+  if(!silent) showUI();
+}
+function selectTipAmount(btn, amount){
+  var btns = document.querySelectorAll(".amt-btn");
+  btns.forEach(function(b){ b.classList.remove("sel"); });
+  btn.classList.add("sel");
+  document.getElementById("tipCustom").value = "";
+  selectedTip = amount;
+}
+function customTipChanged(val){
+  var n = parseFloat(val);
+  if(!isNaN(n) && n > 0){
+    var btns = document.querySelectorAll(".amt-btn");
+    btns.forEach(function(b){ b.classList.remove("sel"); });
+    selectedTip = n;
+  }
+}
+function recordTip(amount, reference){
+  var tips = [];
+  try { tips = JSON.parse(store.get("moviee_tips") || "[]"); } catch(e){ tips = []; }
+  var creatorShare = Math.round(amount * TIP_CREATOR_PERCENT) / 100;
+  var movieeShare = Math.round((amount - creatorShare) * 100) / 100;
+  tips.push({amount: amount, creatorShare: creatorShare, movieeShare: movieeShare, ts: Date.now(), ref: reference || "", creator: creator, handle: shownHandle});
+  store.set("moviee_tips", JSON.stringify(tips));
+  try { fetch("/api/tips", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({amount:amount, creatorShare:creatorShare, movieeShare:movieeShare, reference:reference || "", creator:creator, handle:shownHandle})}).catch(function(){}); } catch(e){}
+  toast("Thank you for supporting @" + shownHandle);
+  closeTipPanel(true);
+}
+function loadPaystackScript(cb){
+  if(window.Paystack || window.PaystackPop){ cb(); return; }
+  var s = document.createElement("script");
+  s.src = "https://js.paystack.co/v1/inline.js";
+  s.onload = cb;
+  s.onerror = function(){ toast("Payment could not load. Check your connection."); };
+  document.head.appendChild(s);
+}
+function continueTip(){
+  if(!selectedTip || selectedTip < 10){ toast("Minimum tip is R10"); return; }
+  if(selectedTip > 5000){ toast("Maximum tip is R5,000"); return; }
+  if(!TIP_PAYSTACK_PUBLIC_KEY || !TIP_CREATOR_SUBACCOUNT){
+    toast("Tips are not activated yet. Add Paystack key and subaccount code.");
+    return;
+  }
+  var email = window.prompt("Enter your email address for your payment receipt:", "");
+  if(!email || email.indexOf("@") < 0){ toast("Tip cancelled. Email is needed for checkout."); return; }
+  loadPaystackScript(function(){
+    var recorded = false;
+    function handleSuccess(res){
+      if(recorded) return;
+      recorded = true;
+      recordTip(selectedTip, res && res.reference ? res.reference : "");
+    }
+    try {
+      var pop = new window.Paystack();
+      pop.newTransaction({
+        key: TIP_PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: Math.round(selectedTip * 100),
+        currency: "ZAR",
+        subaccountCode: TIP_CREATOR_SUBACCOUNT,
+        bearer: "account",
+        onSuccess: handleSuccess,
+        callback: handleSuccess,
+        onClose: function(){ if(!recorded) toast("Tip cancelled"); }
+      });
+    } catch(e) {
+      var handler = window.PaystackPop.setup({
+        key: TIP_PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: Math.round(selectedTip * 100),
+        currency: "ZAR",
+        subaccount: TIP_CREATOR_SUBACCOUNT,
+        bearer: "account",
+        ref: "moviee_tip_" + Date.now(),
+        callback: handleSuccess,
+        onClose: function(){ if(!recorded) toast("Tip cancelled"); }
+      });
+      handler.openIframe();
+    }
+  });
+}
+
 function openVideo(item){
   var ts = postedTsFor(item.s, item.h);
   location.href = "player.html?title=" + encodeURIComponent(item.t) + "&creator=" + encodeURIComponent(item.c) + "&src=" + encodeURIComponent(item.s) + "&posted=" + encodeURIComponent(new Date(ts).toISOString());
@@ -417,12 +573,13 @@ function toggleSub(){
   var b = document.getElementById("subBtn");
   b.textContent = b.textContent === "Subscribe" ? "Subscribed ✓" : "Subscribe";
 }
-// Make sure every onclick button can find its function
 window.togglePlay = togglePlay; window.skip = skip; window.togglePiP = togglePiP;
 window.toggleSettings = toggleSettings; window.setQuality = setQuality; window.setSpeed = setSpeed;
 window.toggleCC = toggleCC; window.seekStart = seekStart; window.closeSettings = closeSettings;
 window.lockUI = lockUI; window.unlockUI = unlockUI; window.goFullscreen = goFullscreen;
 window.playNext = playNext; window.toggleSub = toggleSub; window.setVol = setVol; window.toggleMute = toggleMute;
+window.openTipPanel = openTipPanel; window.closeTipPanel = closeTipPanel;
+window.selectTipAmount = selectTipAmount; window.customTipChanged = customTipChanged; window.continueTip = continueTip;
 
 v.addEventListener("timeupdate", function(){
   document.getElementById("timeLabel").textContent = fmtTime(v.currentTime) + " / " + fmtTime(v.duration);
