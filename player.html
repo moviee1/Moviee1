@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moviee Player</title>
+<link href="https://vjs.zencdn.net/8.10.0/video.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#060D1A;color:#fff;padding:14px}
+.back{color:#00E5C0;text-decoration:none;font-weight:800;font-size:14px}
+h1{font-size:20px;margin:14px 0 4px}
+.sub{color:#B0B8C5;font-size:13px;margin-bottom:12px}
+.video-js{width:100%;border-radius:12px;overflow:hidden;background:#000}
+.skip-row{display:flex;gap:10px;margin-top:12px}
+.skip-row button{flex:1;background:#0A1428;color:#fff;border:1px solid #00E5C0;padding:12px;border-radius:10px;font-weight:800;font-size:15px}
+.note{color:#B0B8C5;font-size:12px;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Back to Home</a>
+<h1 id="title">Now Playing</h1>
+<p class="sub">Moviee Player - Play, Pause, Volume, Fullscreen, Speed, Seek</p>
+
+<video id="movieePlayer" class="video-js vjs-big-play-centered vjs-16-9" controls preload="metadata" playsinline poster="">
+  <source id="srcMp4" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+  <p>Your browser does not support video.</p>
+</video>
+
+<div class="skip-row">
+  <button onclick="skip(-10)">« Back 10s</button>
+  <button onclick="skip(10)">Forward 10s »</button>
+</div>
+<p class="note">Progress bar: drag it to jump anywhere. Speed button: 0.5x to 2x. Fullscreen button: bottom right. Works with MP4 now and HLS .m3u8 later.</p>
+
+<script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+<script>
+var params = new URLSearchParams(location.search);
+var title = params.get('title') || localStorage.getItem('selected_title') || 'Now Playing';
+document.getElementById('title').textContent = title;
+document.title = title + ' - Moviee';
+
+var player = videojs('movieePlayer', {
+  fluid: true,
+  controls: true,
+  preload: 'metadata',
+  playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
+  controlBar: {
+    children: [
+      'playToggle',
+      'volumePanel',
+      'currentTimeDisplay',
+      'timeDivider',
+      'durationDisplay',
+      'progressControl',
+      'remainingTimeDisplay',
+      'playbackRateMenuButton',
+      'subsCapsButton',
+      'audioTrackButton',
+      'fullscreenToggle'
+    ]
+  }
+});
+
+var customSrc = params.get('src');
+if (customSrc) {
+  var type = customSrc.indexOf('.m3u8') > -1 ? 'application/x-mpegURL' : 'video/mp4';
+  player.src({ src: customSrc, type: type });
+}
+function skip(sec){
+  player.currentTime(Math.max(0, player.currentTime() + sec));
+}
+</script>
+</body>
+</html>
