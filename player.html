@@ -3,268 +3,217 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
 <title>Moviee Player</title>
 <link href="https://cdn.jsdelivr.net/npm/video.js@8.10.0/dist/video.min.css" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,Helvetica,sans-serif;background:#060D1A;color:#fff}
-.top{max-width:1150px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:900}.logo span{color:#00E5C0}
-.back{background:#00E5C0;color:#060D1A;text-decoration:none;font-weight:800;padding:11px 16px;border-radius:20px;font-size:14px;display:inline-block}
-.wrap{max-width:1150px;margin:0 auto;padding:6px 16px 30px}
-.shell{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid #12233F;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.shell video{width:100%;display:block;background:#000}
-.video-js{width:100%}
-.vjs-big-play-button{border-color:#00E5C0!important;background:rgba(0,229,192,.92)!important;color:#060D1A!important}
-.topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px;background:linear-gradient(rgba(0,0,0,.65),transparent);transition:opacity .3s}
-.topbar .mini-back{background:rgba(6,13,26,.75);color:#fff;border:1px solid #00E5C0;text-decoration:none;font-weight:800;padding:8px 12px;border-radius:18px;font-size:13px}
-.topbar .mini-title{font-weight:800;font-size:14px;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.controls{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));transition:opacity .3s}
-.shell.hide-ui .controls,.shell.hide-ui .topbar{opacity:0;pointer-events:none}
-.progress-row{display:flex;align-items:center;gap:10px;color:#fff;font-size:12px;margin-bottom:10px;text-shadow:0 1px 3px #000}
-input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:10px;background:rgba(255,255,255,.35);outline:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#00E5C0;border:2px solid #fff}
-#seek{flex:1}
-.btn-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cbtn{background:rgba(6,13,26,.75);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:9px 12px;font-weight:800;font-size:13px;cursor:pointer}
-.cbtn.main{background:#00E5C0;color:#060D1A;border-color:#00E5C0}
-.cbtn.off{opacity:.45}
-label.lbl{font-size:11px;font-weight:800;color:#B0B8C5}
-select{background:rgba(6,13,26,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px;font-weight:700;font-size:13px}
-#vol{width:80px}
-.spacer{flex:1}
-.poster-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:#000;z-index:4;padding:20px}
-.poster-fallback button{background:#00E5C0;border:0;padding:12px 18px;border-radius:20px;font-weight:900;margin-top:10px;cursor:pointer}
-h1{font-size:24px;line-height:1.25;margin:18px 0 6px}
-.meta{color:#B0B8C5;font-size:14px;margin-bottom:14px}
-.creator{display:flex;align-items:center;gap:12px;background:#0A1428;border:1px solid #12233F;border-radius:14px;padding:12px;margin-bottom:14px}
-.avatar{width:46px;height:46px;border-radius:50%;background:#00E5C0;color:#060D1A;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex-shrink:0}
-.creator b{font-size:16px}.creator p{color:#B0B8C5;font-size:13px}
-.subscribe{margin-left:auto;background:#00E5C0;color:#060D1A;border:0;padding:10px 16px;border-radius:20px;font-weight:900;cursor:pointer}
-.desc{background:#0A1428;border:1px solid #12233F;border-radius:14px;padding:14px;color:#D6DEEB;font-size:14px;line-height:1.6;margin-bottom:22px}
-h2{font-size:18px;margin:6px 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#0A1428;border:1px solid #12233F;border-radius:14px;overflow:hidden;cursor:pointer}
-.thumb{height:105px;object-fit:cover;width:100%;display:block;background:#12233F}
-.card .pad{padding:10px}.card b{font-size:14px;display:block;line-height:1.35}.card p{color:#B0B8C5;font-size:12px;margin-top:4px}
-@media(min-width:768px){.grid{grid-template-columns:1fr 1fr 1fr}.thumb{height:150px}h1{font-size:30px}#vol{width:120px}}
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#fff;font-family:Arial,sans-serif}
+.header{max-width:1100px;margin:auto;padding:18px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:26px;font-weight:900;color:#fff;text-decoration:none}
+.logo span{color:#00dfbd}
+.back-home{background:#00dfbd;color:#07111f;text-decoration:none;padding:12px 18px;border-radius:25px;font-size:14px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:10px 20px 35px}
+.player-box{width:100%;overflow:hidden;background:#000;border-radius:14px;border:1px solid #1c304a}
+.video-js{width:100%;background:#000}
+.video-js .vjs-play-progress,.video-js .vjs-volume-level{background:#00dfbd}
+.video-js .vjs-big-play-button{background:#00dfbd;color:#07111f;border:none;border-radius:50%;width:64px;height:64px;line-height:64px}
+.video-js .vjs-control-bar{background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.vjs-rewind-btn,.vjs-forward-btn,.vjs-quality-btn{font-size:12px;font-weight:bold;min-width:52px}
+h1{font-size:27px;margin:20px 0 7px}
+.meta{color:#a8b5c7;font-size:14px;margin-bottom:18px}
+.creator{display:flex;align-items:center;gap:12px;background:#101d30;border:1px solid #1c304a;padding:14px;border-radius:14px;margin-bottom:15px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#00dfbd;color:#07111f;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.creator-info{min-width:0}
+.creator-info strong{font-size:15px}
+.creator-info p{color:#a8b5c7;font-size:13px;margin:5px 0 0}
+.subscribe{margin-left:auto;border:none;border-radius:25px;padding:11px 16px;background:#00dfbd;color:#07111f;font-weight:bold;cursor:pointer;white-space:nowrap}
+.description{background:#101d30;border:1px solid #1c304a;border-radius:14px;padding:16px;color:#d5deea;font-size:14px;line-height:1.6;margin-bottom:25px}
+h2{font-size:19px;margin-bottom:14px}
+.recommendations{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.video-card{background:#101d30;border:1px solid #1c304a;border-radius:12px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;padding:0}
+.video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.video-card div{padding:11px}
+.video-card strong{font-size:14px}
+.video-card p{color:#a8b5c7;font-size:12px;margin-bottom:2px}
+.error{display:none;padding:15px;margin-top:12px;background:#301b25;border-radius:10px;color:#fff}
+.error button{background:#00dfbd;color:#07111f;border:none;border-radius:20px;padding:9px 15px;margin-top:10px;font-weight:bold}
+@media(max-width:700px){
+.header{padding:15px}.container{padding:5px 12px 30px}.logo{font-size:23px}
+.back-home{padding:11px 13px;font-size:12px}h1{font-size:23px}
+.recommendations{grid-template-columns:repeat(2,1fr);gap:10px}
+}
+@media(min-width:1400px){.container,.header{max-width:1300px}}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="logo">moviee<span>.</span></div>
-  <a class="back" href="/index.html" id="backTop">← Back to Home</a>
-</div>
+<header class="header">
+  <a href="/" class="logo" data-home>moviee<span>.</span></a>
+  <a href="/" class="back-home" data-home>← Back to Home</a>
+</header>
 
-<div class="wrap">
-  <div class="shell" id="shell">
-    <div class="topbar">
-      <a class="mini-back" href="/index.html" id="backMini">← Home</a>
-      <div class="mini-title" id="miniTitle">Now Playing</div>
-    </div>
-
-    <video id="movieePlayer" class="video-js vjs-big-play-centered vjs-16-9" playsinline preload="metadata">
-      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
-    </video>
-
-    <div class="poster-fallback" id="fallback">
-      <div>
-        <div style="font-size:40px">▶</div>
-        <p id="fallbackText">Video failed to load. Check the link and try again.</p>
-        <button onclick="location.reload()">Try Again</button>
-      </div>
-    </div>
-
-    <div class="controls" id="controls">
-      <div class="progress-row">
-        <span id="cur">0:00</span>
-        <input id="seek" type="range" min="0" max="1000" value="0">
-        <span id="dur">0:00</span>
-      </div>
-      <div class="btn-row">
-        <button class="cbtn main" id="playBtn" onclick="togglePlay()">▶ Play</button>
-        <button class="cbtn" onclick="skip(-10)" title="Back 10 seconds">↺ 10s</button>
-        <button class="cbtn" onclick="skip(10)" title="Forward 10 seconds">10s ↻</button>
-        <input id="vol" type="range" min="0" max="1" step="0.05" value="1" oninput="setVol(this.value)" title="Volume">
-        <label class="lbl" for="speed">Speed</label>
-        <select id="speed" onchange="setSpeed(this.value)">
-          <option value="0.5">0.5x</option><option value="0.75">0.75x</option>
-          <option value="1" selected>1x</option><option value="1.25">1.25x</option>
-          <option value="1.5">1.5x</option><option value="2">2x</option>
-        </select>
-        <label class="lbl" for="quality">Quality</label>
-        <select id="quality" onchange="setQuality(this.value)">
-          <option value="auto">Auto</option><option value="360">360p</option>
-          <option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option>
-        </select>
-        <button class="cbtn" id="ccBtn" onclick="toggleCC()" title="Subtitles">CC</button>
-        <div class="spacer"></div>
-        <button class="cbtn" onclick="goFullscreen()">⛶ Fullscreen</button>
-      </div>
-    </div>
+<main class="container">
+  <div class="player-box">
+    <video id="movieePlayer" class="video-js vjs-big-play-centered" controls playsinline preload="metadata" poster="https://picsum.photos/seed/bunny/1280/720"></video>
   </div>
 
-  <h1 id="title">Now Playing</h1>
-  <p class="meta" id="metaLine">Loading video info...</p>
+  <div class="error" id="videoError">
+    Video could not load. Please check the link and try again.
+    <br>
+    <button onclick="location.reload()">Try Again</button>
+  </div>
+
+  <h1 id="videoTitle">Loading video...</h1>
+  <p class="meta" id="videoMeta">Loading...</p>
 
   <div class="creator">
     <div class="avatar" id="avatar">M</div>
-    <div><b id="creatorName">Creator</b><p id="creatorStats">Views and watch hours will show here from real data.</p></div>
-    <button class="subscribe" id="subBtn" onclick="toggleSub()">Subscribe</button>
+    <div class="creator-info">
+      <strong id="creatorName">Creator</strong>
+      <p id="creatorStats">Loading...</p>
+    </div>
+    <button class="subscribe" id="subscribeBtn">Subscribe</button>
   </div>
 
-  <div class="desc" id="desc">Loading description...</div>
+  <div class="description" id="description">Video description.</div>
 
-  <h2>Recommended for you</h2>
-  <div class="grid" id="grid"></div>
-</div>
+  <h2>Recommended videos</h2>
+  <div class="recommendations" id="recommendations"></div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/video.js@8.10.0/dist/video.min.js"></script>
 <script>
-var params = new URLSearchParams(location.search);
+// Back button fallback: / first, then index.html
+document.querySelectorAll('[data-home]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    e.preventDefault();
+    location.href = '/';
+    setTimeout(function(){
+      if(location.pathname.indexOf('player') > -1) location.href = 'index.html';
+    }, 1000);
+  });
+});
 
-// 6. Back button: try root first, then relative index.html
-function goHome(e){
-  if(e) e.preventDefault();
-  var tried = false;
-  location.href = '/index.html';
-  setTimeout(function(){
-    if(!tried && location.pathname.indexOf('player') > -1){ tried = true; location.href = 'index.html'; }
-  }, 900);
-}
-document.getElementById('backTop').addEventListener('click', goHome);
-document.getElementById('backMini').addEventListener('click', goHome);
-
-// Real sample data with correct creators, no fake Moviee Original label
-var SAMPLES = [
- {t:'Big Buck Bunny',c:'Blender Foundation',s:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',p:'https://picsum.photos/seed/bbb/1280/720'},
- {t:'Elephants Dream',c:'Blender Foundation',s:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',p:'https://picsum.photos/seed/elephants/1280/720'},
- {t:'Sintel',c:'Blender Foundation',s:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',p:'https://picsum.photos/seed/sintel/1280/720'},
- {t:'Tears of Steel',c:'Blender Institute',s:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',p:'https://picsum.photos/seed/steel/1280/720'},
- {t:'For Bigger Blazes',c:'Google Sample',s:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',p:'https://picsum.photos/seed/blazes/1280/720'},
- {t:'For Bigger Escapes',c:'Google Sample',s:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',p:'https://picsum.photos/seed/escapes/1280/720'}
+var params = new URLSearchParams(window.location.search);
+var videos = [
+  {title:"Big Buck Bunny",creator:"Blender Foundation",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",poster:"https://picsum.photos/seed/bunny/1280/720"},
+  {title:"Elephants Dream",creator:"Blender Foundation",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",poster:"https://picsum.photos/seed/elephants/1280/720"},
+  {title:"Sintel",creator:"Blender Foundation",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",poster:"https://picsum.photos/seed/sintel/1280/720"},
+  {title:"Tears of Steel",creator:"Blender Institute",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",poster:"https://picsum.photos/seed/steel/1280/720"}
 ];
+var title = params.get("title") || videos[0].title;
+var creator = params.get("creator") || videos[0].creator;
+var src = params.get("src") || videos[0].src;
+var poster = params.get("poster") || videos[0].poster;
+var views = params.get("views");
+var watchHours = params.get("watchHours");
+var subs = params.get("subs");
 
-var title = params.get('title') || SAMPLES[0].t;
-var creator = params.get('creator') || SAMPLES[0].c;
-var src = params.get('src') || SAMPLES[0].s;
-var poster = params.get('poster') || SAMPLES[0].p;
-var views = params.get('views');           // real value from database, e.g. ?views=1234
-var watchHours = params.get('watchHours'); // real value, e.g. ?watchHours=56.5
-var descText = params.get('desc');
+document.getElementById("videoTitle").textContent = title;
+document.getElementById("creatorName").textContent = creator;
+document.getElementById("avatar").textContent = creator.charAt(0).toUpperCase();
+document.getElementById("description").textContent = params.get("desc") || ("Watch " + title + " by " + creator + " on Moviee.");
+document.title = title + " - Moviee";
 
-document.getElementById('title').textContent = title;
-document.getElementById('miniTitle').textContent = title;
-document.title = title + ' - Moviee';
-document.getElementById('creatorName').textContent = creator;
-document.getElementById('avatar').textContent = creator.charAt(0).toUpperCase();
-
-// 5. Real numbers only. No invented subscribers or views.
-function fmtNum(n){ return Number(n).toLocaleString('en-ZA'); }
-var viewsText = views ? fmtNum(views) + ' views' : 'Views not available yet';
-var hoursText = watchHours ? (Math.round(Number(watchHours)*10)/10) + ' watch hours' : 'Watch hours not available yet';
-document.getElementById('metaLine').textContent = viewsText + ' • ' + hoursText;
-document.getElementById('creatorStats').textContent = viewsText + ' • ' + hoursText;
-document.getElementById('desc').textContent = descText || ('Watch ' + title + ' by ' + creator + ' on Moviee.');
-
-function toggleSub(){
-  var b = document.getElementById('subBtn');
-  b.textContent = b.textContent === 'Subscribe' ? 'Subscribed ✓' : 'Subscribe';
+// Real numbers only, no invented figures
+function statsText(){
+  var parts = [];
+  if(views) parts.push(Number(views).toLocaleString("en-ZA") + " views");
+  if(watchHours) parts.push(watchHours + " watch hours");
+  return parts.length ? parts.join(" • ") : creator + " • Views update after launch";
 }
+document.getElementById("videoMeta").textContent = statsText();
+document.getElementById("creatorStats").textContent = statsText();
 
-// 1. Poster thumbnail shows before playback
-var videoEl = document.getElementById('movieePlayer');
-videoEl.setAttribute('poster', poster);
-var player = null;
-if (window.videojs) {
-  player = videojs('movieePlayer', {controls:false, fluid:true, preload:'metadata', poster:poster, playbackRates:[0.5,0.75,1,1.25,1.5,2]});
-  player.poster(poster);
-  player.src({src:src, type: src.indexOf('.m3u8') > -1 ? 'application/x-mpegURL' : 'video/mp4'});
-  videoEl = player.el().querySelector('video');
-  videoEl.setAttribute('poster', poster);
-} else {
-  videoEl.src = src;
-}
-
-// Optional subtitles: pass ?subs=https://link/captions.vtt
-var subsUrl = params.get('subs');
-if (subsUrl) {
-  var track = document.createElement('track');
-  track.kind = 'subtitles'; track.label = 'English'; track.srclang = 'en'; track.src = subsUrl;
-  videoEl.appendChild(track);
-} else {
-  document.getElementById('ccBtn').classList.add('off');
-  document.getElementById('ccBtn').title = 'No subtitles available for this video';
-}
-
-// Error state instead of permanent black screen
-videoEl.addEventListener('error', function(){ document.getElementById('fallback').style.display = 'flex'; }, true);
-
-// 2 and 3. Overlay controls with auto-hide
-var shell = document.getElementById('shell');
-var hideTimer = null;
-function showUI(){
-  shell.classList.remove('hide-ui');
-  clearTimeout(hideTimer);
-  hideTimer = setTimeout(function(){ if(!videoEl.paused) shell.classList.add('hide-ui'); }, 3000);
-}
-shell.addEventListener('mousemove', showUI);
-shell.addEventListener('touchstart', showUI, {passive:true});
-shell.addEventListener('click', showUI);
-showUI();
-
-function fmt(s){ if(!isFinite(s) || s < 0) return '0:00'; var m=Math.floor(s/60), sec=Math.floor(s%60); return m + ':' + (sec<10?'0':'') + sec; }
-function togglePlay(){
-  showUI();
-  if (videoEl.paused) { videoEl.play(); document.getElementById('playBtn').textContent='❚❚ Pause'; }
-  else { videoEl.pause(); document.getElementById('playBtn').textContent='▶ Play'; }
-}
-videoEl.addEventListener('click', function(e){ if(e.target === videoEl) togglePlay(); });
-videoEl.addEventListener('play', function(){ document.getElementById('playBtn').textContent='❚❚ Pause'; showUI(); });
-videoEl.addEventListener('pause', function(){ document.getElementById('playBtn').textContent='▶ Play'; shell.classList.remove('hide-ui'); });
-videoEl.addEventListener('timeupdate', function(){
-  document.getElementById('cur').textContent = fmt(videoEl.currentTime);
-  document.getElementById('dur').textContent = fmt(videoEl.duration);
-  if (videoEl.duration) document.getElementById('seek').value = Math.round((videoEl.currentTime/videoEl.duration)*1000);
+// Rewind and Forward 10s buttons inside the player
+var Button = videojs.getComponent("Button");
+var RewindBtn = Button.extend({
+  createEl: function(){ return Button.prototype.createEl.call(this, "button", {className:"vjs-button vjs-rewind-btn", innerHTML:"↺ 10s", title:"Back 10 seconds"}); },
+  handleClick: function(){ var p = this.player(); p.currentTime(Math.max(0, p.currentTime() - 10)); }
 });
-document.getElementById('seek').addEventListener('input', function(){
-  showUI();
-  if (videoEl.duration) videoEl.currentTime = this.value/1000*videoEl.duration;
+videojs.registerComponent("RewindBtn", RewindBtn);
+
+var ForwardBtn = Button.extend({
+  createEl: function(){ return Button.prototype.createEl.call(this, "button", {className:"vjs-button vjs-forward-btn", innerHTML:"10s ↻", title:"Forward 10 seconds"}); },
+  handleClick: function(){ var p = this.player(); p.currentTime(Math.min(p.duration() || 0, p.currentTime() + 10)); }
 });
-function skip(sec){ showUI(); videoEl.currentTime = Math.max(0, Math.min(videoEl.duration || 0, videoEl.currentTime + sec)); }
-function setVol(v){ videoEl.volume = v; }
-function setSpeed(v){ videoEl.playbackRate = parseFloat(v); if(player) player.playbackRate(parseFloat(v)); }
+videojs.registerComponent("ForwardBtn", ForwardBtn);
 
-// Quality: switch HLS levels when available, otherwise keep the single MP4 quality
-function setQuality(v){
-  showUI();
-  if (!player || !player.hls || !player.hls()) { return; }
-  var reps = player.hls().representations();
-  if (!reps || !reps.length) return;
-  if (v === 'auto') { reps.forEach(function(r){ r.enabled(true); }); return; }
-  var target = parseInt(v, 10), best = reps[0];
-  reps.forEach(function(r){ if (Math.abs((r.height||0) - target) < Math.abs((best.height||0) - target)) best = r; });
-  reps.forEach(function(r){ r.enabled(r === best); });
-}
-function toggleCC(){
-  showUI();
-  if (!videoEl.textTracks || !videoEl.textTracks.length) return;
-  var t = videoEl.textTracks[0];
-  t.mode = (t.mode === 'showing') ? 'hidden' : 'showing';
-  document.getElementById('ccBtn').classList.toggle('off', t.mode !== 'showing');
-}
-function goFullscreen(){
-  if (shell.requestFullscreen) shell.requestFullscreen();
-  else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+// Quality button: cycles HLS levels when available, shows Auto for single MP4
+var QualityBtn = Button.extend({
+  createEl: function(){ return Button.prototype.createEl.call(this, "button", {className:"vjs-button vjs-quality-btn", innerHTML:"Auto", title:"Video quality"}); },
+  handleClick: function(){
+    var p = this.player();
+    if(!p.hls || !p.hls()) return;
+    var reps = p.hls().representations();
+    if(!reps || !reps.length) return;
+    var idx = 0;
+    reps.forEach(function(r,i){ if(r.enabled()) idx = i; });
+    var next = reps[(idx + 1) % reps.length];
+    reps.forEach(function(r){ r.enabled(r === next); });
+    this.el().textContent = next.height ? next.height + "p" : "Auto";
+  }
+});
+videojs.registerComponent("QualityBtn", QualityBtn);
+
+var player = videojs("movieePlayer", {
+  controls: true,
+  fluid: true,
+  preload: "metadata",
+  poster: poster,
+  playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
+  controlBar: {
+    children: ["playToggle","RewindBtn","ForwardBtn","volumePanel","currentTimeDisplay","timeDivider","durationDisplay","progressControl","remainingTimeDisplay","playbackRateMenuButton","QualityBtn","subsCapsButton","fullscreenToggle"]
+  }
+});
+
+if(subs){
+  player.addRemoteTextTrack({kind:"subtitles", label:"English", srclang:"en", src:subs}, false);
 }
 
-// Recommended: no fake views, only real creator names
-var grid = document.getElementById('grid');
-SAMPLES.forEach(function(v){
-  var d = document.createElement('div'); d.className = 'card';
-  d.innerHTML = '<img class="thumb" src="'+v.p+'" alt=""><div class="pad"><b>'+v.t+'</b><p>'+v.c+'</p></div>';
-  d.onclick = function(){ location.href = 'player.html?title='+encodeURIComponent(v.t)+'&creator='+encodeURIComponent(v.c)+'&src='+encodeURIComponent(v.s)+'&poster='+encodeURIComponent(v.p); };
-  grid.appendChild(d);
+player.on("error", function(){ document.getElementById("videoError").style.display = "block"; });
+player.on("loadedmetadata", function(){
+  var d = Math.floor(player.duration() || 0);
+  var dur = Math.floor(d/60) + ":" + String(d%60).padStart(2,"0");
+  if(!views && !watchHours){
+    document.getElementById("videoMeta").textContent = creator + " • " + dur;
+    document.getElementById("creatorStats").textContent = creator + " • " + dur;
+  }
+});
+
+player.poster(poster);
+player.src({src: src, type: src.indexOf(".m3u8") > -1 ? "application/x-mpegURL" : "video/mp4"});
+
+document.getElementById("subscribeBtn").addEventListener("click", function(){
+  var done = this.dataset.done === "true";
+  this.dataset.done = String(!done);
+  this.textContent = done ? "Subscribe" : "Subscribed ✓";
+});
+
+var grid = document.getElementById("recommendations");
+videos.forEach(function(video){
+  if(video.title === title) return;
+  var card = document.createElement("button");
+  card.className = "video-card";
+  card.type = "button";
+  var img = document.createElement("img");
+  img.src = video.poster;
+  img.alt = video.title;
+  img.loading = "lazy";
+  var details = document.createElement("div");
+  var name = document.createElement("strong");
+  name.textContent = video.title;
+  var channel = document.createElement("p");
+  channel.textContent = video.creator;
+  details.appendChild(name);
+  details.appendChild(channel);
+  card.appendChild(img);
+  card.appendChild(details);
+  card.addEventListener("click", function(){
+    var q = new URLSearchParams({title:video.title, creator:video.creator, src:video.src, poster:video.poster});
+    location.href = "player.html?" + q.toString();
+  });
+  grid.appendChild(card);
 });
 </script>
 </body>
