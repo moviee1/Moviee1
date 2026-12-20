@@ -53,8 +53,6 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
 .preview-row b{font-size:17px;display:block;overflow-wrap:anywhere}
 .preview-row small{color:var(--accent);font-weight:800;font-size:13px;overflow-wrap:anywhere}
 .preview-row p{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
-.viewer-link{display:none;margin-top:12px;background:#071224;border:1px solid #1e2f4d;border-radius:12px;padding:12px;font-size:13px;line-height:1.55;word-break:break-all}
-.viewer-link a{color:var(--accent);text-decoration:none;font-weight:800}
 @media(min-width:768px){
 .wrap{padding:28px 24px 40px}
 }
@@ -162,7 +160,6 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
 
     <button class="save-btn" type="submit">Save Profile</button>
     <div class="status" id="savedStatus"></div>
-    <div class="viewer-link" id="viewerLink"></div>
   </form>
 </div>
 
@@ -247,17 +244,6 @@ document.getElementById('profileForm').addEventListener('submit', function(e){
   var status = document.getElementById('savedStatus');
   status.style.display = 'block';
   status.innerHTML = 'Saved on this device at ' + new Date().toLocaleTimeString('en-ZA') + '.<br>Dashboard, My Content and the menu now use <b>' + name + '</b> and <b>@' + handle + '</b>.';
-
-  var link = 'player.html?creator=' + encodeURIComponent(name) + '&handle=' + encodeURIComponent(handle);
-  if(videos.length > 0 && videos[0].src){
-    var ts = videos[0].postedAt;
-    if(typeof ts === 'string') ts = new Date(ts).getTime();
-    link += '&title=' + encodeURIComponent(videos[0].title || 'My Video') + '&src=' + encodeURIComponent(videos[0].src);
-    if(ts && !isNaN(ts)) link += '&posted=' + encodeURIComponent(new Date(ts).toISOString());
-  }
-  var box = document.getElementById('viewerLink');
-  box.style.display = 'block';
-  box.innerHTML = 'Viewer link with your correct name:<br><a href="' + link + '">' + link + '</a><br>Send this link to viewers. They will see your name and @' + handle + ' on the player, even on their own phones.';
 });
 </script>
 </body>
