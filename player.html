@@ -90,7 +90,9 @@ h2{font-size:19px;margin-bottom:14px}
 
 <div class="wrap">
   <div class="shell" id="shell">
-    <video id="v" playsinline preload="metadata" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video>
+    <video id="v" playsinline preload="metadata">
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    </video>
 
     <div class="topbar-in">
       <div class="logo">
@@ -143,7 +145,7 @@ h2{font-size:19px;margin-bottom:14px}
         <button class="cbtn" type="button" onclick="skip(10)" title="Forward 10 seconds">10↻</button>
         <button class="cbtn" type="button" id="volBtn" onclick="toggleMute()">🔊</button>
         <input id="vol" type="range" min="0" max="1" step="0.05" value="1" oninput="setVol(this.value)">
-        <span id="timeLabel">0:00 / 0:00</span>
+        <span id="timeLabel">Loading...</span>
         <div class="spacer"></div>
         <button class="cbtn text" type="button" id="ccBtn" onclick="toggleCC()">CC</button>
         <button class="cbtn" type="button" id="gearBtn" onclick="toggleSettings()" title="Settings">⚙</button>
@@ -173,33 +175,38 @@ h2{font-size:19px;margin-bottom:14px}
 </div>
 
 <script>
+// Safe storage: some in-app browsers block localStorage and kill the whole script
+var store = {
+  get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} }
+};
+
 var params = new URLSearchParams(location.search);
 var VIDEOS = [
- {t:"Big Buck Bunny",c:"Blender Foundation",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",h:0.83},
- {t:"Elephants Dream",c:"Blender Foundation",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",h:26},
- {t:"Sintel",c:"Blender Foundation",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",h:72},
- {t:"Tears of Steel",c:"Blender Institute",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",h:168}
+ {t:"For Bigger Blazes",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",h:0.83},
+ {t:"For Bigger Escapes",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",h:3},
+ {t:"For Bigger Fun",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",h:26},
+ {t:"For Bigger Joyrides",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",h:72},
+ {t:"For Bigger Meltdowns",c:"Google Sample",s:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",h:168}
 ];
 var title = params.get("title") || VIDEOS[0].t;
 var creator = params.get("creator") || VIDEOS[0].c;
 var src = params.get("src") || VIDEOS[0].s;
 var subsUrl = params.get("subs");
 var v = document.getElementById("v");
-if(params.get("src")) v.src = src;
+if(params.get("src")){ v.src = src; }
 if(subsUrl){
   var tr = document.createElement("track");
   tr.kind = "subtitles"; tr.label = "English"; tr.srclang = "en"; tr.src = subsUrl;
   v.appendChild(tr);
 }
 
-// POSTED TIME from actual timestamp, saved once per video on this device.
-// Real uploads will pass ?posted=2026-12-20T18:00:00 from your database.
 function postedTsFor(videoSrc, seedHours){
   var key = "moviee_posted_" + encodeURIComponent(videoSrc);
-  var saved = localStorage.getItem(key);
+  var saved = store.get(key);
   if(saved) return parseInt(saved, 10);
   var ts = Date.now() - (seedHours || 0) * 3600000;
-  localStorage.setItem(key, String(ts));
+  store.set(key, String(ts));
   return ts;
 }
 var seedH = 0;
@@ -216,7 +223,7 @@ function timeAgoFromTs(ts){
   var sec = Math.floor(diff / 1000);
   if(sec < 60) return "just now";
   var min = Math.floor(sec / 60);
-  if(min < 60) return min + (min === 1 ? " min ago" : " min ago");
+  if(min < 60) return min + " min ago";
   var hr = Math.floor(min / 60);
   if(hr < 24) return hr + (hr === 1 ? " hour ago" : " hours ago");
   var d = Math.floor(hr / 24);
@@ -250,8 +257,8 @@ document.querySelectorAll("[data-home]").forEach(function(a){
 var keyBase = "moviee_" + encodeURIComponent(src);
 var baseViews = parseInt(params.get("views") || "0", 10) || 0;
 var baseSec = (parseFloat(params.get("watchHours") || "0") || 0) * 3600;
-var storedViews = parseInt(localStorage.getItem(keyBase + "_views") || "0", 10) || 0;
-var storedSec = parseInt(localStorage.getItem(keyBase + "_sec") || "0", 10) || 0;
+var storedViews = parseInt(store.get(keyBase + "_views") || "0", 10) || 0;
+var storedSec = parseInt(store.get(keyBase + "_sec") || "0", 10) || 0;
 var sessionSec = 0, playedSession = 0, counted = false, lastCT = null;
 
 function fmtTime(s){
@@ -280,13 +287,13 @@ setInterval(function(){
       if(playedSession >= 5 && !counted){
         counted = true;
         storedViews += 1;
-        localStorage.setItem(keyBase + "_views", String(storedViews));
+        store.set(keyBase + "_views", String(storedViews));
       }
       if(sessionSec >= 5){
         var whole = Math.floor(sessionSec);
         storedSec += whole;
         sessionSec -= whole;
-        localStorage.setItem(keyBase + "_sec", String(storedSec));
+        store.set(keyBase + "_sec", String(storedSec));
       }
       updateStats();
     }
@@ -295,8 +302,6 @@ setInterval(function(){
 }, 1000);
 document.addEventListener("visibilitychange", function(){ lastCT = v.currentTime; });
 
-// Controls: show on tap or mouse move, auto-hide after 2.5s while playing.
-// Centre buttons show ONLY when paused.
 var shell = document.getElementById("shell");
 var hideTimer = null;
 function showUI(){
@@ -335,16 +340,23 @@ function toast(msg){
   var t = document.getElementById("toast");
   t.textContent = msg;
   t.style.display = "block";
-  setTimeout(function(){ t.style.display = "none"; }, 2200);
+  setTimeout(function(){ t.style.display = "none"; }, 2500);
 }
 function togglePlay(){
-  if(v.paused){ v.play(); } else { v.pause(); }
+  if(v.paused){
+    if(v.readyState < 1){ toast("Video is still loading, please wait a second"); v.load(); }
+    var p = v.play();
+    if(p && p.catch){ p.catch(function(){ toast("Video could not play. Check your data connection."); }); }
+  } else {
+    v.pause();
+  }
 }
 function skip(sec){
   showUI();
+  if(!v.duration){ toast("Video is still loading"); return; }
   var target = v.currentTime + sec;
   if(target < 0) target = 0;
-  if(v.duration && target > v.duration) target = v.duration;
+  if(target > v.duration) target = v.duration;
   v.currentTime = target;
   lastCT = v.currentTime;
 }
@@ -405,6 +417,12 @@ function toggleSub(){
   var b = document.getElementById("subBtn");
   b.textContent = b.textContent === "Subscribe" ? "Subscribed ✓" : "Subscribe";
 }
+// Make sure every onclick button can find its function
+window.togglePlay = togglePlay; window.skip = skip; window.togglePiP = togglePiP;
+window.toggleSettings = toggleSettings; window.setQuality = setQuality; window.setSpeed = setSpeed;
+window.toggleCC = toggleCC; window.seekStart = seekStart; window.closeSettings = closeSettings;
+window.lockUI = lockUI; window.unlockUI = unlockUI; window.goFullscreen = goFullscreen;
+window.playNext = playNext; window.toggleSub = toggleSub; window.setVol = setVol; window.toggleMute = toggleMute;
 
 v.addEventListener("timeupdate", function(){
   document.getElementById("timeLabel").textContent = fmtTime(v.currentTime) + " / " + fmtTime(v.duration);
@@ -430,7 +448,7 @@ v.addEventListener("ended", function(){
   shell.classList.remove("hide-ui");
   if(document.getElementById("autoNext").checked) setTimeout(playNext, 1200);
 });
-v.addEventListener("error", function(){ toast("Video could not load. Check the MP4 link."); }, true);
+v.addEventListener("error", function(){ toast("Video failed to load. Check the MP4 link."); document.getElementById("timeLabel").textContent = "Failed to load"; }, true);
 showUI();
 
 var grid = document.getElementById("grid");
