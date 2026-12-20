@@ -2,56 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
 <title>Creator Profile - Moviee</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--muted:#B0B8C5}
-body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
-.topbar{background:#0A1428;padding:10px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;width:100%;min-height:100vh;overflow-x:hidden}
+.topbar{background:#0A1428;padding:10px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20;width:100%}
 .burger{width:46px;height:46px;border-radius:50%;background:#fff;color:#000;border:0;font-size:20px;cursor:pointer;flex-shrink:0}
-.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
-.logo svg{height:38px;width:38px;display:block}
-.top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.06em}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none;flex-shrink:0}
+.logo svg{height:38px;width:38px;display:block;max-width:100%}
+.top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.06em;white-space:nowrap}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
 .overlay.show{display:block}
-.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:min(86vw,340px);background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
 .drawer.open{transform:translateX(0)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #1e2f4d}
 .drawer-head .logo svg{height:34px;width:34px}
-.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
-.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #1e2f4d}
+.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;flex-shrink:0}
+.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #1e2f4d;min-width:0}
 .avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
-.creator b{display:block;font-size:17px}
-.creator small{color:var(--muted);font-size:13px}
+.creator b{display:block;font-size:17px;overflow-wrap:anywhere}
+.creator small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .section{font-size:14px;font-weight:900;margin:20px 0 8px}
 .item{display:flex;align-items:center;gap:14px;padding:13px 4px;color:#E8EEF7;text-decoration:none;font-size:16px;border-radius:10px}
 .item:active,.item.active{background:#0A1E38}
-.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0}
+.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0;flex-shrink:0}
 .divider{height:1px;background:#1e2f4d;margin:16px 0 4px}
 .logout{color:#FF6B6B !important}.logout .ic{color:#FF6B6B}
-.wrap{max-width:680px;margin:0 auto;padding:22px 16px 30px}
+.wrap{width:100%;max-width:680px;margin:0 auto;padding:22px 16px 30px}
 .wrap h1{font-size:30px;line-height:1.15;margin-bottom:8px}
 .sub{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:18px}
-.big-card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
+.big-card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px;width:100%}
 label{display:block;font-size:13px;font-weight:900;margin:16px 0 7px;color:#E8EEF7}
 label:first-child{margin-top:0}
-input,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #1e2f4d;background:#071224;color:#fff;font-size:16px;font-family:Arial,sans-serif}
+input,textarea{width:100%;max-width:100%;padding:14px;border-radius:12px;border:1px solid #1e2f4d;background:#071224;color:#fff;font-size:16px;font-family:Arial,sans-serif}
 textarea{min-height:96px;resize:vertical;line-height:1.5}
-.handle-wrap{display:flex;align-items:center;background:#071224;border:1px solid #1e2f4d;border-radius:12px;overflow:hidden}
-.handle-wrap span{padding:0 4px 0 14px;color:var(--accent);font-weight:900;font-size:16px}
-.handle-wrap input{border:0;background:transparent;padding-left:2px}
+.handle-wrap{display:flex;align-items:center;width:100%;max-width:100%;background:#071224;border:1px solid #1e2f4d;border-radius:12px;overflow:hidden}
+.handle-wrap span{padding:0 2px 0 14px;color:var(--accent);font-weight:900;font-size:16px;flex-shrink:0}
+.handle-wrap input{border:0;background:transparent;padding-left:2px;min-width:0;flex:1}
 .handle-wrap input:focus{outline:none}
 .hint{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.45}
 .save-btn{width:100%;margin-top:20px;background:var(--accent);color:#000;font-weight:900;padding:15px;border:0;border-radius:24px;font-size:16px;cursor:pointer}
 .status{display:none;margin-top:14px;background:#0b2e28;border:1px solid var(--accent);border-radius:12px;padding:13px;font-size:14px;line-height:1.55}
-.preview-row{display:flex;gap:12px;align-items:center}
+.preview-row{display:flex;gap:12px;align-items:center;min-width:0}
 .p-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex-shrink:0}
-.preview-row b{font-size:17px;display:block}
-.preview-row small{color:var(--accent);font-weight:800;font-size:13px}
-.preview-row p{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
+.preview-row>div:last-child{min-width:0}
+.preview-row b{font-size:17px;display:block;overflow-wrap:anywhere}
+.preview-row small{color:var(--accent);font-weight:800;font-size:13px;overflow-wrap:anywhere}
+.preview-row p{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
 .viewer-link{display:none;margin-top:12px;background:#071224;border:1px solid #1e2f4d;border-radius:12px;padding:12px;font-size:13px;line-height:1.55;word-break:break-all}
 .viewer-link a{color:var(--accent);text-decoration:none;font-weight:800}
+@media(min-width:768px){
+.wrap{padding:28px 24px 40px}
+}
+@media(min-width:1100px){
+.wrap{max-width:720px}
+}
+@media(max-width:480px){
+.topbar{padding:10px 12px;gap:10px}
+.burger{width:42px;height:42px;font-size:18px}
+.logo svg{height:34px;width:34px}
+.drawer-head .logo svg{height:30px;width:30px}
+.wrap{padding:18px 14px 28px}
+.wrap h1{font-size:26px}
+.sub{font-size:14px}
+.big-card{padding:16px;border-radius:16px}
+.top-right{font-size:12px}
+}
+@media(max-width:340px){
+.top-right{display:none}
+}
 </style>
 </head>
 <body>
@@ -210,10 +233,8 @@ document.getElementById('profileForm').addEventListener('submit', function(e){
 
   var profile = {name:name, handle:handle, bio:bio, updatedAt:Date.now()};
   store.set('moviee_profile', JSON.stringify(profile));
-  // Same keys creator.html already reads, so dashboard updates too
   store.set('moviee_user', JSON.stringify({name:name, channel:name, handle:handle, bio:bio}));
 
-  // Fix saved videos that still say Creator
   var videos = [];
   try { videos = JSON.parse(store.get('moviee_videos') || '[]'); } catch(err){ videos = []; }
   videos.forEach(function(video){
