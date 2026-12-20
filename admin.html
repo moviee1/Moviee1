@@ -194,7 +194,7 @@ tr:last-child td{border-bottom:0}
     <section class="page" id="page-creators">
       <div class="card">
         <h3>All creators</h3>
-        <p class="hint">Creator channels from creator_profiles, joined to their login profile. Verification is managed on the next menu.</p>
+        <p class="hint">Creator channels from creator_profiles, joined to their login profile. Verification is managed below.</p>
         <div class="toolbar"><input type="text" id="creatorSearch" placeholder="Search channel, name or email…" oninput="renderCreators()"></div>
         <div class="tblwrap"><table><thead><tr><th>Channel</th><th>Creator</th><th>Email</th><th>Monetised</th><th>Videos</th><th>Verification</th><th>Actions</th></tr></thead><tbody id="creatorsBody"></tbody></table></div>
       </div>
@@ -268,7 +268,7 @@ tr:last-child td{border-bottom:0}
         <h3>Tip transactions</h3>
         <p class="hint">Creator tips are kept separate from Moviee subscription revenue. Creator share is 75%, Moviee share is 25%, recorded per tip.</p>
         <div class="tblwrap"><table><thead><tr><th>Date</th><th>Creator</th><th>Amount</th><th>Creator 75%</th><th>Moviee 25%</th><th>Reference</th><th>Status</th></tr></thead><tbody id="tipsBody"></tbody></table></div>
-        <p class="empty" id="tipsEmpty" style="display:none">No tips table data yet. Run the SQL block below this file in Supabase to create the tips table, then tips from player.html will be recorded there by the backend.</p>
+        <p class="empty" id="tipsEmpty" style="display:none">No tips table data yet. Run the SQL block in Supabase to create the tips table, then tips from player.html will be recorded there by the backend.</p>
       </div>
     </section>
 
@@ -385,7 +385,6 @@ tr:last-child td{border-bottom:0}
 
 <script>
 // ===== MOVIEE SUPABASE CONFIG =====
-// Paste your Project URL and anon public key here. NEVER paste the service_role secret key.
 const SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
 // ==================================
@@ -474,9 +473,9 @@ async function checkSession(){
   }
 }
 async function afterLogin(user){
-  var profRes = await sb.from("profiles").select("*").eq("id", user.id).single();
-  var prof = profRes.data;
-  if(!prof || String(prof.role || "").toLowerCase() !== "admin"){
+  var profRes = await sb.from("profiles").select("*").ilike("email", user.email).limit(1);
+  var prof = profRes.data && profRes.data[0];
+  if(!prof || String(prof.role || "").toLowerCase().trim() !== "admin"){
     await sb.auth.signOut();
     document.getElementById("loginMsg").innerHTML = '<span style="color:var(--red)">This account is not a Moviee admin. In Supabase, set this user role to admin in the profiles table, then sign in again.</span>';
     return;
