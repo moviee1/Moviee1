@@ -18,26 +18,27 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 .shell:fullscreen{aspect-ratio:auto;border-radius:0}
 .shell video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
 .topbar-in{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.55),transparent);transition:opacity .3s}
-.topbar-in .logo svg{height:30px;width:30px}
+.topbar-in .logo svg{height:38px;width:38px}
 .top-icons{display:flex;gap:8px}
 .icon-btn{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer}
 .center-ui{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:52px;transition:opacity .3s;pointer-events:none}
+.shell.playing .center-ui{opacity:0;visibility:hidden}
 .circle{pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.75);border-radius:50%;cursor:pointer;font-weight:900}
 .circle.small{width:58px;height:58px;font-size:12px}
 .circle.big{width:84px;height:84px;font-size:30px}
-.bottom-ui{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.88));transition:opacity .3s}
-#seek{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:10px;background:#555;outline:none;cursor:pointer;display:block;margin-bottom:8px}
-#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
-.btn-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cbtn{background:transparent;color:#fff;border:0;font-size:19px;cursor:pointer;padding:8px 7px;line-height:1}
-.cbtn.text{font-size:12px;font-weight:900;border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:7px 10px}
+.bottom-ui{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:20px 10px 6px;background:linear-gradient(transparent,rgba(0,0,0,.88));transition:opacity .3s}
+#seek{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:10px;background:#555;outline:none;cursor:pointer;display:block;margin-bottom:4px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.btn-row{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.cbtn{background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:6px 5px;line-height:1;flex-shrink:0}
+.cbtn.text{font-size:11px;font-weight:900;border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:6px 8px}
 .cbtn.gear-on{border:2px solid var(--accent);border-radius:10px}
-#timeLabel{font-size:13px;color:#fff;white-space:nowrap}
-#vol{width:82px;-webkit-appearance:none;appearance:none;height:5px;border-radius:10px;background:#fff;cursor:pointer}
+#timeLabel{font-size:12px;color:#fff;white-space:nowrap;flex-shrink:0}
+#vol{width:70px;-webkit-appearance:none;appearance:none;height:5px;border-radius:10px;background:#fff;cursor:pointer}
 #vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
 .spacer{flex:1}
 .shell.hide-ui .topbar-in,.shell.hide-ui .center-ui,.shell.hide-ui .bottom-ui{opacity:0;visibility:hidden;pointer-events:none}
-.settings{position:absolute;right:10px;bottom:78px;z-index:8;width:290px;max-width:88vw;background:rgba(10,16,28,.97);border:1px solid #2a415f;border-radius:14px;padding:12px;display:none;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.settings{position:absolute;right:10px;bottom:64px;z-index:8;width:290px;max-width:88vw;background:rgba(10,16,28,.97);border:1px solid #2a415f;border-radius:14px;padding:12px;display:none;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .settings.open{display:block}
 .settings h3{font-size:16px;padding:4px 4px 10px;border-bottom:1px solid #2a415f;margin-bottom:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 4px;border-bottom:1px solid #1c304a;font-size:14px}
@@ -50,7 +51,7 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 .track:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
 .switch input:checked + .track{background:#1f7aff}
 .switch input:checked + .track:before{left:23px}
-.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:9;background:rgba(0,0,0,.85);border:1px solid var(--accent);color:#fff;padding:10px 14px;border-radius:20px;font-size:13px;display:none;white-space:nowrap}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;z-index:9;background:rgba(0,0,0,.85);border:1px solid var(--accent);color:#fff;padding:10px 14px;border-radius:20px;font-size:13px;display:none;white-space:nowrap}
 .unlock{display:none;position:absolute;z-index:9;top:12px;right:12px;background:var(--accent);color:#000;border:0;font-weight:900;padding:10px 14px;border-radius:18px;cursor:pointer}
 .shell.locked .unlock{display:block}
 .shell.locked .topbar-in,.shell.locked .center-ui,.shell.locked .bottom-ui,.shell.locked .settings{opacity:0;visibility:hidden;pointer-events:none}
@@ -67,7 +68,13 @@ h2{font-size:19px;margin-bottom:14px}
 .card{background:var(--card);border:1px solid #1c304a;border-radius:12px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;padding:0;width:100%}
 .thumb{height:110px;background:linear-gradient(135deg,var(--accent),#0077ff);display:flex;align-items:center;justify-content:center;font-size:30px}
 .card .pad{padding:11px}.card strong{font-size:14px;display:block;line-height:1.35}.card p{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.circle.big{width:68px;height:68px}.circle.small{width:50px;height:50px}.center-ui{gap:34px}#vol{width:58px}.thumb{height:88px}h1{font-size:22px}}
+@media(max-width:700px){
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.circle.big{width:64px;height:64px;font-size:26px}.circle.small{width:48px;height:48px;font-size:11px}
+.center-ui{gap:30px}
+#vol{display:none}
+.thumb{height:88px}h1{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -148,7 +155,7 @@ h2{font-size:19px;margin-bottom:14px}
   </div>
 
   <h1 id="title">Loading...</h1>
-  <p class="meta"><span id="handleLine">@creator</span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span> • <span id="postedLine">just now</span></p>
+  <p class="meta"><span id="handleLine">@creator</span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span> • <span id="postedLine">Posted just now</span></p>
 
   <div class="creator">
     <div class="avatar" id="avatar">M</div>
@@ -185,23 +192,44 @@ if(subsUrl){
   v.appendChild(tr);
 }
 
-// Posted time: use ?postedHours=0.83 or ?posted=2026-12-20 or the video list above
-var postedHours = null;
-if(params.get("postedHours") !== null){ postedHours = parseFloat(params.get("postedHours")); }
-else if(params.get("posted")){ var pd = new Date(params.get("posted")); if(!isNaN(pd)) postedHours = (Date.now() - pd.getTime()) / 3600000; }
-if(postedHours === null || isNaN(postedHours)){
-  postedHours = 0;
-  VIDEOS.forEach(function(item){ if(item.t === title || item.s === src) postedHours = item.h; });
+// POSTED TIME from actual timestamp, saved once per video on this device.
+// Real uploads will pass ?posted=2026-12-20T18:00:00 from your database.
+function postedTsFor(videoSrc, seedHours){
+  var key = "moviee_posted_" + encodeURIComponent(videoSrc);
+  var saved = localStorage.getItem(key);
+  if(saved) return parseInt(saved, 10);
+  var ts = Date.now() - (seedHours || 0) * 3600000;
+  localStorage.setItem(key, String(ts));
+  return ts;
 }
-function timeAgo(hours){
-  if(hours < 1){ var m = Math.max(1, Math.round(hours * 60)); return m + " min ago"; }
-  if(hours < 24){ return Math.floor(hours) + (Math.floor(hours) === 1 ? " hour ago" : " hours ago"); }
-  var d = hours / 24;
-  if(d < 7){ return Math.floor(d) + (Math.floor(d) === 1 ? " day ago" : " days ago"); }
+var seedH = 0;
+VIDEOS.forEach(function(item){ if(item.t === title || item.s === src) seedH = item.h; });
+var postedTs;
+if(params.get("posted")){
+  var pd = new Date(params.get("posted"));
+  postedTs = isNaN(pd) ? postedTsFor(src, seedH) : pd.getTime();
+} else {
+  postedTs = postedTsFor(src, seedH);
+}
+function timeAgoFromTs(ts){
+  var diff = Math.max(0, Date.now() - ts);
+  var sec = Math.floor(diff / 1000);
+  if(sec < 60) return "just now";
+  var min = Math.floor(sec / 60);
+  if(min < 60) return min + (min === 1 ? " min ago" : " min ago");
+  var hr = Math.floor(min / 60);
+  if(hr < 24) return hr + (hr === 1 ? " hour ago" : " hours ago");
+  var d = Math.floor(hr / 24);
+  if(d < 7) return d + (d === 1 ? " day ago" : " days ago");
   if(d < 30){ var w = Math.floor(d / 7); return w + (w === 1 ? " week ago" : " weeks ago"); }
   if(d < 365){ var mo = Math.floor(d / 30); return mo + (mo === 1 ? " month ago" : " months ago"); }
   var y = Math.floor(d / 365); return y + (y === 1 ? " year ago" : " years ago");
 }
+function renderPosted(){
+  document.getElementById("postedLine").textContent = "Posted " + timeAgoFromTs(postedTs);
+}
+renderPosted();
+setInterval(renderPosted, 20000);
 
 document.getElementById("title").textContent = title;
 document.title = title;
@@ -209,7 +237,6 @@ document.getElementById("creatorName").textContent = creator;
 document.getElementById("handleLine").textContent = "@" + creator.replace(/\s+/g, "");
 document.getElementById("avatar").textContent = creator.charAt(0).toUpperCase();
 document.getElementById("desc").textContent = params.get("desc") || ("Watch " + title + " by " + creator + ".");
-document.getElementById("postedLine").textContent = timeAgo(postedHours);
 
 document.querySelectorAll("[data-home]").forEach(function(a){
   a.addEventListener("click", function(e){
@@ -268,7 +295,8 @@ setInterval(function(){
 }, 1000);
 document.addEventListener("visibilitychange", function(){ lastCT = v.currentTime; });
 
-// Controls: tap video shows or hides, auto-hide while playing
+// Controls: show on tap or mouse move, auto-hide after 2.5s while playing.
+// Centre buttons show ONLY when paused.
 var shell = document.getElementById("shell");
 var hideTimer = null;
 function showUI(){
@@ -289,12 +317,14 @@ v.addEventListener("click", function(){
   else { hideUI(); }
 });
 v.addEventListener("play", function(){
+  shell.classList.add("playing");
   document.getElementById("bigPlay").textContent = "❚❚";
   document.getElementById("playBtn").textContent = "❚❚";
   lastCT = v.currentTime;
   showUI();
 });
 v.addEventListener("pause", function(){
+  shell.classList.remove("playing");
   document.getElementById("bigPlay").textContent = "▶";
   document.getElementById("playBtn").textContent = "▶";
   clearTimeout(hideTimer);
@@ -363,7 +393,8 @@ function goFullscreen(){
   else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen();
 }
 function openVideo(item){
-  location.href = "player.html?title=" + encodeURIComponent(item.t) + "&creator=" + encodeURIComponent(item.c) + "&src=" + encodeURIComponent(item.s) + "&postedHours=" + item.h;
+  var ts = postedTsFor(item.s, item.h);
+  location.href = "player.html?title=" + encodeURIComponent(item.t) + "&creator=" + encodeURIComponent(item.c) + "&src=" + encodeURIComponent(item.s) + "&posted=" + encodeURIComponent(new Date(ts).toISOString());
 }
 function playNext(){
   var idx = 0;
@@ -393,6 +424,7 @@ v.addEventListener("loadedmetadata", function(){
   document.getElementById("timeLabel").textContent = "0:00 / " + fmtTime(v.duration);
 });
 v.addEventListener("ended", function(){
+  shell.classList.remove("playing");
   document.getElementById("bigPlay").textContent = "▶";
   document.getElementById("playBtn").textContent = "▶";
   shell.classList.remove("hide-ui");
@@ -406,7 +438,8 @@ VIDEOS.forEach(function(item){
   if(item.t === title) return;
   var b = document.createElement("button");
   b.className = "card"; b.type = "button";
-  b.innerHTML = '<div class="thumb">▶</div><div class="pad"><strong>' + item.t + '</strong><p>@' + item.c.replace(/\s+/g, "") + ' • ' + timeAgo(item.h) + '</p></div>';
+  var cardTs = postedTsFor(item.s, item.h);
+  b.innerHTML = '<div class="thumb">▶</div><div class="pad"><strong>' + item.t + '</strong><p>@' + item.c.replace(/\s+/g, "") + ' • Posted ' + timeAgoFromTs(cardTs) + '</p></div>';
   b.onclick = function(){ openVideo(item); };
   grid.appendChild(b);
 });
