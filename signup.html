@@ -8,8 +8,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
-.topbar{background:#0A1428;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d}
-.logo{font-size:24px;font-weight:900}.logo span{color:var(--accent)}
+.topbar{background:#0A1428;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16233d}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
+.logo svg{height:38px;width:38px;display:block}
 .login-link{color:var(--accent);font-weight:700;text-decoration:none;font-size:14px}
 .wrap{max-width:480px;margin:0 auto;padding:26px 16px 40px}
 h1{font-size:28px;line-height:1.2}
@@ -35,7 +36,11 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">MOVIEE<span>.co.za</span></div>
+  <a href="welcome.html" class="logo" aria-label="Moviee home">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo">
+      <path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+  </a>
   <a class="login-link" href="login.html">Login</a>
 </div>
 
@@ -95,7 +100,6 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
 <script>
 let role = 'viewer';
 let payout = 'monthly';
-
 function setRole(r){
   role = r;
   document.getElementById('btnViewer').classList.toggle('active', r==='viewer');
@@ -121,23 +125,17 @@ function createAccount(){
   let confirm = document.getElementById('confirm').value;
   let agree = document.getElementById('agree').checked;
   let channel = document.getElementById('channel') ? document.getElementById('channel').value.trim() : '';
-
   if(!name){ alert('Please enter your Full Name'); return; }
   if(phone.length < 10){ alert('Please enter a valid SA Cellphone number'); return; }
   if(pass.length < 6){ alert('Password must be at least 6 characters'); return; }
   if(pass !== confirm){ alert('Passwords do not match'); return; }
   if(!agree){ alert('Please tick I agree to Terms & POPIA'); return; }
   if(role==='creator' && !channel){ alert('Creators: Please enter Channel Name'); return; }
-
-  // Demo save - Dev will replace with Supabase Auth + profiles table
   localStorage.setItem('moviee_user', JSON.stringify({name:name, phone:phone, role:role, channel:channel, payout:payout}));
   localStorage.setItem('moviee_logged_in','true');
-
   if(role==='viewer'){
-    // Viewer -> Pricing page, NO OTP now
     window.location.href = 'pricing.html';
   } else {
-    // Creator -> Creator dashboard (Upload + Analytics)
     window.location.href = 'creator.html';
   }
 }
