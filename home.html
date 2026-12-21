@@ -109,15 +109,14 @@ var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
 
 var CATS = [
   {v:"All", l:"All"},
-  {v:"Podcast", l:"Podcasts"},
   {v:"Movie", l:"Movies"},
+  {v:"Series", l:"Series"},
+  {v:"Podcast", l:"Podcasts"},
   {v:"Music Video", l:"Music Videos"},
   {v:"Vlog", l:"Vlogs"},
+  {v:"Reality Show", l:"Reality Shows"},
   {v:"Comedy", l:"Comedy"},
-  {v:"Documentary", l:"Documentaries"},
-  {v:"Education", l:"Education"},
-  {v:"Lifestyle", l:"Lifestyle"},
-  {v:"Sports", l:"Sports"}
+  {v:"Documentary", l:"Documentaries"}
 ];
 
 var allVideos = [], creators = {}, currentCat = "All", query = "";
@@ -128,8 +127,10 @@ function getTable(table,q){
     .then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});
 }
 function norm(s){return String(s||"").trim().toLowerCase()}
+function catKey(s){var x=norm(s); if(x.slice(-1)==="s") x=x.slice(0,-1); return x;}
+function catMatch(videoCat, chipCat){return catKey(videoCat)===catKey(chipCat);}
 function labelFor(v){
-  for(var i=0;i<CATS.length;i++){ if(norm(CATS[i].v)===norm(v)) return CATS[i].l; }
+  for(var i=0;i<CATS.length;i++){ if(catMatch(v,CATS[i].v)) return CATS[i].l; }
   return v||"Video";
 }
 function creatorName(v){
@@ -140,7 +141,7 @@ function renderChips(){
   var box = document.getElementById("chips");
   box.innerHTML = "";
   CATS.forEach(function(c){
-    var count = c.v==="All" ? allVideos.length : allVideos.filter(function(v){return norm(v.category)===norm(c.v)}).length;
+    var count = c.v==="All" ? allVideos.length : allVideos.filter(function(v){return catMatch(v.category,c.v)}).length;
     var b = document.createElement("button");
     b.className = "chip" + (currentCat===c.v ? " active" : "");
     b.innerHTML = c.l + (count ? "<small>"+count+"</small>" : "");
@@ -150,7 +151,7 @@ function renderChips(){
 }
 function filtered(){
   return allVideos.filter(function(v){
-    var catOk = currentCat==="All" || norm(v.category)===norm(currentCat);
+    var catOk = currentCat==="All" || catMatch(v.category,currentCat);
     if(!catOk) return false;
     if(!query) return true;
     var hay = norm((v.title||"")+" "+(v.category||"")+" "+creatorName(v));
@@ -173,6 +174,9 @@ function render(){
     if(query){
       document.getElementById("emptyTitle").textContent = "No results for your search";
       document.getElementById("emptyText").textContent = "Try a different word, or tap All to see everything.";
+    } else if(currentCat==="All"){
+      document.getElementById("emptyTitle").textContent = "No videos yet";
+      document.getElementById("emptyText").textContent = "Videos uploaded will appear here.";
     } else {
       document.getElementById("emptyTitle").textContent = "No videos in "+labelFor(currentCat)+" yet";
       document.getElementById("emptyText").textContent = "Videos uploaded in this category will appear here.";
