@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Notifications - Moviee</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -16,8 +19,6 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
 .topRight{margin-left:auto;display:flex;gap:9px;align-items:center}
 .iconBtn{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0}
 .iconBtn svg{width:21px;height:21px}
-.badgeDot{position:absolute;top:4px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#FF3B30;color:#fff;border:2px solid var(--topbar);font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center}
-.badgeDot.show{display:flex}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px;width:100%}
 h1{font-size:28px;margin-bottom:6px}
 .sub{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}
@@ -134,6 +135,7 @@ h1{font-size:24px}
 <script>
 var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+var VAPID_PUBLIC_KEY = "BJ1nyuEOBEaEuMLTBpQ-mz3PKe8W-btwDmTwd2LgPlH3Nwm53kiOViyT5s6ljlRnHP3Ld06aaDS9ffyYM6uTct0";
 
 function $(id){return document.getElementById(id)}
 function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -172,6 +174,29 @@ function toast(msg){
 function myId(){
   var u=parseKey("moviee_user")||{}, p=parseKey("moviee_profile")||{};
   return String(u.id||p.id||u.creator_id||u.user_id||"");
+}
+function urlBase64ToUint8Array(base64String){
+  var padding = "=".repeat((4 - base64String.length % 4) % 4);
+  var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  var rawData = window.atob(base64);
+  var outputArray = new Uint8Array(rawData.length);
+  for(var i=0;i<rawData.length;i++){ outputArray[i] = rawData.charCodeAt(i); }
+  return outputArray;
+}
+function detectPlatform(){
+  var ua = navigator.userAgent || "";
+  if(/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+  if(/Android/i.test(ua)) return "Android";
+  return "Web";
+}
+function savePushSubscription(sub){
+  var json = sub.toJSON();
+  storeSet("moviee_push_subscription", JSON.stringify(json));
+  return fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
+    method: "POST",
+    headers: Object.assign({"Prefer":"resolution=merge-duplicates,return=minimal"}, headers()),
+    body: JSON.stringify({endpoint:json.endpoint, p256dh:json.keys.p256dh, auth:json.keys.auth, user_id:myId()||null, platform:detectPlatform()})
+  }).then(function(r){ if(!r.ok) throw new Error("save failed"); });
 }
 function localSubIds(){
   var ids=[];
@@ -269,15 +294,19 @@ function setBadge(n){
 }
 function updateAllowBox(){
   var btn=$("allowBtn"), txt=$("allowText");
+  var savedSub=parseKey("moviee_push_subscription");
   if(!("Notification" in window)){
     txt.textContent="This browser does not support phone notifications. You will still see new videos here on this page.";
     btn.textContent="Not supported on this browser"; btn.disabled=true; return;
   }
-  if(Notification.permission==="granted"){
-    txt.textContent="Phone notifications are ON for this browser. New videos from creators you follow will also show here.";
+  if(Notification.permission==="granted" && savedSub){
+    txt.textContent="Phone notifications are ON for this phone. New videos from creators you follow will pop up at the top with the Moviee logo.";
     btn.textContent="Notifications ON ✓"; btn.disabled=true;
+  } else if(Notification.permission==="granted"){
+    txt.textContent="You allowed notifications, but this phone is not connected yet. Tap the button to connect this phone.";
+    btn.textContent="Connect this phone"; btn.disabled=false;
   } else if(Notification.permission==="denied"){
-    txt.textContent="Phone notifications are blocked for Moviee in this browser. Open Chrome menu ⋮, Site settings, Notifications, then Allow moviee.co.za. You will still see new videos here on this page.";
+    txt.textContent="Phone notifications are blocked for Moviee in this browser. Open browser menu, Site settings, Notifications, then Allow moviee.co.za. You will still see new videos here on this page.";
     btn.textContent="Blocked in browser settings"; btn.disabled=true;
   } else {
     txt.textContent="Turn on phone notifications, then your phone will pop up Moviee at the top when your creators upload a new video.";
@@ -286,11 +315,16 @@ function updateAllowBox(){
 }
 $("allowBtn").onclick=function(){
   if(!("Notification" in window)) return;
-  Notification.requestPermission().then(function(p){
-    updateAllowBox();
-    if(p==="granted") toast("Notifications on for this phone");
-    else if(p==="denied") toast("Blocked. You can allow it later in Chrome Site settings");
-  }).catch(function(){ updateAllowBox(); });
+  var ask = Notification.permission==="granted" ? Promise.resolve("granted") : Notification.requestPermission();
+  ask.then(function(p){
+    if(p!=="granted"){ updateAllowBox(); if(p==="denied") toast("Blocked. You can allow it later in browser Site settings"); return; }
+    if(!("serviceWorker" in navigator) || !("PushManager" in window)){ toast("This browser cannot do phone notifications. Try Chrome."); updateAllowBox(); return; }
+    navigator.serviceWorker.register("/sw.js")
+      .then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)}); })
+      .then(function(sub){ return savePushSubscription(sub); })
+      .then(function(){ toast("Notifications ON for this phone"); updateAllowBox(); })
+      .catch(function(){ toast("Could not turn on. Check your data and try again"); updateAllowBox(); });
+  });
 };
 $("markReadBtn").onclick=function(){
   storeSet("moviee_notif_read_at",String(Date.now()));
@@ -381,6 +415,7 @@ function load(){
     },700);
   });
 }
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(function(){}); }
 updateAllowBox();
 load();
 </script>
