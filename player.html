@@ -75,7 +75,8 @@ h1{font-size:25px;margin:18px 0 6px;line-height:1.25;overflow-wrap:anywhere}
 .meta{color:var(--muted);font-size:14px;margin-bottom:12px;line-height:1.5}
 .stats-line{color:var(--accent);font-weight:800}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.actBtn{border:1px solid #2a415f;background:var(--card);color:#fff;font-weight:800;padding:10px 14px;border-radius:99px;font-size:14px;cursor:pointer}
+.actBtn{border:1px solid #2a415f;background:var(--card);color:#fff;font-weight:800;padding:11px 16px;border-radius:99px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.actBtn svg{flex-shrink:0}
 .actBtn.on{background:var(--accent);color:#000;border-color:var(--accent)}
 .creator{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #1c304a;padding:14px;border-radius:14px;margin-bottom:15px;flex-wrap:wrap}
 .avatar{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-weight:bold;flex-shrink:0;font-size:19px}
@@ -94,7 +95,8 @@ h2{font-size:19px;margin-bottom:14px}
 .thumb{height:110px;background:#0E2F3D;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .card .pad{padding:11px}.card strong{font-size:14px;display:block;line-height:1.35}.card p{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
-.emptyRec{color:var(--muted);font-size:14px;background:var(--card);border:1px solid #1c304a;border-radius:14px;padding:16px;grid-column:1/-1}
+.emptyRec{color:var(--muted);font-size:14px;background:var(--card);border:1px solid #1c304a;border-radius:14px;padding:16px;grid-column:1/-1;line-height:1.55}
+.emptyRec b{color:#fff;display:block;margin-bottom:4px}
 @media(max-width:700px){
 .grid{grid-template-columns:repeat(2,1fr);gap:10px}
 .circle.big{width:64px;height:64px;font-size:26px}.circle.small{width:48px;height:48px;font-size:11px}
@@ -120,6 +122,7 @@ h2{font-size:19px;margin-bottom:14px}
 .tip-amounts{gap:6px}
 .amt-btn{font-size:13px;padding:11px 2px}
 h1{font-size:20px}
+.actBtn{width:100%;justify-content:center}
 }
 @media(max-width:340px){
 #timeLabel{max-width:22vw}
@@ -197,7 +200,7 @@ h1{font-size:28px}
         <button class="cbtn" type="button" onclick="skip(10)" title="Forward 10 seconds">10↻</button>
         <button class="cbtn" type="button" id="volBtn" onclick="toggleMute()">🔊</button>
         <input id="vol" type="range" min="0" max="1" step="0.05" value="1" oninput="setVol(this.value)">
-        <span id="timeLabel">Loading...</span>
+        <span id="timeLabel"></span>
         <div class="spacer"></div>
         <button class="cbtn text" type="button" id="ccBtn" onclick="toggleCC()">CC</button>
         <button class="cbtn" type="button" id="gearBtn" onclick="toggleSettings()" title="Settings">⚙</button>
@@ -209,16 +212,14 @@ h1{font-size:28px}
   </div>
 
   <h1 id="title">Loading...</h1>
-  <p class="meta"><span id="handleLine">@creator</span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span> • <span id="postedLine">Posted just now</span></p>
+  <p class="meta" id="metaLine" style="display:none"><span id="handleLine"></span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span> • <span id="postedLine"></span></p>
 
-  <div class="actions">
-    <button class="actBtn" type="button" id="likeBtn" onclick="toggleLike()">👍 Like <span id="likeCount">0</span></button>
-    <button class="actBtn" type="button" onclick="shareVideo()">↗ Share</button>
-    <button class="actBtn" type="button" id="bookmarkBtn" onclick="toggleBookmark()">🔖 <span id="bookmarkLabel">Save</span></button>
+  <div class="actions" id="actionsRow" style="display:none">
+    <button class="actBtn" type="button" id="bookmarkBtn" onclick="toggleBookmark()"><svg id="bookmarkIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"></path></svg><span id="bookmarkLabel">Save to Watchlist</span></button>
   </div>
 
-  <div class="creator">
-    <div class="avatar" id="avatar">M</div>
+  <div class="creator" id="creatorBox" style="display:none">
+    <div class="avatar" id="avatar">•</div>
     <div class="creator-info">
       <strong id="creatorName">Creator</strong>
       <p id="creatorSubs">0 subscribers</p>
@@ -309,7 +310,7 @@ var v=document.getElementById("v");
 var shell=document.getElementById("shell");
 
 var currentVideo=null, creatorId="", creator="", shownHandle="", subsCount=0, isSubscribed=false;
-var baseViews=0, baseSec=0, baseLikes=0;
+var baseViews=0, baseSec=0;
 var storedViews=0, storedSec=0, sessionSec=0, playedSession=0, counted=false, lastCT=null;
 var keyBase="", resumePos=0, postedTs=0;
 
@@ -368,6 +369,13 @@ function renderSubs(){
   b.textContent=isSubscribed?"Subscribed ✓":"Subscribe";
   b.classList.toggle("subscribed",isSubscribed);
 }
+function renderBookmark(saved){
+  var btn=document.getElementById("bookmarkBtn");
+  btn.classList.toggle("on",saved);
+  var svg=document.getElementById("bookmarkIcon");
+  if(svg) svg.setAttribute("fill", saved?"currentColor":"none");
+  document.getElementById("bookmarkLabel").textContent=saved?"Saved to Watchlist":"Save to Watchlist";
+}
 function renderPosted(){
   document.getElementById("postedLine").textContent=postedTs?("Posted "+timeAgoFromTs(postedTs)):"";
 }
@@ -389,6 +397,9 @@ function applyVideo(vid){
 
   document.getElementById("title").textContent=titleText;
   document.title=titleText+" - Moviee";
+  document.getElementById("metaLine").style.display="";
+  document.getElementById("actionsRow").style.display="";
+  document.getElementById("creatorBox").style.display="";
   var descText=vid.description||vid.desc||params.get("desc")||"";
   var descEl=document.getElementById("desc");
   if(descText){ descEl.textContent=descText; descEl.style.display=""; } else { descEl.style.display="none"; }
@@ -403,17 +414,11 @@ function applyVideo(vid){
   baseViews=Math.max(0,parseInt(vid.views||vid.view_count||0,10)||0);
   baseSec=Math.max(0,parseFloat(vid.watch_seconds||0)||0);
   if(!baseSec && vid.watch_hours) baseSec=parseFloat(vid.watch_hours)*3600;
-  baseLikes=Math.max(0,parseInt(vid.likes||vid.like_count||0,10)||0);
 
   var ident=String(vid.id||videoId||srcUrl||"");
-  var liked=store.get("moviee_liked_"+encodeURIComponent(ident))==="1";
-  document.getElementById("likeCount").textContent=fmtCount(baseLikes+(liked?1:0));
-  document.getElementById("likeBtn").classList.toggle("on",liked);
-
   var wl=parseKey("moviee_watchlist"); if(!Array.isArray(wl)) wl=[];
   var saved=wl.some(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x)===ident;});
-  document.getElementById("bookmarkBtn").classList.toggle("on",saved);
-  document.getElementById("bookmarkLabel").textContent=saved?"Saved":"Save";
+  renderBookmark(saved);
 
   var mySubs=parseKey("moviee_subscriptions"); if(!Array.isArray(mySubs)) mySubs=[];
   isSubscribed=creatorId ? mySubs.some(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x)===creatorId;}) : false;
@@ -472,18 +477,15 @@ function loadDbCounts(){
     var vv=r[0]||[];
     if(vv.length){
       var q=vv.filter(function(x){return x.is_qualified!==false && x.qualified!==false;});
-      var qCount=q.length;
       var qSec=q.reduce(function(a,x){return a+(parseFloat(x.watch_seconds||x.watch_time_seconds||0)||0)},0);
-      if(qCount>baseViews) baseViews=qCount;
+      if(q.length>baseViews) baseViews=q.length;
       if(qSec>baseSec) baseSec=qSec;
       updateStats();
     }
     var subTotal=0;
     if(r[1] && r[1].length) subTotal=Math.max(subTotal,r[1].length);
     if(r[2] && r[2].length) subTotal=Math.max(subTotal,r[2].length);
-    if(subTotal>0 || !(parseInt((document.getElementById("creatorSubs").textContent||"0"),10)>0)){
-      if(subTotal>0) subsCount=subTotal;
-    }
+    if(subTotal>0) subsCount=subTotal;
     if(isSubscribed && subsCount===0) subsCount=1;
     renderSubs();
   });
@@ -493,6 +495,9 @@ function loadRecommended(){
     var list=(rows&&rows.length)?rows:localVideos();
     renderRecommended(list);
   });
+}
+function localVideos(){
+  var v=parseKey("moviee_videos"); return Array.isArray(v)?v:[];
 }
 function renderRecommended(list){
   var grid=document.getElementById("grid"); grid.innerHTML="";
@@ -512,7 +517,7 @@ function renderRecommended(list){
     return new Date(b.created_at||0)-new Date(a.created_at||0);
   });
   if(!filtered.length){
-    grid.innerHTML="<div class='emptyRec'>No recommended videos yet. Videos uploaded on Moviee will show here.</div>";
+    grid.innerHTML="<div class='emptyRec'><b>No recommended videos yet</b>Videos uploaded on Moviee will show here. Tap Back to Home to see all videos.</div>";
     return;
   }
   filtered.slice(0,9).forEach(function(item){
@@ -545,10 +550,13 @@ function loadVideo(){
 }
 function showNotFound(){
   document.getElementById("title").textContent="Video not found";
+  document.title="Video not found - Moviee";
+  document.getElementById("metaLine").style.display="none";
+  document.getElementById("actionsRow").style.display="none";
+  document.getElementById("creatorBox").style.display="none";
   document.getElementById("desc").style.display="none";
-  document.getElementById("timeLabel").textContent="Video not found";
-  document.getElementById("grid").innerHTML="<div class='emptyRec'>This video is not available. Go back to Home and tap a video there.</div>";
-  toast("Video not found");
+  document.getElementById("timeLabel").textContent="";
+  loadRecommended();
 }
 loadVideo();
 
@@ -631,7 +639,7 @@ v.addEventListener("ended",function(){
   shell.classList.remove("hide-ui"); saveHistory();
   if(document.getElementById("autoNext").checked) setTimeout(playNext,1200);
 });
-v.addEventListener("error",function(){ toast("Video failed to load. Check your connection or the video file."); document.getElementById("timeLabel").textContent="Failed to load"; },true);
+v.addEventListener("error",function(){ if(currentVideo){ toast("Video failed to load. Check your connection or the video file."); document.getElementById("timeLabel").textContent="Failed to load"; } },true);
 
 function togglePlay(){
   if(v.paused){
@@ -696,22 +704,6 @@ function playNext(){
   if(first) first.click();
   else toast("No next video");
 }
-function toggleLike(){
-  var ident=String((currentVideo&&(currentVideo.id||videoId))||paramSrc||""); if(!ident) return;
-  var k="moviee_liked_"+encodeURIComponent(ident);
-  var liked=store.get(k)==="1";
-  liked=!liked;
-  store.set(k, liked?"1":"0");
-  document.getElementById("likeBtn").classList.toggle("on",liked);
-  document.getElementById("likeCount").textContent=fmtCount(baseLikes+(liked?1:0));
-  toast(liked?"Liked":"Like removed");
-}
-function shareVideo(){
-  var data={title:document.getElementById("title").textContent, text:document.getElementById("title").textContent, url:location.href};
-  if(navigator.share){ navigator.share(data).catch(function(){}); return; }
-  if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){toast("Link copied");}).catch(function(){toast("Copy this link from your address bar");}); return; }
-  toast("Copy this link from your address bar");
-}
 function toggleBookmark(){
   var ident=String((currentVideo&&(currentVideo.id||videoId))||paramSrc||"");
   if(!ident){ toast("This video cannot be saved yet"); return; }
@@ -719,10 +711,9 @@ function toggleBookmark(){
   var ids=wl.map(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x);});
   var has=ids.indexOf(ident)>-1;
   if(has){ ids=ids.filter(function(x){return x!==ident;}); toast("Removed from Watchlist"); }
-  else { ids.push(ident); toast("Saved to Watchlist 🔖"); }
+  else { ids.push(ident); toast("Saved to Watchlist"); }
   store.set("moviee_watchlist",JSON.stringify(ids));
-  document.getElementById("bookmarkBtn").classList.toggle("on",!has);
-  document.getElementById("bookmarkLabel").textContent=!has?"Saved":"Save";
+  renderBookmark(!has);
 }
 function toggleSub(){
   if(!creatorId){ toast("Subscribe will work when this video has a creator account"); return; }
@@ -824,7 +815,7 @@ window.lockUI=lockUI; window.unlockUI=unlockUI; window.goFullscreen=goFullscreen
 window.playNext=playNext; window.toggleSub=toggleSub; window.setVol=setVol; window.toggleMute=toggleMute;
 window.openTipPanel=openTipPanel; window.closeTipPanel=closeTipPanel;
 window.selectTipAmount=selectTipAmount; window.customTipChanged=customTipChanged; window.continueTip=continueTip;
-window.toggleLike=toggleLike; window.shareVideo=shareVideo; window.toggleBookmark=toggleBookmark;
+window.toggleBookmark=toggleBookmark;
 showUI();
 </script>
 </body>
