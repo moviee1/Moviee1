@@ -181,8 +181,6 @@ h1{font-size:28px}
       </div>
       <div class="row"><span>Subtitles</span><button type="button" id="ccSetBtn" onclick="toggleCC()">Off</button></div>
       <div class="row"><span>Picture-in-Picture</span><button type="button" onclick="togglePiP()">Open</button></div>
-      <div class="row"><span>Skip Intro</span><button type="button" onclick="skip(15);closeSettings()">Skip</button></div>
-      <div class="row"><span>Skip Recap</span><button type="button" onclick="seekStart();closeSettings()">Restart</button></div>
       <div class="row"><span>Auto-play Next Episode</span>
         <label class="switch"><input type="checkbox" id="autoNext" checked><span class="track"></span></label>
       </div>
@@ -200,7 +198,7 @@ h1{font-size:28px}
         <button class="cbtn" type="button" onclick="skip(10)" title="Forward 10 seconds">10↻</button>
         <button class="cbtn" type="button" id="volBtn" onclick="toggleMute()">🔊</button>
         <input id="vol" type="range" min="0" max="1" step="0.05" value="1" oninput="setVol(this.value)">
-        <span id="timeLabel"></span>
+        <span id="timeLabel">Loading...</span>
         <div class="spacer"></div>
         <button class="cbtn text" type="button" id="ccBtn" onclick="toggleCC()">CC</button>
         <button class="cbtn" type="button" id="gearBtn" onclick="toggleSettings()" title="Settings">⚙</button>
@@ -212,13 +210,13 @@ h1{font-size:28px}
   </div>
 
   <h1 id="title">Loading...</h1>
-  <p class="meta" id="metaLine" style="display:none"><span id="handleLine"></span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span> • <span id="postedLine"></span></p>
+  <p class="meta" id="metaLine"><span id="handleLine">@creator</span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span><span id="postedWrap"> • <span id="postedLine"></span></span></p>
 
-  <div class="actions" id="actionsRow" style="display:none">
+  <div class="actions" id="actionsRow">
     <button class="actBtn" type="button" id="bookmarkBtn" onclick="toggleBookmark()"><svg id="bookmarkIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"></path></svg><span id="bookmarkLabel">Save to Watchlist</span></button>
   </div>
 
-  <div class="creator" id="creatorBox" style="display:none">
+  <div class="creator" id="creatorBox">
     <div class="avatar" id="avatar">•</div>
     <div class="creator-info">
       <strong id="creatorName">Creator</strong>
@@ -253,7 +251,7 @@ h1{font-size:28px}
     <p class="tip-secure">🔒 Secure payment · Voluntary support</p>
   </div>
 
-  <div class="desc" id="desc" style="display:none"></div>
+  <div class="desc" id="desc">Loading description...</div>
 
   <h2>Recommended videos</h2>
   <div class="grid" id="grid"></div>
@@ -268,8 +266,7 @@ var TIP_CREATOR_PERCENT = 75;
 
 var store = {
   get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} },
-  remove: function(k){ try { localStorage.removeItem(k); } catch(e){} }
+  set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} }
 };
 function parseKey(k){ try{ return JSON.parse(store.get(k)||"null"); }catch(e){ return null; } }
 function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
@@ -301,6 +298,8 @@ function fmtTime(s){
   var mm=h>0?("0"+m).slice(-2):String(m); var ss=("0"+sec).slice(-2);
   return h>0?h+":"+mm+":"+ss:mm+":"+ss;
 }
+function vidSrc(x){ return x.video_url||x.url||x.src||x.file_url||x.videoUrl||""; }
+function vidId(x){ return String(x.id||x.video_id||x.videoId||""); }
 
 var params=new URLSearchParams(location.search);
 var videoId=params.get("id")||"";
@@ -314,14 +313,48 @@ var baseViews=0, baseSec=0;
 var storedViews=0, storedSec=0, sessionSec=0, playedSession=0, counted=false, lastCT=null;
 var keyBase="", resumePos=0, postedTs=0;
 
-function localVideoByIdOrSrc(){
-  var lv=parseKey("moviee_videos"); if(!Array.isArray(lv)) return null;
-  for(var i=0;i<lv.length;i++){
-    var x=lv[i];
-    if(videoId && String(x.id)===String(videoId)) return x;
-    if(paramSrc && (x.video_url===paramSrc||x.url===paramSrc||x.src===paramSrc)) return x;
-    if(paramTitle && x.title===paramTitle) return x;
+function myProfile(){
+  var p=parseKey("moviee_profile")||{};
+  var u=parseKey("moviee_user")||{};
+  return {
+    id:String(p.id||u.id||u.creator_id||u.user_id||""),
+    name:p.name||u.channel||u.full_name||u.name||"",
+    handle:cleanHandle(p.handle||u.handle||"")
+  };
+}
+function collectLocalVideos(){
+  var out=[], seen={};
+  function push(item){
+    if(!item || typeof item!=="object") return;
+    var src=vidSrc(item), title=String(item.title||"").trim();
+    if(!title && !src) return;
+    var key=vidId(item)||src||title;
+    if(!key || seen[key]) return;
+    seen[key]=true; out.push(item);
   }
+  function scan(val){
+    if(Array.isArray(val)){ val.forEach(push); return; }
+    if(val && typeof val==="object"){
+      if(Array.isArray(val.videos)) val.videos.forEach(push);
+      push(val);
+    }
+  }
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i); if(!k) continue;
+      if(k.indexOf("video")<0 && k.indexOf("upload")<0 && k.indexOf("content")<0 && k.indexOf("moviee_")!==0) continue;
+      var raw=store.get(k); if(!raw || raw.length>2000000) continue;
+      try{ scan(JSON.parse(raw)); }catch(e){}
+    }
+  }catch(e){}
+  return out;
+}
+function findMatch(list){
+  if(!list || !list.length) return null;
+  var i,x;
+  if(videoId){ for(i=0;i<list.length;i++){ x=list[i]; if(vidId(x)===String(videoId)) return x; } }
+  if(paramSrc){ for(i=0;i<list.length;i++){ x=list[i]; if(vidSrc(x)===paramSrc) return x; } }
+  if(paramTitle){ for(i=0;i<list.length;i++){ x=list[i]; if(String(x.title||"")===paramTitle) return x; } }
   return null;
 }
 function storedCounts(srcUrl){
@@ -348,7 +381,7 @@ function historyPos(){
 }
 function saveHistory(){
   if(!currentVideo || !v.duration) return;
-  var ident=String(currentVideo.id||videoId||paramSrc||""); if(!ident) return;
+  var ident=String(vidId(currentVideo)||videoId||vidSrc(currentVideo)||paramSrc||""); if(!ident) return;
   var hist=parseKey("moviee_watch_history"); if(!Array.isArray(hist)) hist=[];
   var found=false;
   hist.forEach(function(h){ if(String(h.id||h.video_id||"")===ident){ h.position=v.currentTime; h.duration=v.duration; h.ts=Date.now(); found=true; } });
@@ -377,17 +410,38 @@ function renderBookmark(saved){
   document.getElementById("bookmarkLabel").textContent=saved?"Saved to Watchlist":"Save to Watchlist";
 }
 function renderPosted(){
-  document.getElementById("postedLine").textContent=postedTs?("Posted "+timeAgoFromTs(postedTs)):"";
+  var has=!!postedTs;
+  document.getElementById("postedWrap").style.display=has?"":"none";
+  document.getElementById("postedLine").textContent=has?("Posted "+timeAgoFromTs(postedTs)):"";
 }
 function toast(msg){
   var t=document.getElementById("toast"); t.textContent=msg; t.style.display="block";
   setTimeout(function(){t.style.display="none"},2500);
 }
 function normCat(s){return String(s||"").trim().toLowerCase().replace(/s$/,"")}
+function showInfoBlocks(){
+  document.getElementById("metaLine").style.display="";
+  document.getElementById("actionsRow").style.display="";
+  document.getElementById("creatorBox").style.display="";
+  document.getElementById("desc").style.display="";
+}
+function paintCreator(){
+  document.getElementById("creatorName").textContent=creator||"Creator";
+  document.getElementById("handleLine").textContent="@"+(shownHandle||"creator");
+  document.getElementById("avatar").textContent=(creator||shownHandle||"C").charAt(0).toUpperCase();
+  document.getElementById("tipCreatorName").textContent="@"+(shownHandle||"creator");
+}
+function paintProfileFallback(){
+  var me=myProfile();
+  if(!creator) creator=me.name;
+  if(!shownHandle) shownHandle=me.handle;
+  paintCreator();
+}
 
 function applyVideo(vid){
   currentVideo=vid;
-  var srcUrl=vid.video_url||vid.url||vid.src||paramSrc||"";
+  showInfoBlocks();
+  var srcUrl=vidSrc(vid)||paramSrc||"";
   var titleText=vid.title||paramTitle||"Untitled video";
   creatorId=String(vid.creator_id||vid.creatorId||"");
   creator=vid.creator_name||vid.channel_name||vid.creator||params.get("creator")||"";
@@ -397,12 +451,7 @@ function applyVideo(vid){
 
   document.getElementById("title").textContent=titleText;
   document.title=titleText+" - Moviee";
-  document.getElementById("metaLine").style.display="";
-  document.getElementById("actionsRow").style.display="";
-  document.getElementById("creatorBox").style.display="";
-  var descText=vid.description||vid.desc||params.get("desc")||"";
-  var descEl=document.getElementById("desc");
-  if(descText){ descEl.textContent=descText; descEl.style.display=""; } else { descEl.style.display="none"; }
+  document.getElementById("desc").textContent=vid.description||vid.desc||params.get("desc")||"No description for this video yet.";
 
   if(srcUrl){ v.src=srcUrl; v.load(); }
   else { document.getElementById("timeLabel").textContent="No video file"; }
@@ -415,7 +464,7 @@ function applyVideo(vid){
   baseSec=Math.max(0,parseFloat(vid.watch_seconds||0)||0);
   if(!baseSec && vid.watch_hours) baseSec=parseFloat(vid.watch_hours)*3600;
 
-  var ident=String(vid.id||videoId||srcUrl||"");
+  var ident=String(vidId(vid)||videoId||srcUrl||"");
   var wl=parseKey("moviee_watchlist"); if(!Array.isArray(wl)) wl=[];
   var saved=wl.some(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x)===ident;});
   renderBookmark(saved);
@@ -424,31 +473,18 @@ function applyVideo(vid){
   isSubscribed=creatorId ? mySubs.some(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x)===creatorId;}) : false;
 
   resumePos=parseFloat(params.get("t")||0)||historyPos()||0;
+  paintProfileFallback();
   renderPosted(); setInterval(renderPosted,20000);
   updateStats(); renderSubs();
-  document.getElementById("creatorName").textContent=creator||"Creator";
-  document.getElementById("handleLine").textContent="@"+(shownHandle||"creator");
-  document.getElementById("avatar").textContent=(creator||shownHandle||"C").charAt(0).toUpperCase();
-  document.getElementById("tipCreatorName").textContent="@"+(shownHandle||"creator");
 
   loadCreatorProfile();
   loadDbCounts();
   loadRecommended();
 }
 function loadCreatorProfile(){
-  var localProfile=parseKey("moviee_profile")||{};
-  var localUser=parseKey("moviee_user")||{};
-  var isOwnLocal = !creatorId || String(localProfile.id||localUser.id||"")===creatorId;
-  if(!creator && isOwnLocal) creator=localProfile.name||localUser.channel||localUser.name||localUser.full_name||"";
-  if(!shownHandle && isOwnLocal) shownHandle=cleanHandle(localProfile.handle||localUser.handle||"");
-  if(creator){
-    document.getElementById("creatorName").textContent=creator;
-    document.getElementById("avatar").textContent=creator.charAt(0).toUpperCase();
-  }
-  if(shownHandle){
-    document.getElementById("handleLine").textContent="@"+shownHandle;
-    document.getElementById("tipCreatorName").textContent="@"+shownHandle;
-  }
+  var me=myProfile();
+  var isOwnLocal = !creatorId || String(me.id||"")===creatorId;
+  if(isOwnLocal) paintProfileFallback();
   if(!creatorId) return;
   getTable("profiles","select=*&id=eq."+encodeURIComponent(creatorId)+"&limit=1").then(function(rows){
     var p=(rows||[])[0]; if(!p) return;
@@ -456,16 +492,13 @@ function loadCreatorProfile(){
     shownHandle=cleanHandle(p.handle||p.username||shownHandle);
     var scField=p.subscribers_count||p.subscriber_count||p.followers_count||p.followers;
     if(scField!==undefined && scField!==null && scField!=="") subsCount=parseInt(scField,10)||0;
-    document.getElementById("creatorName").textContent=creator;
-    document.getElementById("handleLine").textContent="@"+(shownHandle||"creator");
-    document.getElementById("avatar").textContent=creator.charAt(0).toUpperCase();
-    document.getElementById("tipCreatorName").textContent="@"+(shownHandle||"creator");
+    paintCreator();
     renderSubs();
   });
 }
 function loadDbCounts(){
-  if(!videoId && !currentVideo) return;
-  var vidKey=currentVideo && (currentVideo.id||videoId);
+  var vidKey=currentVideo && (vidId(currentVideo)||videoId);
+  if(!vidKey && !creatorId) return;
   var promises=[];
   if(vidKey) promises.push(getTable("video_views","select=watch_seconds,is_qualified,qualified&video_id=eq."+encodeURIComponent(vidKey)+"&limit=10000"));
   else promises.push(Promise.resolve([]));
@@ -492,29 +525,36 @@ function loadDbCounts(){
 }
 function loadRecommended(){
   getTable("videos","select=*&order=created_at.desc&limit=24").then(function(rows){
-    var list=(rows&&rows.length)?rows:localVideos();
-    renderRecommended(list);
+    var merged=[], seen={};
+    function addList(list){
+      (list||[]).forEach(function(x){
+        var k=vidId(x)||vidSrc(x)||String(x.title||"");
+        if(!k||seen[k]) return; seen[k]=true; merged.push(x);
+      });
+    }
+    addList(rows);
+    addList(collectLocalVideos());
+    renderRecommended(merged);
   });
-}
-function localVideos(){
-  var v=parseKey("moviee_videos"); return Array.isArray(v)?v:[];
 }
 function renderRecommended(list){
   var grid=document.getElementById("grid"); grid.innerHTML="";
-  var curId=String((currentVideo&&currentVideo.id)||videoId||"");
-  var curSrc=(currentVideo&&(currentVideo.video_url||currentVideo.url||currentVideo.src))||paramSrc||"";
+  var curId=String((currentVideo&&vidId(currentVideo))||videoId||"");
+  var curSrc=(currentVideo&&vidSrc(currentVideo))||paramSrc||"";
+  var curTitle=(currentVideo&&currentVideo.title)||paramTitle||"";
   var curCat=currentVideo?normCat(currentVideo.category):"";
   var filtered=list.filter(function(x){
-    if(curId && String(x.id)===curId) return false;
-    var xs=x.video_url||x.url||x.src||"";
+    if(curId && vidId(x)===curId) return false;
+    var xs=vidSrc(x);
     if(curSrc && xs===curSrc) return false;
+    if(curTitle && String(x.title||"")===curTitle && xs===curSrc) return false;
     return true;
   });
   filtered.sort(function(a,b){
     var as=(normCat(a.category)===curCat?1000000:0)+(parseInt(a.views||a.view_count||0,10)||0);
     var bs=(normCat(b.category)===curCat?1000000:0)+(parseInt(b.views||b.view_count||0,10)||0);
     if(bs!==as) return bs-as;
-    return new Date(b.created_at||0)-new Date(a.created_at||0);
+    return new Date(b.created_at||b.createdAt||0)-new Date(a.created_at||a.createdAt||0);
   });
   if(!filtered.length){
     grid.innerHTML="<div class='emptyRec'><b>No recommended videos yet</b>Videos uploaded on Moviee will show here. Tap Back to Home to see all videos.</div>";
@@ -528,35 +568,53 @@ function renderRecommended(list){
     var handleText=cleanHandle(item.handle||item.username||"")||cleanHandle(item.creator_name||item.creator||"creator");
     b.innerHTML="<div class='thumb'>"+(thumb?"<img src='"+thumb+"' alt=''>":"▶")+"</div><div class='pad'><strong></strong><p>@" + handleText + (ts?" • Posted "+timeAgoFromTs(ts):"") + (views?" • "+fmtCount(views)+" views":"") + "</p></div>";
     b.querySelector("strong").textContent=item.title||"Untitled video";
-    b.onclick=function(){ location.href="player.html?id="+encodeURIComponent(item.id||"")+(item.id?"":"&src="+encodeURIComponent(item.video_url||item.url||item.src||"")+"&title="+encodeURIComponent(item.title||"")); };
+    b.onclick=function(){
+      var iid=vidId(item);
+      location.href="player.html?id="+encodeURIComponent(iid)+(iid?"":"&src="+encodeURIComponent(vidSrc(item))+"&title="+encodeURIComponent(item.title||""));
+    };
     grid.appendChild(b);
   });
 }
+function showNoVideo(){
+  showInfoBlocks();
+  currentVideo=null;
+  document.getElementById("title").textContent=paramTitle||"No video selected yet";
+  document.title=(paramTitle||"No video selected yet")+" - Moviee";
+  document.getElementById("desc").textContent="Upload a video from Creator Dashboard, then open it from Home. It will play here with its real title, description, creator, views and watch hours.";
+  document.getElementById("timeLabel").textContent="";
+  postedTs=params.get("posted")?new Date(params.get("posted")).getTime()||0:0;
+  baseViews=0; baseSec=0; storedViews=0; storedSec=0; keyBase="";
+  subsCount=0; isSubscribed=false;
+  paintProfileFallback();
+  renderPosted();
+  updateStats();
+  renderSubs();
+  renderBookmark(false);
+  loadRecommended();
+}
 function loadVideo(){
-  var local=localVideoByIdOrSrc();
+  paintProfileFallback();
+  var locals=collectLocalVideos();
+  var localMatch=findMatch(locals);
+  function afterDbList(dbList){
+    var dbMatch=findMatch(dbList||[]);
+    if(dbMatch){ applyVideo(dbMatch); return; }
+    if(localMatch){ applyVideo(localMatch); return; }
+    if(dbList && dbList.length){ applyVideo(dbList[0]); return; }
+    if(locals.length){ applyVideo(locals[0]); return; }
+    if(paramSrc||paramTitle){ applyVideo({title:paramTitle, video_url:paramSrc, creator:params.get("creator")||"", description:params.get("desc")||""}); return; }
+    showNoVideo();
+  }
   if(videoId){
     getTable("videos","select=*&id=eq."+encodeURIComponent(videoId)+"&limit=1").then(function(rows){
       var row=(rows||[])[0];
-      if(row) applyVideo(row);
-      else if(local) applyVideo(local);
-      else if(paramSrc||paramTitle) applyVideo({title:paramTitle, video_url:paramSrc, creator:params.get("creator")||"", description:params.get("desc")||""});
-      else showNotFound();
+      if(row){ applyVideo(row); return; }
+      getTable("videos","select=*&order=created_at.desc&limit=24").then(afterDbList);
     });
     return;
   }
-  if(local){ applyVideo(local); return; }
-  if(paramSrc||paramTitle){ applyVideo({title:paramTitle, video_url:paramSrc, creator:params.get("creator")||"", description:params.get("desc")||""}); return; }
-  showNotFound();
-}
-function showNotFound(){
-  document.getElementById("title").textContent="Video not found";
-  document.title="Video not found - Moviee";
-  document.getElementById("metaLine").style.display="none";
-  document.getElementById("actionsRow").style.display="none";
-  document.getElementById("creatorBox").style.display="none";
-  document.getElementById("desc").style.display="none";
-  document.getElementById("timeLabel").textContent="";
-  loadRecommended();
+  if(localMatch){ applyVideo(localMatch); loadRecommended(); return; }
+  getTable("videos","select=*&order=created_at.desc&limit=24").then(afterDbList);
 }
 loadVideo();
 
@@ -705,7 +763,8 @@ function playNext(){
   else toast("No next video");
 }
 function toggleBookmark(){
-  var ident=String((currentVideo&&(currentVideo.id||videoId))||paramSrc||"");
+  if(!currentVideo){ toast("Open a video first, then save it here"); return; }
+  var ident=String(vidId(currentVideo)||videoId||vidSrc(currentVideo)||paramSrc||"");
   if(!ident){ toast("This video cannot be saved yet"); return; }
   var wl=parseKey("moviee_watchlist"); if(!Array.isArray(wl)) wl=[];
   var ids=wl.map(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x);});
