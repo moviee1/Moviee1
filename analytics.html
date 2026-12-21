@@ -6,70 +6,74 @@
 <title>Moviee Creator Analytics</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#05070F;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.10);--txt:#F8FAFC;--muted:#9AA7BD;--green:#22C55E;--red:#FB7185}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 15% -5%,rgba(139,92,246,.35),transparent 60%),radial-gradient(600px 300px at 90% 0%,rgba(34,211,238,.22),transparent 60%),radial-gradient(500px 400px at 50% 110%,rgba(236,72,153,.18),transparent 60%);pointer-events:none}
-.layout{display:flex;min-height:100vh;position:relative}
-.sidebar{width:220px;padding:22px 14px;border-right:1px solid var(--line);background:rgba(5,7,15,.55);backdrop-filter:blur(16px);flex-shrink:0}
-.logoMark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#8B5CF6,#06B6D4,#EC4899);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 10px 30px rgba(139,92,246,.45)}
-.logo{font-size:24px;font-weight:900;margin:10px 0 22px}
-.nav a{display:flex;gap:10px;color:#CBD5E1;text-decoration:none;padding:12px;border-radius:12px;font-size:14px;margin:4px 0}
-.nav a.active{background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(124,58,237,.4)}
+:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--topbar:#0A1428;--line:#1E2F4D;--txt:#FFFFFF;--muted:#B0B8C5;--green:#22C55E;--red:#FB7185}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;padding:20px 14px;border-right:1px solid var(--line);background:var(--panel);flex-shrink:0}
+.brandRow{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding:0 4px}
+.brandRow svg{height:44px;width:44px;display:block;flex-shrink:0}
+.brandName{font-size:24px;font-weight:900}
+.nav a{display:flex;gap:10px;color:#E8EEF7;text-decoration:none;padding:12px;border-radius:12px;font-size:15px;margin:4px 0}
+.nav a.active{background:var(--accent);color:#000;font-weight:900}
+.nav a:active{background:#0A1E38}
 .main{flex:1;padding:18px;min-width:0;max-width:1240px;margin:0 auto;width:100%}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.live{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#86EFAC;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800}
-.dot{width:8px;height:8px;border-radius:50%;background:#22C55E;animation:pulse 1.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
-.hero{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.live{display:inline-flex;align-items:center;gap:8px;background:#0E2F3D;border:1px solid var(--line);color:var(--accent);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,229,192,.55)}70%{box-shadow:0 0 0 8px rgba(0,229,192,0)}100%{box-shadow:0 0 0 0 rgba(0,229,192,0)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:14px;margin-bottom:14px}
 .creatorRow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.bigAvatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#DB2777);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;flex-shrink:0}
+.bigAvatar{width:84px;height:84px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;flex-shrink:0}
 h1{font-size:25px}
 .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
 .ringWrap{display:flex;gap:14px;align-items:center;margin-top:14px}
 .ring{width:92px;height:92px;transform:rotate(-90deg)}
-.ringBg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:10}
-.ringFg{fill:none;stroke:#22C55E;stroke-width:10;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251;transition:stroke-dashoffset 1s}
+.ringBg{fill:none;stroke:#1E2F4D;stroke-width:10}
+.ringFg{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251;transition:stroke-dashoffset 1s}
 .up{color:var(--green);font-weight:800}
 .down{color:var(--red);font-weight:800}
 .flat{color:var(--muted);font-weight:700}
-.earnMoney{color:var(--green);font-size:36px;font-weight:900;margin:10px 0 4px}
-.payout{background:linear-gradient(135deg,#6D28D9,#4F46E5);border-radius:20px;padding:18px}
-.payoutMoney{font-size:32px;font-weight:900;margin:8px 0}
-.progress{height:8px;background:rgba(255,255,255,.25);border-radius:99px;margin:12px 0 6px;overflow:hidden}
-.progressBar{height:100%;background:linear-gradient(90deg,#38BDF8,#A78BFA);border-radius:99px}
+.earnMoney{color:var(--accent);font-size:34px;font-weight:900;margin:10px 0 4px}
+.availMoney{color:var(--accent)}
+.withdrawBtn{width:100%;background:var(--accent);color:#000;font-weight:900;border:0;border-radius:12px;padding:13px;margin-top:12px;font-size:15px;cursor:pointer}
+.withdrawBtn:disabled{background:#1E2F4D;color:#7A8AA0;cursor:not-allowed}
+.payout{background:var(--topbar);border:1px solid var(--line);border-radius:18px;padding:18px}
+.payoutMoney{font-size:32px;font-weight:900;margin:8px 0;color:var(--accent)}
+.progress{height:8px;background:#1E2F4D;border-radius:99px;margin:12px 0 6px;overflow:hidden}
+.progressBar{height:100%;background:var(--accent);border-radius:99px}
 .grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
 .grid2b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 h2{font-size:18px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:16px}
-.statValue{font-size:25px;font-weight:900;margin:8px 0 4px}
-.stat label{color:#CBD5E1;font-size:13px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.statValue{font-size:25px;font-weight:900;margin:8px 0 4px;color:var(--accent)}
+.stat label{color:#D6DEEA;font-size:13px}
 .trend{font-size:13px}
-.pointsNum{font-size:46px;font-weight:900;background:linear-gradient(90deg,#A78BFA,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pointsNum small{font-size:16px;color:#CBD5E1;-webkit-text-fill-color:#CBD5E1}
+.pointsNum{font-size:46px;font-weight:900;color:var(--accent)}
+.pointsNum small{font-size:16px;color:#D6DEEA}
 .video{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .video:last-child{border-bottom:0}
-.thumb{width:92px;height:56px;border-radius:12px;background:linear-gradient(135deg,#0EA5E9,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden}
+.thumb{width:92px;height:56px;border-radius:12px;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .videoMeta{flex:1;min-width:0}
 .videoMeta p{color:var(--muted);font-size:12px;margin-top:3px}
-.pts{color:var(--green);font-weight:900;text-align:right}
+.pts{color:var(--accent);font-weight:900;text-align:right}
 .pts small{display:block;font-size:12px;margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--muted);font-size:12px;padding:10px 6px;border-bottom:1px solid var(--line)}
 td{padding:11px 6px;border-bottom:1px solid var(--line)}
-.badge{padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
-.bGreen{background:#16A34A}.bBlue{background:#0284C7}.bPurple{background:#7C3AED}
+.badge{padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.bGreen{background:var(--accent);color:#000}.bBlue{background:#12325E;color:#7EC8FF}.bPurple{background:#12325E;color:#7EC8FF}
 .totalRow td{font-weight:900;border-top:2px solid var(--line);border-bottom:0}
-.payBtn{width:100%;background:var(--green);color:#052E16;font-weight:900;border:0;border-radius:12px;padding:13px;margin-top:14px;font-size:15px}
+.payBtn{width:100%;background:var(--accent);color:#000;font-weight:900;border:0;border-radius:12px;padding:13px;margin-top:14px;font-size:15px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#CBD5E1;padding:8px 12px;border-radius:99px;font-size:13px;cursor:pointer}
-.chip.active{background:#7C3AED;color:#fff;border-color:#7C3AED;font-weight:800}
-.weightBar{height:8px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden;margin-top:6px}
-.weightFill{height:100%;background:linear-gradient(90deg,#8B5CF6,#22D3EE);border-radius:99px}
+.chip{border:1px solid var(--line);background:var(--panel);color:#E8EEF7;padding:8px 12px;border-radius:99px;font-size:13px;cursor:pointer}
+.chip.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:900}
+.weightBar{height:8px;background:#1E2F4D;border-radius:99px;overflow:hidden;margin-top:6px}
+.weightFill{height:100%;background:var(--accent);border-radius:99px}
 .weightRow{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
-.poolBox{background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.35);color:#BBF7D0;border-radius:14px;padding:14px;font-weight:900;text-align:center;margin-top:16px}
+.poolBox{background:#0E2F3D;border:1px solid var(--line);color:var(--accent);border-radius:14px;padding:14px;font-weight:900;text-align:center;margin-top:16px}
 .note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px}
 .empty{text-align:center;padding:28px 12px;color:var(--muted)}
 .empty b{color:#fff;display:block;font-size:16px;margin:10px 0 6px}
@@ -77,8 +81,9 @@ canvas{width:100%;height:90px;display:block;margin-top:10px}
 @media(max-width:900px){
 .layout{flex-direction:column}
 .sidebar{width:100%;display:flex;align-items:center;gap:12px;overflow-x:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
-.logo{font-size:18px;margin:0;white-space:nowrap}
-.logoMark{width:34px;height:34px}
+.brandRow{margin:0}
+.brandRow svg{height:34px;width:34px}
+.brandName{font-size:18px}
 .nav{display:flex}
 .nav a{white-space:nowrap}
 .hero,.grid2,.grid2b{grid-template-columns:1fr}
@@ -89,7 +94,10 @@ canvas{width:100%;height:90px;display:block;margin-top:10px}
 <body>
 <div class="layout">
 <aside class="sidebar">
-<div class="logoMark">▶</div><div class="logo">Moviee</div>
+<div class="brandRow">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
+<span class="brandName">Moviee</span>
+</div>
 <nav class="nav">
 <a href="home.html">⌂ Home</a>
 <a href="creator.html">▦ Creator Dashboard</a>
@@ -127,10 +135,18 @@ canvas{width:100%;height:90px;display:block;margin-top:10px}
 </div>
 
 <div class="panel">
-<label style="color:#CBD5E1">Estimated Earnings (This Month)</label>
+<label style="color:#D6DEEA">Estimated Earnings (This Month)</label>
 <div class="earnMoney" id="earnMoney">R0</div>
 <p class="sub" id="poolText">from R0 Creator Pool</p>
 <p class="note">Estimated only. Confirmed after month end validation. Tips are separate.</p>
+</div>
+
+<div class="panel">
+<label style="color:#D6DEEA">Available Balance</label>
+<div class="earnMoney availMoney" id="availMoney">R0</div>
+<p class="sub">Confirmed money ready for withdrawal</p>
+<p class="note" id="availNote">Pending: R0 • Approved: R0 • Paid: R0</p>
+<button class="withdrawBtn" id="withdrawBtn" disabled>No confirmed balance yet</button>
 </div>
 
 <div class="payout">
@@ -139,7 +155,7 @@ canvas{width:100%;height:90px;display:block;margin-top:10px}
 <p id="payoutLine">Next payout: Day 30</p>
 <div class="progress"><div class="progressBar" id="progressBar"></div></div>
 <p style="font-size:13px" id="daysLeft">Calculating...</p>
-<p style="font-size:12px;opacity:.85;margin-top:6px">Weekly updates. Monthly payout only.</p>
+<p style="font-size:12px;color:var(--muted);margin-top:6px">Weekly updates. Monthly payout only.</p>
 </div>
 </section>
 
@@ -172,7 +188,7 @@ canvas{width:100%;height:90px;display:block;margin-top:10px}
 <section class="grid2b">
 <div class="panel">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<h2>Your Videos This Month</h2><a href="creator.html" style="color:#38BDF8;text-decoration:none;font-size:13px">View all →</a>
+<h2>Your Videos This Month</h2><a href="creator.html" style="color:var(--accent);text-decoration:none;font-size:13px;font-weight:800">View all →</a>
 </div>
 <div class="chips" id="catChips">
 <button class="chip active" data-cat="All">All</button>
@@ -190,7 +206,7 @@ canvas{width:100%;height:90px;display:block;margin-top:10px}
 </div>
 
 <div class="panel" id="earnings">
-<h2 style="background:linear-gradient(90deg,#7C3AED,#4F46E5);margin:-18px -18px 14px;padding:14px 18px;border-radius:20px 20px 0 0">Earnings Breakdown</h2>
+<h2 style="background:var(--topbar);border-bottom:1px solid var(--line);margin:-18px -18px 14px;padding:14px 18px;border-radius:18px 18px 0 0">Earnings Breakdown</h2>
 <table>
 <tr><th>Description</th><th>Amount</th><th>Status</th></tr>
 <tr><td>Eligible subscription revenue</td><td id="bdEligible">R0</td><td><span class="badge bBlue">Live</span></td></tr>
@@ -245,6 +261,8 @@ else{el.textContent="— 0% vs last period";el.className="trend flat"}
 }
 function creatorId(){
 try{
+var p=JSON.parse(localStorage.getItem("moviee_profile")||"{}");
+if(p.id)return p.id;
 var u=JSON.parse(localStorage.getItem("moviee_user")||"{}");
 if(u.id||u.creator_id||u.user_id)return u.id||u.creator_id||u.user_id;
 for(var k in localStorage){if(k.indexOf("auth-token")>-1){var s=JSON.parse(localStorage[k]);var user=(s.currentSession||s||{}).user;if(user&&user.id)return user.id}}
@@ -255,14 +273,14 @@ function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPAB
 function getTable(table,query){
 return fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});
 }
-var currentCat="All",myVideos=[],myViews=[];
+var currentCat="All",myVideos=[],myViews=[],availableNow=0;
 function drawSpark(){
 var c=document.getElementById("spark"),x=c.getContext("2d");x.clearRect(0,0,800,180);
 var days=[];for(var i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var s=d.toISOString().slice(0,10);var n=myViews.filter(function(v){return (v.created_at||"").slice(0,10)===s}).length;days.push(n)}
 var max=Math.max.apply(null,days.concat([1]));
-x.strokeStyle="#22C55E";x.lineWidth=4;x.beginPath();
+x.strokeStyle="#00E5C0";x.lineWidth=4;x.beginPath();
 days.forEach(function(n,i){var px=20+i*(760/13),py=160-(n/max)*130;i===0?x.moveTo(px,py):x.lineTo(px,py)});
-x.stroke();x.fillStyle="#22C55E";
+x.stroke();x.fillStyle="#00E5C0";
 days.forEach(function(n,i){var px=20+i*(760/13),py=160-(n/max)*130;x.beginPath();x.arc(px,py,5,0,7);x.fill()});
 }
 function renderVideos(){
@@ -338,8 +356,21 @@ if(qThis.length&&secsThis){var avg=secsThis/qThis.length;var mins=Math.floor(avg
 var eligible=(r[5]||[]).filter(function(x){return new Date(x.created_at||x.month)>=monthStart}).reduce(function(a,x){return a+(x.amount||x.revenue||x.net_amount||0)},0);
 var poolRow=(r[6]||[])[0]||{};
 var pool=poolRow.pool_amount||poolRow.amount||Math.round(eligible*0.60);
-var myEarnRow=(r[3]||[]).filter(function(x){return (x.status||"")!=="paid"}).reduce(function(a,x){return a+(x.estimated_amount||x.amount||x.earnings||0)},0);
-var yours=myEarnRow||Math.round(pool*(+share/100));
+var pending=0,approved=0,paidOut=0;
+(r[3]||[]).forEach(function(x){
+var amt=x.approved_amount||x.estimated_amount||x.amount||x.earnings||0;
+var st=(x.status||"pending").toLowerCase();
+if(st==="approved"||st==="confirmed"||st==="available")approved+=amt;
+else if(st==="paid")paidOut+=amt;
+else pending+=amt;
+});
+availableNow=approved;
+document.getElementById("availMoney").textContent=money(approved);
+document.getElementById("availNote").textContent="Pending: "+money(pending)+" • Approved: "+money(approved)+" • Paid: "+money(paidOut);
+var wb=document.getElementById("withdrawBtn");
+if(approved>0){wb.disabled=false;wb.textContent="Withdraw "+money(approved)}
+else{wb.disabled=true;wb.textContent="No confirmed balance yet"}
+var yours=pending+approved||Math.round(pool*(+share/100));
 var tips=(r[4]||[]).reduce(function(a,x){return a+(x.amount||0)},0);
 document.getElementById("earnMoney").textContent=money(yours);
 document.getElementById("poolText").textContent="from "+money(pool)+" Creator Pool";
@@ -361,6 +392,11 @@ document.getElementById("liveNote").textContent="Connected live to Supabase. Thi
 document.getElementById("statusText").textContent="Live load failed, retrying...";
 });
 }
+document.getElementById("withdrawBtn").addEventListener("click",function(){
+var amt=availableNow;if(amt<=0)return;
+if(!confirm("Withdraw "+money(amt)+"? Moviee will verify first, then pay after approval."))return;
+fetch(SUPABASE_URL+"/rest/v1/creator_payouts",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify({creator_id:creatorId(),amount:amt,status:"requested",payout_type:"available_balance"})}).then(function(r){alert(r.ok?"Withdrawal requested. Moviee will verify and approve it.":"Payouts table is not ready yet, request was not saved.");loadLive()}).catch(function(){alert("No connection. Try again.")});
+});
 document.getElementById("catChips").addEventListener("click",function(e){
 if(e.target.className.indexOf("chip")<0)return;
 document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});
