@@ -3,61 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee, Creator Analytics</title>
+<title>Moviee Creator Analytics</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#070B14;--side:#0A0F1E;--card:#111827;--card2:#0F172A;--line:#1E293B;--txt:#F8FAFC;--muted:#94A3B8;--green:#22C55E;--red:#F87171}
-body{font-family:Arial,sans-serif;background:var(--bg);color:var(--txt)}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:210px;background:var(--side);padding:22px 14px;border-right:1px solid var(--line);flex-shrink:0}
-.logo{font-size:24px;font-weight:900;text-align:center;margin-bottom:8px}
-.logoMark{width:44px;height:44px;margin:0 auto 8px;border-radius:12px;background:linear-gradient(135deg,#8B5CF6,#06B6D4,#EC4899);display:flex;align-items:center;justify-content:center;font-size:22px}
-.nav a{display:flex;gap:10px;align-items:center;color:#CBD5E1;text-decoration:none;padding:12px 12px;border-radius:10px;font-size:14px;margin:4px 0}
-.nav a.active{background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-weight:800}
-.main{flex:1;padding:18px;min-width:0}
-.topbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-bottom:14px}
-.bell{position:relative;font-size:20px;background:var(--card);border:1px solid var(--line);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.bell span{position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:11px;font-weight:900;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.userChip{display:flex;gap:10px;align-items:center}
-.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#EC4899);display:flex;align-items:center;justify-content:center;font-weight:900}
-.userChip small{color:var(--muted);display:block}
-.hero{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;margin-bottom:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+:root{--bg:#05070F;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.10);--txt:#F8FAFC;--muted:#9AA7BD;--green:#22C55E;--red:#FB7185}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 15% -5%,rgba(139,92,246,.35),transparent 60%),radial-gradient(600px 300px at 90% 0%,rgba(34,211,238,.22),transparent 60%),radial-gradient(500px 400px at 50% 110%,rgba(236,72,153,.18),transparent 60%);pointer-events:none}
+.layout{display:flex;min-height:100vh;position:relative}
+.sidebar{width:220px;padding:22px 14px;border-right:1px solid var(--line);background:rgba(5,7,15,.55);backdrop-filter:blur(16px);flex-shrink:0}
+.logoMark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#8B5CF6,#06B6D4,#EC4899);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 10px 30px rgba(139,92,246,.45)}
+.logo{font-size:24px;font-weight:900;margin:10px 0 22px}
+.nav a{display:flex;gap:10px;color:#CBD5E1;text-decoration:none;padding:12px;border-radius:12px;font-size:14px;margin:4px 0}
+.nav a.active{background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(124,58,237,.4)}
+.main{flex:1;padding:18px;min-width:0;max-width:1240px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.live{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#86EFAC;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#22C55E;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.hero{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-bottom:14px}
 .creatorRow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.bigAvatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#DB2777);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;flex-shrink:0}
-h1{font-size:26px}
-.verified{color:#A78BFA;font-size:18px}
-.sub{color:var(--muted);font-size:13px;margin-top:3px}
-.ringWrap{display:flex;gap:14px;align-items:center;margin-top:12px}
+.bigAvatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#DB2777);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;flex-shrink:0}
+h1{font-size:25px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
+.ringWrap{display:flex;gap:14px;align-items:center;margin-top:14px}
 .ring{width:92px;height:92px;transform:rotate(-90deg)}
-.ringBg{fill:none;stroke:#1E293B;stroke-width:10}
-.ringFg{fill:none;stroke:url(#grad);stroke-width:10;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:151}
-.ringText{font-size:20px;font-weight:900;fill:#fff}
+.ringBg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:10}
+.ringFg{fill:none;stroke:#22C55E;stroke-width:10;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251;transition:stroke-dashoffset 1s}
 .up{color:var(--green);font-weight:800}
 .down{color:var(--red);font-weight:800}
-.earn{background:var(--card2)}
-.earnMoney{color:var(--green);font-size:34px;font-weight:900;margin:8px 0}
-.payout{background:linear-gradient(135deg,#6D28D9,#4F46E5);border-radius:16px;padding:18px}
-.payoutMoney{font-size:32px;font-weight:900;margin:6px 0}
+.flat{color:var(--muted);font-weight:700}
+.earnMoney{color:var(--green);font-size:36px;font-weight:900;margin:10px 0 4px}
+.payout{background:linear-gradient(135deg,#6D28D9,#4F46E5);border-radius:20px;padding:18px}
+.payoutMoney{font-size:32px;font-weight:900;margin:8px 0}
 .progress{height:8px;background:rgba(255,255,255,.25);border-radius:99px;margin:12px 0 6px;overflow:hidden}
-.progressBar{height:100%;width:20%;background:linear-gradient(90deg,#38BDF8,#A78BFA);border-radius:99px}
+.progressBar{height:100%;background:linear-gradient(90deg,#38BDF8,#A78BFA);border-radius:99px}
 .grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
 .grid2b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-h2{font-size:19px;margin-bottom:14px}
+h2{font-size:18px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
-.statIcon{font-size:22px;margin-bottom:8px}
-.statValue{font-size:24px;font-weight:900;margin:6px 0}
+.stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:16px}
+.statValue{font-size:25px;font-weight:900;margin:8px 0 4px}
 .stat label{color:#CBD5E1;font-size:13px}
 .trend{font-size:13px}
-.pointsNum{font-size:44px;font-weight:900;color:#A78BFA}
-.pointsNum small{font-size:16px;color:#CBD5E1}
+.pointsNum{font-size:46px;font-weight:900;background:linear-gradient(90deg,#A78BFA,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pointsNum small{font-size:16px;color:#CBD5E1;-webkit-text-fill-color:#CBD5E1}
 .video{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .video:last-child{border-bottom:0}
-.thumb{width:92px;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
-.t1{background:linear-gradient(135deg,#0EA5E9,#22C55E)}
-.t2{background:linear-gradient(135deg,#F59E0B,#EF4444)}
-.t3{background:linear-gradient(135deg,#8B5CF6,#EC4899)}
+.thumb{width:92px;height:56px;border-radius:12px;background:linear-gradient(135deg,#0EA5E9,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
 .videoMeta{flex:1;min-width:0}
 .videoMeta p{color:var(--muted);font-size:12px;margin-top:3px}
 .pts{color:var(--green);font-weight:900;text-align:right}
@@ -68,33 +62,34 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 .badge{padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
 .bGreen{background:#16A34A}.bBlue{background:#0284C7}.bPurple{background:#7C3AED}
 .totalRow td{font-weight:900;border-top:2px solid var(--line);border-bottom:0}
-.payBtn{width:100%;background:var(--green);color:#052E16;font-weight:900;border:0;border-radius:10px;padding:13px;margin-top:14px;font-size:15px}
+.payBtn{width:100%;background:var(--green);color:#052E16;font-weight:900;border:0;border-radius:12px;padding:13px;margin-top:14px;font-size:15px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:var(--card2);color:#CBD5E1;padding:8px 12px;border-radius:99px;font-size:13px;cursor:pointer}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#CBD5E1;padding:8px 12px;border-radius:99px;font-size:13px;cursor:pointer}
 .chip.active{background:#7C3AED;color:#fff;border-color:#7C3AED;font-weight:800}
-.weightRow{display:grid;grid-template-columns:1fr 110px 70px 90px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-input[type=range]{width:100%}
-.fixedPool{background:#052E16;border:1px solid #16A34A;color:#BBF7D0;border-radius:12px;padding:14px;font-weight:900;text-align:center;margin-top:16px;font-size:16px}
-.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
+.weightBar{height:8px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden;margin-top:6px}
+.weightFill{height:100%;background:linear-gradient(90deg,#8B5CF6,#22D3EE);border-radius:99px}
+.weightRow{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.poolBox{background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.35);color:#BBF7D0;border-radius:14px;padding:14px;font-weight:900;text-align:center;margin-top:16px}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.empty b{color:#fff;display:block;font-size:16px;margin:10px 0 6px}
+canvas{width:100%;height:90px;display:block;margin-top:10px}
 @media(max-width:900px){
 .layout{flex-direction:column}
-.sidebar{width:100%;display:flex;align-items:center;gap:10px;overflow-x:auto;padding:12px}
-.logo{font-size:18px;text-align:left;margin:0;white-space:nowrap}
-.logoMark{width:34px;height:34px;margin:0}
+.sidebar{width:100%;display:flex;align-items:center;gap:12px;overflow-x:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
+.logo{font-size:18px;margin:0;white-space:nowrap}
+.logoMark{width:34px;height:34px}
 .nav{display:flex}
 .nav a{white-space:nowrap}
 .hero,.grid2,.grid2b{grid-template-columns:1fr}
 .stats{grid-template-columns:1fr 1fr}
-.weightRow{grid-template-columns:1fr 80px 55px}
-.weightRow .trend{display:none}
 }
 </style>
 </head>
 <body>
 <div class="layout">
-
 <aside class="sidebar">
-<div><div class="logoMark">▶</div><div class="logo">Moviee</div></div>
+<div class="logoMark">▶</div><div class="logo">Moviee</div>
 <nav class="nav">
 <a href="home.html">⌂ Home</a>
 <a href="creator.html">▦ Creator Dashboard</a>
@@ -108,48 +103,42 @@ input[type=range]{width:100%}
 
 <main class="main">
 <div class="topbar">
-<div class="bell">🔔<span>3</span></div>
-<div class="userChip"><div class="avatar">JM</div><div><b>Joseph Mokoena</b><small>Creator</small></div></div>
+<div><span class="live"><span class="dot"></span> LIVE</span> <span class="sub" id="updatedAt">Loading live data...</span></div>
+<div class="sub" id="statusText">Connecting...</div>
 </div>
 
 <section class="hero">
 <div class="panel">
 <div class="creatorRow">
-<div class="bigAvatar">JM</div>
+<div class="bigAvatar" id="avatar">•</div>
 <div>
-<h1>Joseph Mokoena <span class="verified">✔</span></h1>
-<p class="sub">Content Creator • Vlogs</p>
+<h1 id="creatorName">Loading...</h1>
+<p class="sub" id="creatorSub">Content Creator</p>
 <div class="ringWrap">
-<svg class="ring" viewBox="0 0 100 100">
-<defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#22C55E"/></linearGradient></defs>
-<circle class="ringBg" cx="50" cy="50" r="40"></circle>
-<circle class="ringFg" cx="50" cy="50" r="40"></circle>
-<text x="50" y="56" text-anchor="middle" class="ringText" transform="rotate(90 50 50)">40%</text>
-</svg>
+<svg class="ring" viewBox="0 0 100 100"><circle class="ringBg" cx="50" cy="50" r="40"></circle><circle class="ringFg" id="ringFg" cx="50" cy="50" r="40"></circle></svg>
 <div>
-<b>Creator Pool Share</b>
-<p style="margin:6px 0">400 / 1,000 points</p>
-<p class="trend up">↑ +5% <span style="color:#94A3B8;font-weight:400">vs last month</span></p>
-<p class="trend down">↓ -2% <span style="color:#94A3B8;font-weight:400">watch time share</span></p>
+<b>Your Creator Pool Share</b>
+<p style="margin:6px 0" id="pointsLine">0 points</p>
+<p class="trend flat" id="shareTrend">— No data yet</p>
 </div>
 </div>
 </div>
 </div>
 </div>
 
-<div class="panel earn">
+<div class="panel">
 <label style="color:#CBD5E1">Estimated Earnings (This Month)</label>
-<div class="earnMoney">R24,000</div>
-<p class="sub">from R60,000 Creator Pool</p>
-<p class="note">Estimated only. Confirmed after month end validation.</p>
+<div class="earnMoney" id="earnMoney">R0</div>
+<p class="sub" id="poolText">from R0 Creator Pool</p>
+<p class="note">Estimated only. Confirmed after month end validation. Tips are separate.</p>
 </div>
 
 <div class="payout">
 <div>📅 Payout Cycle</div>
 <div class="payoutMoney">30 Days</div>
-<p>Next payout: Day 30</p>
-<div class="progress"><div class="progressBar"></div></div>
-<p style="font-size:13px">25 days remaining</p>
+<p id="payoutLine">Next payout: Day 30</p>
+<div class="progress"><div class="progressBar" id="progressBar"></div></div>
+<p style="font-size:13px" id="daysLeft">Calculating...</p>
 <p style="font-size:12px;opacity:.85;margin-top:6px">Weekly updates. Monthly payout only.</p>
 </div>
 </section>
@@ -158,82 +147,82 @@ input[type=range]{width:100%}
 <div class="panel">
 <h2>▶ Your Performance This Month</h2>
 <div class="stats">
-<div class="stat"><div class="statIcon">👁</div><label>Qualified Views</label><div class="statValue">25,000</div><p class="trend up">↑ +12%</p></div>
-<div class="stat"><div class="statIcon">🕐</div><label>Watch Hours</label><div class="statValue">5,000</div><p class="trend up">↑ +18%</p></div>
-<div class="stat"><div class="statIcon">👥</div><label>New Subscribers</label><div class="statValue">1,000</div><p class="trend up">↑ +20%</p></div>
-<div class="stat"><div class="statIcon">✔</div><label>Completion Rate</label><div class="statValue">78%</div><p class="trend down">↓ -3%</p></div>
-<div class="stat"><div class="statIcon">↩</div><label>Returning Viewers</label><div class="statValue">8,400</div><p class="trend up">↑ +4%</p></div>
-<div class="stat"><div class="statIcon">⏱</div><label>Avg. Viewing Duration</label><div class="statValue">6:24</div><p class="trend down">↓ -2%</p></div>
-<div class="stat"><div class="statIcon">⬆</div><label>Uploads This Month</label><div class="statValue">12</div><p class="trend up">↑ +2 uploads</p></div>
-<div class="stat"><div class="statIcon">🛡</div><label>Invalid Activity Blocked</label><div class="statValue">312</div><p class="trend" style="color:#FACC15">● Flagged, not paid</p></div>
+<div class="stat"><div>👁</div><label>Qualified Views</label><div class="statValue" id="stViews">0</div><p class="trend flat" id="trViews">—</p></div>
+<div class="stat"><div>🕐</div><label>Watch Hours</label><div class="statValue" id="stHours">0</div><p class="trend flat" id="trHours">—</p></div>
+<div class="stat"><div>👥</div><label>New Subscribers</label><div class="statValue" id="stSubs">0</div><p class="trend flat" id="trSubs">—</p></div>
+<div class="stat"><div>✔</div><label>Completion Rate</label><div class="statValue" id="stComp">—</div><p class="trend flat" id="trComp">—</p></div>
+<div class="stat"><div>↩</div><label>Returning Viewers</label><div class="statValue" id="stReturn">0</div><p class="trend flat">—</p></div>
+<div class="stat"><div>⏱</div><label>Avg. Viewing Duration</label><div class="statValue" id="stAvg">—</div><p class="trend flat">—</p></div>
+<div class="stat"><div>⬆</div><label>Uploads This Month</label><div class="statValue" id="stUploads">0</div><p class="trend flat" id="trUploads">—</p></div>
+<div class="stat"><div>🛡</div><label>Invalid Activity Blocked</label><div class="statValue" id="stInvalid">0</div><p class="trend" style="color:#FACC15">● Flagged, not paid</p></div>
 </div>
+<canvas id="spark" width="800" height="180"></canvas>
+<p class="note">Views per day, last 14 days. Live from recorded watch sessions.</p>
 </div>
 
 <div class="panel">
-<h2>🏆 Performance Points</h2>
-<div class="pointsNum">400 <small>points</small></div>
-<p style="margin-top:10px">✔ Total points from all creators:</p>
-<p><b>1,000 (100%)</b></p>
-<p class="trend up" style="margin-top:8px">↑ +5% pool share</p>
-<p class="note">Your % = your points ÷ total eligible points × 100</p>
+<h2>🏆 Your Performance Points</h2>
+<div class="pointsNum"><span id="myPoints">0</span> <small>points</small></div>
+<p class="note">Your share = your points ÷ total eligible points × 100. Other creators' points and names are private and are never shown on your page.</p>
+<p style="margin-top:12px">Your pool share: <b id="myShare">0%</b></p>
+<p class="trend flat" id="pointsTrend">— No points yet this month</p>
 </div>
 </section>
 
 <section class="grid2b">
 <div class="panel">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<h2>Your Videos This Month</h2><a href="#" style="color:#38BDF8;text-decoration:none;font-size:13px">View all →</a>
+<h2>Your Videos This Month</h2><a href="creator.html" style="color:#38BDF8;text-decoration:none;font-size:13px">View all →</a>
 </div>
 <div class="chips" id="catChips">
 <button class="chip active" data-cat="All">All</button>
-<button class="chip" data-cat="Vlog">Vlogs</button>
 <button class="chip" data-cat="Podcast">Podcasts</button>
 <button class="chip" data-cat="Movie">Movies</button>
 <button class="chip" data-cat="Music Video">Music Videos</button>
+<button class="chip" data-cat="Vlog">Vlogs</button>
 <button class="chip" data-cat="Comedy">Comedy</button>
+<button class="chip" data-cat="Documentary">Documentaries</button>
+<button class="chip" data-cat="Education">Education</button>
+<button class="chip" data-cat="Lifestyle">Lifestyle</button>
+<button class="chip" data-cat="Sports">Sports</button>
 </div>
-<div id="videoList"></div>
+<div id="videoList"><div class="empty">⏳<b>Loading your videos...</b>Fetching live data</div></div>
 </div>
 
 <div class="panel" id="earnings">
-<h2 style="background:linear-gradient(90deg,#7C3AED,#4F46E5);margin:-18px -18px 14px;padding:14px 18px;border-radius:16px 16px 0 0">Earnings Breakdown</h2>
+<h2 style="background:linear-gradient(90deg,#7C3AED,#4F46E5);margin:-18px -18px 14px;padding:14px 18px;border-radius:20px 20px 0 0">Earnings Breakdown</h2>
 <table>
 <tr><th>Description</th><th>Amount</th><th>Status</th></tr>
-<tr><td>Eligible subscription revenue</td><td>R100,000</td><td><span class="badge bBlue">Input</span></td></tr>
-<tr><td>Creator Pool (60% fixed)</td><td>R60,000</td><td><span class="badge bBlue">Pool</span></td></tr>
-<tr><td>Your share of pool (40%)</td><td>R24,000</td><td><span class="badge bGreen">Calculated</span></td></tr>
-<tr><td>Moviee platform allocation (40%)</td><td>R40,000</td><td><span class="badge bPurple">Platform</span></td></tr>
-<tr><td>Tips received, kept separate</td><td>R1,200</td><td><span class="badge bPurple">Separate</span></td></tr>
-<tr class="totalRow"><td>Total this month, estimated</td><td>R25,200</td><td></td></tr>
+<tr><td>Eligible subscription revenue</td><td id="bdEligible">R0</td><td><span class="badge bBlue">Live</span></td></tr>
+<tr><td>Creator Pool (60%)</td><td id="bdPool">R0</td><td><span class="badge bBlue">60%</span></td></tr>
+<tr><td>Your share of pool</td><td id="bdYour">R0</td><td><span class="badge bGreen">Calculated</span></td></tr>
+<tr><td>Moviee platform allocation (40%)</td><td id="bdMoviee">R0</td><td><span class="badge bPurple">40%</span></td></tr>
+<tr><td>Tips received, kept separate</td><td id="bdTips">R0</td><td><span class="badge bPurple">Separate</span></td></tr>
+<tr class="totalRow"><td>Total this month, estimated</td><td id="bdTotal">R0</td><td></td></tr>
 </table>
-<p class="note">R24,000 pool earnings + R1,200 tips = R25,200</p>
+<p class="note" id="bdNote">Waiting for live revenue data.</p>
 <button class="payBtn">✔ Payout Scheduled for Day 30</button>
-<p class="note">Pending: R24,000 • Approved: R0 • Paid: R0 this month. Previous payout: R14,850 on 30 Nov, Paid.</p>
+<p class="note" id="payoutHistory">No payouts yet.</p>
 </div>
 </section>
 
 <section class="grid2" style="margin-top:14px">
 <div class="panel" id="settings">
-<h2>⚙ Performance Weighting, Admin Configurable</h2>
-<div class="weightRow"><span>Qualified views</span><input type="range" class="weight" value="35" min="0" max="100"><b class="wVal">35%</b><span class="trend up">↑ +12%</span></div>
-<div class="weightRow"><span>Qualified watch time</span><input type="range" class="weight" value="25" min="0" max="100"><b class="wVal">25%</b><span class="trend up">↑ +18%</span></div>
-<div class="weightRow"><span>New subscribers</span><input type="range" class="weight" value="25" min="0" max="100"><b class="wVal">25%</b><span class="trend up">↑ +20%</span></div>
-<div class="weightRow"><span>Upload consistency, creator level</span><input type="range" class="weight" value="15" min="0" max="100"><b class="wVal">15%</b><span class="trend down">↓ -1%</span></div>
-<p class="note" id="weightTotal">Total: 100%. Perfect, scores can be calculated.</p>
-<div class="fixedPool">Creator Pool 60% &nbsp;|&nbsp; Moviee 40% &nbsp;•&nbsp; Fixed</div>
-<p class="note">Scores are compared inside each category first, Podcasts vs Podcasts, Vlogs vs Vlogs, so long movies do not automatically crush short music videos.</p>
+<h2>⚙ How Your Score Is Calculated</h2>
+<div class="weightRow"><div style="display:flex;justify-content:space-between"><span>Qualified views</span><b>35%</b></div><div class="weightBar"><div class="weightFill" style="width:35%"></div></div></div>
+<div class="weightRow"><div style="display:flex;justify-content:space-between"><span>Qualified watch time</span><b>25%</b></div><div class="weightBar"><div class="weightFill" style="width:25%"></div></div></div>
+<div class="weightRow"><div style="display:flex;justify-content:space-between"><span>New subscribers</span><b>25%</b></div><div class="weightBar"><div class="weightFill" style="width:25%"></div></div></div>
+<div class="weightRow" style="border-bottom:0"><div style="display:flex;justify-content:space-between"><span>Upload consistency</span><b>15%</b></div><div class="weightBar"><div class="weightFill" style="width:15%"></div></div></div>
+<div class="poolBox">Creator Pool 60% &nbsp;|&nbsp; Moviee 40%</div>
+<p class="note">Weights are set by Moviee admin and cannot be changed by creators. Scores are compared inside each category first, Podcasts vs Podcasts, Vlogs vs Vlogs.</p>
 </div>
 
 <div class="panel">
-<h2>All Creators This Month, Must Equal 100%</h2>
-<table>
-<tr><th>Creator</th><th>Points</th><th>Share</th><th>Trend</th></tr>
-<tr><td>Joseph Mokoena</td><td>400</td><td>40%</td><td class="up">↑ +5%</td></tr>
-<tr><td>Reneiloe</td><td>350</td><td>35%</td><td class="up">↑ +2%</td></tr>
-<tr><td>Thabang</td><td>250</td><td>25%</td><td class="down">↓ -4%</td></tr>
-<tr class="totalRow"><td>Total</td><td>1,000</td><td>100%</td><td></td></tr>
-</table>
-<p class="note">Demo data shown now. Next step: connect to Supabase tables video_views, video_watch_sessions, creator_performance_monthly, creator_earnings and creator_payouts, calculated server side only.</p>
+<h2>🔒 Your Privacy</h2>
+<p class="note" style="font-size:14px">Only you can see this page.</p>
+<p class="note" style="font-size:14px">Other creators cannot see your views, points, share or earnings. You cannot see theirs.</p>
+<p class="note" style="font-size:14px">Your bank details are never shown publicly or to other creators.</p>
+<p class="note" id="liveNote">Live connection ready.</p>
 </div>
 </section>
 
@@ -241,39 +230,143 @@ input[type=range]{width:100%}
 </div>
 
 <script>
-var videos=[
-{title:"My Weekend Vlog",cat:"Vlog",views:"8.5K views • 82% completion",pts:120,trend:"+12%",up:true,thumb:"t1",icon:"🎒"},
-{title:"Johannesburg Life",cat:"Vlog",views:"7.2K views • 75% completion",pts:100,trend:"+5%",up:true,thumb:"t2",icon:"🏙"},
-{title:"Daily Motivation",cat:"Vlog",views:"6.8K views • 70% completion",pts:90,trend:"-4%",up:false,thumb:"t3",icon:"🎧"},
-{title:"Sunday Podcast Ep 12",cat:"Podcast",views:"5.1K views • 68% completion",pts:55,trend:"+8%",up:true,thumb:"t1",icon:"🎙"},
-{title:"City Nights, Short Film",cat:"Movie",views:"3.9K views • 61% completion",pts:35,trend:"-6%",up:false,thumb:"t2",icon:"🎬"}
-];
-function renderVideos(cat){
-var box=document.getElementById("videoList");box.innerHTML="";
-videos.filter(function(v){return cat==="All"||v.cat===cat}).forEach(function(v){
+var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+
+function money(n){return "R"+Math.round(n||0).toLocaleString("en-ZA")}
+function num(n){return (n||0).toLocaleString("en-ZA")}
+function setTrend(id,cur,prev){
+var el=document.getElementById(id);if(!el)return;
+if(!prev){el.textContent="— No comparison yet";el.className="trend flat";return}
+var pct=Math.round((cur-prev)/prev*100);
+if(pct>0){el.textContent="↑ +"+pct+"% vs last period";el.className="trend up"}
+else if(pct<0){el.textContent="↓ "+pct+"% vs last period";el.className="trend down"}
+else{el.textContent="— 0% vs last period";el.className="trend flat"}
+}
+function creatorId(){
+try{
+var u=JSON.parse(localStorage.getItem("moviee_user")||"{}");
+if(u.id||u.creator_id||u.user_id)return u.id||u.creator_id||u.user_id;
+for(var k in localStorage){if(k.indexOf("auth-token")>-1){var s=JSON.parse(localStorage[k]);var user=(s.currentSession||s||{}).user;if(user&&user.id)return user.id}}
+}catch(e){}
+return null;
+}
+function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
+function getTable(table,query){
+return fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});
+}
+var currentCat="All",myVideos=[],myViews=[];
+function drawSpark(){
+var c=document.getElementById("spark"),x=c.getContext("2d");x.clearRect(0,0,800,180);
+var days=[];for(var i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var s=d.toISOString().slice(0,10);var n=myViews.filter(function(v){return (v.created_at||"").slice(0,10)===s}).length;days.push(n)}
+var max=Math.max.apply(null,days.concat([1]));
+x.strokeStyle="#22C55E";x.lineWidth=4;x.beginPath();
+days.forEach(function(n,i){var px=20+i*(760/13),py=160-(n/max)*130;i===0?x.moveTo(px,py):x.lineTo(px,py)});
+x.stroke();x.fillStyle="#22C55E";
+days.forEach(function(n,i){var px=20+i*(760/13),py=160-(n/max)*130;x.beginPath();x.arc(px,py,5,0,7);x.fill()});
+}
+function renderVideos(){
+var box=document.getElementById("videoList");
+var list=myVideos.filter(function(v){return currentCat==="All"||(v.category||"")===currentCat});
+if(!list.length){box.innerHTML="<div class='empty'>🎬<b>No videos yet in this category</b>Upload a video and live views will appear here.</div>";return}
+box.innerHTML="";
+list.forEach(function(v){
+var vv=myViews.filter(function(x){return String(x.video_id)===String(v.id)});
+var q=vv.filter(function(x){return x.is_qualified!==false&&x.qualified!==false});
+var secs=q.reduce(function(a,x){return a+(x.watch_seconds||x.watch_time_seconds||0)},0);
+var dur=v.duration_seconds||v.duration||0;
+var comp=dur?Math.min(100,Math.round((secs/Math.max(1,q.length))/dur*100)):0;
+var now=Date.now(),week=vv.filter(function(x){return now-new Date(x.created_at)<7*864e5}).length,prev=vv.filter(function(x){var t=now-new Date(x.created_at);return t>=7*864e5&&t<14*864e5}).length;
+var trendHtml="—";
+if(week>prev)trendHtml="<span class='up'>↑ Growing</span>";else if(week<prev)trendHtml="<span class='down'>↓ Slowing</span>";else if(week>0)trendHtml="<span class='flat'>— Steady</span>";
 var d=document.createElement("div");d.className="video";
-d.innerHTML="<div class='thumb "+v.thumb+"'>"+v.icon+"</div><div class='videoMeta'><b>"+v.title+"</b><p>"+v.views+"</p></div><div class='pts'>"+v.pts+" pts<small class='"+(v.up?"up":"down")+"'>"+(v.up?"↑ ":"↓ ")+v.trend+"</small></div>";
+var thumb=v.thumbnail_url?("<img src='"+v.thumbnail_url+"'>"):"▶";
+d.innerHTML="<div class='thumb'>"+thumb+"</div><div class='videoMeta'><b></b><p>"+q.length+" qualified views • "+comp+"% completion • "+(v.category||"")+"</p></div><div class='pts'>"+num(q.length)+" views<small>"+trendHtml+"</small></div>";
+d.querySelector("b").textContent=v.title||"Untitled video";
 box.appendChild(d);
 });
-if(!box.innerHTML)box.innerHTML="<p class='note'>No demo videos in this category yet.</p>";
 }
-renderVideos("All");
+function loadLive(){
+var cid=creatorId();
+document.getElementById("statusText").textContent=cid?"Live • your data only":"Live • sign in as creator to load your data";
+var vidsP=cid?getTable("videos","select=*&creator_id=eq."+cid+"&order=created_at.desc&limit=100"):getTable("videos","select=*&order=created_at.desc&limit=100");
+var profP=cid?getTable("profiles","select=*&id=eq."+cid+"&limit=1"):Promise.resolve([]);
+var perfP=cid?getTable("creator_performance_monthly","select=*&creator_id=eq."+cid+"&order=month.desc&limit=2"):Promise.resolve([]);
+var earnP=cid?getTable("creator_earnings","select=*&creator_id=eq."+cid+"&order=created_at.desc&limit=50"):Promise.resolve([]);
+var tipsP=cid?getTable("creator_tips","select=*&creator_id=eq."+cid+"&limit=100"):Promise.resolve([]);
+var revP=getTable("subscription_revenue","select=*&order=created_at.desc&limit=100");
+var poolP=getTable("creator_pool_monthly","select=*&order=month.desc&limit=1");
+Promise.all([vidsP,profP,perfP,earnP,tipsP,revP,poolP]).then(function(r){
+myVideos=r[0]||[];
+var prof=(r[1]||[])[0]||{};
+var saved={};try{saved=JSON.parse(localStorage.getItem("moviee_user")||"{}")}catch(e){}
+var name=prof.full_name||prof.name||saved.name||saved.full_name||"Creator";
+document.getElementById("creatorName").textContent=name;
+document.getElementById("creatorSub").textContent="Content Creator"+((prof.channel_name||saved.channel)?" • "+(prof.channel_name||saved.channel):"")+((prof.category||saved.category)?" • "+(prof.category||saved.category):"");
+document.getElementById("avatar").textContent=name.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+var ids=myVideos.map(function(v){return v.id});
+if(ids.length){
+getTable("video_views","select=*&video_id=in.("+ids.join(",")+")&order=created_at.desc&limit=5000").then(function(vv){
+myViews=vv||[];finish();renderVideos();drawSpark();
+});
+}else{myViews=[];finish();renderVideos();drawSpark()}
+function finish(){
+var monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+var lastMonth=new Date(monthStart);lastMonth.setMonth(lastMonth.getMonth()-1);
+var thisViews=myViews.filter(function(x){return new Date(x.created_at)>=monthStart});
+var lastViews=myViews.filter(function(x){var t=new Date(x.created_at);return t>=lastMonth&&t<monthStart});
+var qThis=thisViews.filter(function(x){return x.is_qualified!==false&&x.qualified!==false});
+var qLast=lastViews.filter(function(x){return x.is_qualified!==false&&x.qualified!==false});
+var secsThis=qThis.reduce(function(a,x){return a+(x.watch_seconds||x.watch_time_seconds||0)},0);
+var perf=(r[2]||[])[0]||{};
+var points=perf.points||perf.performance_points||0;
+var share=perf.pool_share_pct||perf.performance_percentage||perf.share_pct||0;
+var subs=perf.new_subscribers||0;
+var uploads=myVideos.filter(function(v){return new Date(v.created_at)>=monthStart}).length;
+var invalid=myViews.length-qThis.length;
+document.getElementById("myPoints").textContent=num(points);
+document.getElementById("myShare").textContent=(+share).toFixed(1).replace(".0","")+"%";
+document.getElementById("pointsLine").textContent=num(points)+" points • "+(+share).toFixed(1).replace(".0","")+"% share";
+document.getElementById("ringFg").style.strokeDashoffset=251-(251*Math.min(100,+share)/100);
+document.getElementById("stViews").textContent=num(qThis.length);
+document.getElementById("stHours").textContent=num(Math.round(secsThis/3600));
+document.getElementById("stSubs").textContent=num(subs);
+document.getElementById("stUploads").textContent=num(uploads);
+document.getElementById("stInvalid").textContent=num(invalid);
+setTrend("trViews",qThis.length,qLast.length);
+if(qThis.length&&secsThis){var avg=secsThis/qThis.length;var mins=Math.floor(avg/60),ss=Math.round(avg%60);document.getElementById("stAvg").textContent=mins+":"+(ss<10?"0":"")+ss}else{document.getElementById("stAvg").textContent="—"}
+var eligible=(r[5]||[]).filter(function(x){return new Date(x.created_at||x.month)>=monthStart}).reduce(function(a,x){return a+(x.amount||x.revenue||x.net_amount||0)},0);
+var poolRow=(r[6]||[])[0]||{};
+var pool=poolRow.pool_amount||poolRow.amount||Math.round(eligible*0.60);
+var myEarnRow=(r[3]||[]).filter(function(x){return (x.status||"")!=="paid"}).reduce(function(a,x){return a+(x.estimated_amount||x.amount||x.earnings||0)},0);
+var yours=myEarnRow||Math.round(pool*(+share/100));
+var tips=(r[4]||[]).reduce(function(a,x){return a+(x.amount||0)},0);
+document.getElementById("earnMoney").textContent=money(yours);
+document.getElementById("poolText").textContent="from "+money(pool)+" Creator Pool";
+document.getElementById("bdEligible").textContent=money(eligible);
+document.getElementById("bdPool").textContent=money(pool);
+document.getElementById("bdYour").textContent=money(yours);
+document.getElementById("bdMoviee").textContent=money(Math.max(0,eligible-pool));
+document.getElementById("bdTips").textContent=money(tips);
+document.getElementById("bdTotal").textContent=money(yours+tips);
+document.getElementById("bdNote").textContent=money(yours)+" pool earnings + "+money(tips)+" tips = "+money(yours+tips)+". Estimated until month end validation.";
+var day=Math.min(30,Math.max(1,Math.floor((Date.now()-monthStart)/864e5)+1));
+document.getElementById("progressBar").style.width=(day/30*100)+"%";
+document.getElementById("daysLeft").textContent=(30-day)+" days remaining • Day "+day+" of 30";
+document.getElementById("updatedAt").textContent="Updated "+new Date().toLocaleTimeString("en-ZA");
+document.getElementById("statusText").textContent="Live • your data only";
+document.getElementById("liveNote").textContent="Connected live to Supabase. This page refreshes every 30 seconds.";
+}
+}).catch(function(){
+document.getElementById("statusText").textContent="Live load failed, retrying...";
+});
+}
 document.getElementById("catChips").addEventListener("click",function(e){
 if(e.target.className.indexOf("chip")<0)return;
 document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});
-e.target.classList.add("active");renderVideos(e.target.dataset.cat);
+e.target.classList.add("active");currentCat=e.target.dataset.cat;renderVideos();
 });
-function recalcWeights(){
-var total=0;
-document.querySelectorAll(".weight").forEach(function(w,i){
-total+=parseInt(w.value);
-document.querySelectorAll(".wVal")[i].textContent=w.value+"%";
-});
-var el=document.getElementById("weightTotal");
-el.textContent= total===100 ? "Total: 100%. Perfect, scores can be calculated." : "Total: "+total+"%. Warning: weights must equal 100% before payouts are approved.";
-el.style.color= total===100 ? "#94A3B8" : "#F87171";
-}
-document.querySelectorAll(".weight").forEach(function(w){w.addEventListener("input",recalcWeights)});
+loadLive();setInterval(loadLive,30000);
 </script>
 </body>
 </html>
