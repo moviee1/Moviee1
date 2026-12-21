@@ -3,19 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee - Watch</title>
+<title>Moviee - Home</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--topbar:#0A1428;--line:#1E2F4D;--muted:#B0B8C5}
-body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding-bottom:78px}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding-bottom:86px}
 .head{position:sticky;top:0;z-index:30;background:var(--topbar);border-bottom:1px solid var(--line)}
-.toprow{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.toprow{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.burger{width:42px;height:42px;border-radius:50%;background:#fff;color:#000;border:0;font-size:19px;cursor:pointer;flex-shrink:0}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
 .logo svg{height:38px;width:38px;display:block}
 .logo b{font-size:22px}
-.headBtns{margin-left:auto;display:flex;gap:10px;align-items:center}
-.iconBtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.headBtns{margin-left:auto;display:flex;gap:9px;align-items:center}
+.iconBtn{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;flex-shrink:0}
 .iconBtn svg{width:21px;height:21px}
+.badgeDot{position:absolute;top:5px;right:6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--accent);color:#000;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center}
+.badgeDot.show{display:flex}
 .searchBox{display:none;padding:0 16px 12px}
 .searchBox.show{display:block}
 .searchWrap{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:4px 6px 4px 14px}
@@ -28,14 +31,39 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
 .chip small{color:var(--accent);font-weight:900;margin-left:5px}
 .chip.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:900}
 .chip.active small{color:#000}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
+.overlay.show{display:block}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:min(86vw,340px);background:var(--panel);border:1px solid var(--line);border-radius:22px;z-index:50;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.drawer-head .logo svg{height:34px;width:34px}
+.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);min-width:0}
+.avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0}
+.creator b{display:block;font-size:17px;overflow-wrap:anywhere}
+.creator small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.section{font-size:14px;font-weight:900;margin:20px 0 8px}
+.item{display:flex;align-items:center;gap:14px;padding:13px 4px;color:#E8EEF7;text-decoration:none;font-size:16px;border-radius:10px}
+.item:active{background:#0A1E38}
+.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0;flex-shrink:0}
+.item small{margin-left:auto;background:var(--accent);color:#000;font-weight:900;font-size:11px;padding:3px 8px;border-radius:99px}
+.divider{height:1px;background:var(--line);margin:16px 0 4px}
+.logout{color:#FF6B6B !important}.logout .ic{color:#FF6B6B}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px}
 .wrap h1{font-size:28px;margin-bottom:6px}
-.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.5}
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 12px}
+.secHead h2{font-size:20px}
+.secHead p{color:var(--muted);font-size:13px;margin-top:3px}
+.secHead a{color:var(--accent);text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.emptyBox{color:var(--muted);font-size:14px;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.emptyBox b{color:#fff;display:block;margin-bottom:4px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;text-decoration:none;color:#fff;display:block}
-.thumb{aspect-ratio:16/9;background:#0E2F3D;display:flex;align-items:center;justify-content:center;font-size:38px;color:var(--accent);overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;color:#fff}
+.thumb{aspect-ratio:16/9;background:#0E2F3D;display:flex;align-items:center;justify-content:center;font-size:38px;color:var(--accent);overflow:hidden;position:relative}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .cardBody{padding:12px}
 .cardBody h3{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
@@ -43,10 +71,49 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
 .catPill{display:inline-block;margin-top:8px;border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px}
 .skel{aspect-ratio:16/9;background:#0E2F3D;border-radius:18px;animation:shimmer 1.2s infinite}
 @keyframes shimmer{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}
-.empty{display:none;text-align:center;padding:44px 16px;color:var(--muted)}
-.empty.show{display:block}
-.empty b{color:#fff;display:block;font-size:18px;margin:12px 0 8px}
-.empty .icon{font-size:42px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.miniCard{width:230px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;color:#fff}
+.miniCard .thumb{font-size:28px}
+.miniCard .cardBody{padding:10px}
+.miniCard h3{font-size:14px;min-height:36px}
+.track{height:6px;background:#1E2F4D;border-radius:99px;overflow:hidden;margin-top:9px}
+.trackBar{height:100%;background:var(--accent)}
+.removeBtn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:17px;cursor:pointer;z-index:2}
+.sortRow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sortBtn{border:1px solid var(--line);background:var(--panel);color:#E8EEF7;padding:9px 13px;border-radius:99px;font-size:13px;cursor:pointer}
+.sortBtn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:900}
+.creatorRow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+.cAvatar{width:50px;height:50px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex-shrink:0}
+.creatorRow b{display:block;font-size:15px}
+.creatorRow small{color:var(--muted);font-size:13px}
+.creatorRow .go{margin-left:auto;color:var(--accent);font-weight:900;font-size:13px;white-space:nowrap}
+.rowItem{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.rowItem:last-child{border-bottom:0}
+.rowItem .grow{flex:1;min-width:0}
+.rowItem b{display:block;font-size:15px;overflow-wrap:anywhere}
+.rowItem small{color:var(--muted);font-size:13px;line-height:1.5;display:block}
+.pill{padding:6px 10px;border-radius:99px;font-size:11px;font-weight:900;background:#1E2F4D;color:#B0B8C5;white-space:nowrap}
+.pill.active{background:var(--accent);color:#000}
+.smallBtn{border:1px solid var(--accent);background:none;color:var(--accent);font-weight:800;padding:8px 11px;border-radius:10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.smallBtn.danger{border-color:#FF6B6B;color:#FF6B6B}
+.planRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:640px){.planRow{grid-template-columns:1fr}}
+.planBox{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);text-align:center}
+.planBox.current{border-color:var(--accent)}
+.planBox b{font-size:22px;color:var(--accent);display:block;margin:6px 0}
+.planBox small{color:var(--muted);display:block;line-height:1.5;min-height:36px}
+.planBtn{display:block;margin-top:10px;background:var(--accent);color:#000;font-weight:900;text-decoration:none;padding:11px;border-radius:11px;font-size:14px}
+.planBtn.disabled{background:#1E2F4D;color:#7A8AA0;pointer-events:none}
+.setRow{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid var(--line);color:#fff;text-decoration:none;font-size:15px}
+.setRow:last-child{border-bottom:0}
+.setRow .ic{width:26px;text-align:center;font-size:18px;color:var(--accent)}
+.setRow .arrow{margin-left:auto;color:var(--muted)}
+.notifPanel{display:none;margin-bottom:6px}
+.notifPanel.show{display:block}
+.notifItem{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.notifItem:last-child{border-bottom:0}
+.notifItem small{color:var(--muted);display:block}
 .bottomNav{position:fixed;left:0;right:0;bottom:0;background:var(--topbar);border-top:1px solid var(--line);display:flex;z-index:30}
 .bottomNav a,.bottomNav button{flex:1;background:none;border:0;color:var(--muted);text-decoration:none;text-align:center;padding:11px 4px;font-size:12px;cursor:pointer;font-family:Arial,sans-serif}
 .bottomNav .ic{display:block;font-size:20px;margin-bottom:3px;color:#E8EEF7}
@@ -58,11 +125,16 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
 
 <header class="head">
   <div class="toprow">
+    <button class="burger" type="button" onclick="openMenu()" aria-label="Menu">☰</button>
     <a href="home.html" class="logo">
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
       <b>Moviee</b>
     </a>
     <div class="headBtns">
+      <button class="iconBtn" id="bellBtn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00E5C0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8 C18 5 15 3 12 3 C9 3 6 5 6 8 C6 13 4 15 4 17 L20 17 C20 15 18 13 18 8 Z"></path><path d="M10 20 C10 21 11 22 12 22 C13 22 14 21 14 20"></path></svg>
+        <span class="badgeDot" id="notifBadge">0</span>
+      </button>
       <button class="iconBtn" id="searchBtn" aria-label="Search">
         <svg viewBox="0 0 24 24" fill="none" stroke="#00E5C0" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20 L16.5 16.5"></path></svg>
       </button>
@@ -74,7 +146,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
 
   <div class="searchBox" id="searchBox">
     <div class="searchWrap">
-      <input id="searchInput" type="search" placeholder="Search videos, podcasts, creators..." autocomplete="off">
+      <input id="searchInput" type="search" placeholder="Search videos and creators..." autocomplete="off">
       <button class="clearBtn" id="clearSearch" aria-label="Clear search">×</button>
     </div>
   </div>
@@ -82,24 +154,106 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
   <nav class="chips" id="chips"></nav>
 </header>
 
-<main class="wrap">
-  <h1 id="pageTitle">Watch</h1>
-  <p class="sub" id="resultCount">Loading videos...</p>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="logo">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="odd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
+    </div>
+    <button class="close" type="button" onclick="closeMenu()">×</button>
+  </div>
+  <div class="creator">
+    <div class="avatar" id="drawerAvatar">👤</div>
+    <div><b id="drawerName">Viewer</b><small id="drawerSub">@viewer</small></div>
+  </div>
+  <div class="section">DASHBOARD</div>
+  <a class="item" href="home.html" onclick="closeMenu()"><span class="ic">⌂</span>Home</a>
+  <a class="item" href="#continue" onclick="closeMenu()"><span class="ic">▶</span>Continue Watching</a>
+  <a class="item" href="#watchlist" onclick="closeMenu()"><span class="ic">🔖</span>Watchlist<small id="navWatchCount">0</small></a>
+  <a class="item" href="#discover" onclick="closeMenu()"><span class="ic">⌕</span>Discover Videos</a>
+  <a class="item" href="#mysubs" onclick="closeMenu()"><span class="ic">⭐</span>My Subscriptions</a>
+  <a class="item" href="#mypayments" onclick="closeMenu()"><span class="ic">💳</span>My Payments</a>
+  <a class="item" href="#notifications" onclick="closeMenu();toggleNotif(true);return false;"><span class="ic">🔔</span>Notifications<small id="navNotifCount" style="display:none">0</small></a>
+  <div class="divider"></div>
+  <div class="section">ACCOUNT</div>
+  <a class="item" href="profile.html"><span class="ic">👤</span>Edit Profile</a>
+  <a class="item" href="settings.html"><span class="ic">⚙️</span>Account Settings</a>
+  <a class="item" href="settings.html"><span class="ic">🔒</span>Privacy Settings</a>
+  <a class="item" href="help.html"><span class="ic">🎧</span>Help and Support</a>
+  <div class="divider"></div>
+  <a class="item logout" href="#" onclick="logout();return false;"><span class="ic">↪</span>Log Out</a>
+</div>
 
-  <div class="grid" id="grid">
-    <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+<main class="wrap">
+  <h1 id="pageTitle">Home</h1>
+  <p class="sub" id="resultCount">Loading your dashboard...</p>
+
+  <div class="panel notifPanel" id="notifications">
+    <div class="secHead" style="margin-top:0"><div><h2>🔔 Notifications</h2><p>New videos from creators you subscribe to</p></div><button class="smallBtn" id="markReadBtn">Mark all read</button></div>
+    <div id="notifList"><p style="color:var(--muted);font-size:14px">No notifications yet.</p></div>
   </div>
 
-  <div class="empty" id="empty">
-    <div class="icon">🎬</div>
-    <b id="emptyTitle">No videos here yet</b>
-    <p id="emptyText">Videos uploaded in this category will appear here.</p>
+  <div id="continue">
+    <div class="secHead"><div><h2>Continue Watching</h2><p>Resume where you left off</p></div><a href="#discover">Discover</a></div>
+    <div id="continueList"><div class="emptyBox"><b>Nothing to resume yet</b>Videos you watch will show here, and you can continue from your last position.</div></div>
+  </div>
+
+  <div id="watchlist">
+    <div class="secHead"><div><h2>🔖 My Watchlist</h2><p>Videos you saved with the bookmark in the player</p></div></div>
+    <div id="watchlistList"><div class="emptyBox"><b>Watchlist is empty</b>Open a video and tap 🔖 below the player to save it here.</div></div>
+  </div>
+
+  <div id="discover">
+    <div class="secHead"><div><h2>Discover Videos</h2><p>Recommended, trending and recently uploaded</p></div></div>
+    <div id="creatorResults"></div>
+    <div class="sortRow">
+      <button class="sortBtn active" data-sort="recommended">Recommended</button>
+      <button class="sortBtn" data-sort="trending">Trending</button>
+      <button class="sortBtn" data-sort="recent">Recently Uploaded</button>
+    </div>
+    <div class="grid" id="grid">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+    <div class="emptyBox" id="empty" style="display:none;margin-top:14px;text-align:center">
+      <div style="font-size:42px">🎬</div>
+      <b id="emptyTitle" style="color:#fff;display:block;margin:10px 0 6px;font-size:17px">No videos yet</b>
+      <span id="emptyText">Videos uploaded will appear here.</span>
+    </div>
+  </div>
+
+  <div id="mysubs">
+    <div class="secHead"><div><h2>⭐ My Subscriptions</h2><p>Creators you subscribe to, expiry and new videos</p></div></div>
+    <div class="panel" id="subsPanel"><p style="color:var(--muted);font-size:14px">Loading subscriptions...</p></div>
+    <div id="subNewVideos" style="margin-top:14px"></div>
+  </div>
+
+  <div id="mypayments">
+    <div class="secHead"><div><h2>💳 My Payments</h2><p>Subscription payments, tip payments, dates and references</p></div></div>
+    <div class="panel" id="paymentsPanel"><p style="color:var(--muted);font-size:14px">Loading payments...</p></div>
+    <div class="planRow">
+      <div class="planBox" id="plan35"><small>Basic</small><b>R35</b><small>per month</small><a class="planBtn" href="subscription.html?plan=35">Choose R35</a></div>
+      <div class="planBox" id="plan75"><small>Standard</small><b>R75</b><small>per month</small><a class="planBtn" href="subscription.html?plan=75">Upgrade to R75</a></div>
+      <div class="planBox" id="plan105"><small>Premium</small><b>R105</b><small>per month</small><a class="planBtn" href="subscription.html?plan=105">Upgrade to R105</a></div>
+    </div>
+  </div>
+
+  <div id="accountSettings">
+    <div class="secHead"><div><h2>Account and Settings</h2><p>Profile, password, privacy and help</p></div></div>
+    <div class="panel" style="padding:4px 16px">
+      <a class="setRow" href="profile.html"><span class="ic">👤</span>Edit profile<span class="arrow">›</span></a>
+      <a class="setRow" href="settings.html"><span class="ic">🔑</span>Change password<span class="arrow">›</span></a>
+      <a class="setRow" href="settings.html"><span class="ic">⚙️</span>Manage account<span class="arrow">›</span></a>
+      <a class="setRow" href="settings.html"><span class="ic">🔒</span>Privacy settings<span class="arrow">›</span></a>
+      <a class="setRow" href="settings.html"><span class="ic">🗑</span>Delete account<span class="arrow">›</span></a>
+      <a class="setRow" href="help.html"><span class="ic">🎧</span>Help and support<span class="arrow">›</span></a>
+    </div>
   </div>
 </main>
 
 <nav class="bottomNav">
   <a href="home.html" class="active"><span class="ic">⌂</span>Home</a>
   <button id="bottomSearch"><span class="ic">⌕</span>Search</button>
+  <a href="#watchlist"><span class="ic">🔖</span>Watchlist</a>
   <a href="profile.html"><span class="ic">👤</span>Profile</a>
 </nav>
 
@@ -119,110 +273,430 @@ var CATS = [
   {v:"Documentary", l:"Documentaries"}
 ];
 
-var allVideos = [], creators = {}, currentCat = "All", query = "";
+var allVideos = [], allProfiles = [], creators = {}, currentCat = "All", query = "", discoverSort = "recommended";
+var subRows = [], payRows = [], notifItems = [];
 
-function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}}
+function $(id){return document.getElementById(id)}
+function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
 function getTable(table,q){
   return fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+q,{headers:headers()})
     .then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});
 }
 function norm(s){return String(s||"").trim().toLowerCase()}
 function catKey(s){var x=norm(s); if(x.slice(-1)==="s") x=x.slice(0,-1); return x;}
-function catMatch(videoCat, chipCat){return catKey(videoCat)===catKey(chipCat);}
-function labelFor(v){
-  for(var i=0;i<CATS.length;i++){ if(catMatch(v,CATS[i].v)) return CATS[i].l; }
-  return v||"Video";
-}
+function catMatch(a,b){return catKey(a)===catKey(b);}
+function labelFor(v){ for(var i=0;i<CATS.length;i++){ if(catMatch(v,CATS[i].v)) return CATS[i].l; } return v||"Video"; }
+function money(n){return "R"+Math.round(parseFloat(n)||0).toLocaleString("en-ZA")}
+function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function parseKey(k){try{return JSON.parse(storeGet(k)||"null")}catch(e){return null}}
+function currentUser(){ return parseKey("moviee_user")||{}; }
+function currentProfile(){ return parseKey("moviee_profile")||{}; }
+function userId(){ var u=currentUser(),p=currentProfile(); return u.id||p.id||u.creator_id||u.user_id||""; }
+function openMenu(){$("drawer").classList.add("open");$("overlay").classList.add("show");}
+function closeMenu(){$("drawer").classList.remove("open");$("overlay").classList.remove("show");}
+function logout(){try{localStorage.removeItem("moviee_logged_in");localStorage.removeItem("moviee_user");localStorage.removeItem("moviee_profile");}catch(e){} location.href="login.html";}
 function creatorName(v){
-  var c = creators[String(v.creator_id)] || {};
-  return c.channel_name || c.full_name || c.name || "Moviee Creator";
+  var c = creators[String(v.creator_id||v.creatorId||"")] || {};
+  return v.creator_name || v.creator || c.channel_name || c.full_name || c.name || "Moviee Creator";
+}
+function profileName(p){return p.channel_name||p.full_name||p.name||""}
+function localVideos(){
+  var v = parseKey("moviee_videos"); return Array.isArray(v)?v:[];
+}
+function findVideo(id){
+  id=String(id);
+  for(var i=0;i<allVideos.length;i++){ if(String(allVideos[i].id)===id) return allVideos[i]; }
+  var lv=localVideos();
+  for(var j=0;j<lv.length;j++){ if(String(lv[j].id)===id) return lv[j]; }
+  return null;
+}
+function thumbHtml(v){
+  var url = v.thumbnail_url||v.thumbnail||v.poster_url||"";
+  return url ? "<img src='"+url+"' alt=''>" : "▶";
+}
+function fmtDate(d){ if(!d) return ""; var dt=new Date(d); return isNaN(dt)?"":dt.toLocaleDateString("en-ZA"); }
+function fmtPos(sec){
+  sec=Math.max(0,Math.round(parseFloat(sec)||0));
+  var m=Math.floor(sec/60), s=sec%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+
+/* Watch history and resume: supports moviee_watch_history, moviee_<id>_sec, moviee_progress_<id> */
+function historyMap(){
+  var map = {};
+  var hist = parseKey("moviee_watch_history");
+  if(Array.isArray(hist)){
+    hist.forEach(function(h){
+      var id = h.id||h.video_id||h.videoId; if(!id) return;
+      map[String(id)] = {position:parseFloat(h.position||h.progress||h.t||h.currentTime||0)||0, duration:parseFloat(h.duration||0)||0, ts:parseFloat(h.ts||h.updated_at||0)||Date.now()};
+    });
+  }
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i); if(!k) continue;
+      var m;
+      if((m=k.match(/^moviee_(.+)_sec$/))){
+        var id=m[1]; var pos=parseFloat(storeGet(k)||0)||0;
+        if(pos>0){ if(!map[id]) map[id]={position:0,duration:0,ts:0}; map[id].position=pos; }
+      }
+      if((m=k.match(/^moviee_progress_(.+)$/)) || (m=k.match(/^moviee_resume_(.+)$/))){
+        var pid=m[1]; var obj=parseKey(k);
+        if(obj && typeof obj==="object"){ if(!map[pid]) map[pid]={position:0,duration:0,ts:0}; map[pid].position=parseFloat(obj.position||obj.t||obj.currentTime||0)||map[pid].position; map[pid].duration=parseFloat(obj.duration||0)||map[pid].duration; }
+        else if(obj!==null){ if(!map[pid]) map[pid]={position:0,duration:0,ts:0}; map[pid].position=parseFloat(obj)||0; }
+      }
+    }
+  }catch(e){}
+  return map;
+}
+function watchlistIds(){
+  var w = parseKey("moviee_watchlist");
+  if(!Array.isArray(w)) return [];
+  return w.map(function(x){ return String(typeof x==="object" ? (x.id||x.video_id||x.videoId||"") : x); }).filter(Boolean);
+}
+function saveWatchlist(ids){ try{localStorage.setItem("moviee_watchlist",JSON.stringify(ids));}catch(e){} }
+window.removeWatch = function(id,ev){
+  if(ev) ev.stopPropagation();
+  var ids = watchlistIds().filter(function(x){return String(x)!==String(id);});
+  saveWatchlist(ids); renderWatchlist(); $("navWatchCount").textContent = ids.length;
+};
+function miniCard(v, extra){
+  var d=document.createElement("div"); d.className="miniCard";
+  d.onclick=function(){ location.href="player.html?id="+encodeURIComponent(v.id); };
+  d.innerHTML="<div class='thumb'>"+thumbHtml(v)+"</div><div class='cardBody'><h3></h3><p class='meta'>"+creatorName(v)+"</p>"+(extra||"")+"<span class='catPill'>"+labelFor(v.category)+"</span></div>";
+  d.querySelector("h3").textContent=v.title||"Untitled video";
+  return d;
+}
+function renderContinue(){
+  var box=$("continueList"); var map=historyMap(); var ids=Object.keys(map);
+  var items=[];
+  ids.forEach(function(id){
+    var v=findVideo(id); if(!v) return;
+    var h=map[id]; var dur=h.duration||parseFloat(v.duration_seconds||v.duration||0)||0;
+    var pct=dur>0?Math.min(100,Math.round(h.position/dur*100)):0;
+    items.push({v:v,pos:h.position,pct:pct,ts:h.ts||0});
+  });
+  items.sort(function(a,b){return b.ts-a.ts});
+  if(!items.length){
+    box.innerHTML="<div class='emptyBox'><b>Nothing to resume yet</b>Videos you watch will show here, and you can continue from your last position.</div>";
+    return;
+  }
+  box.innerHTML="<div class='hscroll'></div>";
+  var row=box.querySelector(".hscroll");
+  items.forEach(function(it){
+    var extra="<div class='track'><div class='trackBar' style='width:"+it.pct+"%'></div></div><p class='meta'>Resume at "+fmtPos(it.pos)+(it.pct?" • "+it.pct+"% watched":"")+"</p>";
+    row.appendChild(miniCard(it.v,extra));
+  });
+}
+function renderWatchlist(){
+  var box=$("watchlistList"); var ids=watchlistIds(); var vids=[];
+  ids.forEach(function(id){ var v=findVideo(id); if(v) vids.push(v); });
+  $("navWatchCount").textContent=vids.length;
+  if(!vids.length){
+    box.innerHTML="<div class='emptyBox'><b>Watchlist is empty</b>Open a video and tap 🔖 below the player to save it here.</div>";
+    return;
+  }
+  box.innerHTML="<div class='hscroll'></div>";
+  var row=box.querySelector(".hscroll");
+  vids.forEach(function(v){
+    var card=miniCard(v,"<p class='meta'>Saved video</p>");
+    var btn=document.createElement("button"); btn.className="removeBtn"; btn.textContent="×"; btn.title="Remove from watchlist";
+    btn.onclick=function(ev){ window.removeWatch(v.id,ev); };
+    card.querySelector(".thumb").appendChild(btn);
+    row.appendChild(card);
+  });
 }
 function renderChips(){
-  var box = document.getElementById("chips");
-  box.innerHTML = "";
+  var box=$("chips"); box.innerHTML="";
   CATS.forEach(function(c){
     var count = c.v==="All" ? allVideos.length : allVideos.filter(function(v){return catMatch(v.category,c.v)}).length;
-    var b = document.createElement("button");
-    b.className = "chip" + (currentCat===c.v ? " active" : "");
-    b.innerHTML = c.l + (count ? "<small>"+count+"</small>" : "");
-    b.onclick = function(){ currentCat = c.v; renderChips(); render(); };
+    var b=document.createElement("button");
+    b.className="chip"+(currentCat===c.v?" active":"");
+    b.innerHTML=c.l+(count?"<small>"+count+"</small>":"");
+    b.onclick=function(){currentCat=c.v; renderChips(); renderDiscover();};
     box.appendChild(b);
   });
 }
-function filtered(){
+function filteredVideos(){
   return allVideos.filter(function(v){
     var catOk = currentCat==="All" || catMatch(v.category,currentCat);
     if(!catOk) return false;
     if(!query) return true;
-    var hay = norm((v.title||"")+" "+(v.category||"")+" "+creatorName(v));
-    return hay.indexOf(query) > -1;
+    var hay=norm((v.title||"")+" "+(v.category||"")+" "+creatorName(v));
+    return hay.indexOf(query)>-1;
   });
 }
-function render(){
-  var list = filtered();
-  var grid = document.getElementById("grid");
-  var empty = document.getElementById("empty");
-  document.getElementById("pageTitle").textContent = currentCat==="All" ? "Watch" : labelFor(currentCat);
-  document.getElementById("resultCount").textContent =
-    list.length + (list.length===1 ? " video" : " videos") +
-    (query ? " for \""+query+"\"" : "") +
-    (currentCat!=="All" ? " in "+labelFor(currentCat) : "");
-
-  grid.innerHTML = "";
+function sortDiscover(list){
+  var arr=list.slice();
+  if(discoverSort==="trending"){
+    arr.sort(function(a,b){return (parseFloat(b.views||b.view_count||0)-parseFloat(a.views||a.view_count||0));});
+  } else if(discoverSort==="recent"){
+    arr.sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);});
+  } else {
+    var map=historyMap(); var affinity={};
+    Object.keys(map).forEach(function(id){ var v=findVideo(id); if(v) affinity[catKey(v.category)]=(affinity[catKey(v.category)]||0)+1; });
+    arr.sort(function(a,b){
+      var sa=(affinity[catKey(a.category)]||0)*1000+(parseFloat(a.views||a.view_count||0)/1000)+((new Date(a.created_at||0))/1e12);
+      var sb=(affinity[catKey(b.category)]||0)*1000+(parseFloat(b.views||b.view_count||0)/1000)+((new Date(b.created_at||0))/1e12);
+      return sb-sa;
+    });
+  }
+  return arr;
+}
+function renderCreatorResults(){
+  var box=$("creatorResults"); box.innerHTML="";
+  if(!query) return;
+  var matches=allProfiles.filter(function(p){
+    var hay=norm((p.channel_name||"")+" "+(p.full_name||"")+" "+(p.name||"")+" "+(p.handle||""));
+    return hay.indexOf(query)>-1;
+  }).slice(0,5);
+  if(!matches.length) return;
+  var title=document.createElement("p");
+  title.style.cssText="color:var(--muted);font-size:13px;margin-bottom:10px";
+  title.textContent="Creators matching your search:";
+  box.appendChild(title);
+  matches.forEach(function(p){
+    var name=profileName(p);
+    var row=document.createElement("div"); row.className="creatorRow";
+    row.innerHTML="<div class='cAvatar'>"+(name?name.charAt(0).toUpperCase():"C")+"</div><div><b></b><small>"+(p.handle?"@"+String(p.handle).replace("@",""):"Creator")+"</small></div><span class='go'>View videos →</span>";
+    row.querySelector("b").textContent=name||"Creator";
+    row.onclick=function(){
+      $("searchInput").value=name; query=norm(name); renderDiscover();
+      document.getElementById("discover").scrollIntoView({behavior:"smooth"});
+    };
+    box.appendChild(row);
+  });
+}
+function renderDiscover(){
+  var list=sortDiscover(filteredVideos());
+  var grid=$("grid"), empty=$("empty");
+  var u=currentUser();
+  $("pageTitle").textContent = (u.name||u.full_name) ? "Hi, "+String(u.name||u.full_name).split(" ")[0] : "Home";
+  $("resultCount").textContent =
+    list.length+(list.length===1?" video":" videos")+
+    (query?" for \""+query+"\"":"")+
+    (currentCat!=="All"?" in "+labelFor(currentCat):"")+
+    " • "+discoverSort;
+  renderCreatorResults();
+  grid.innerHTML="";
   if(!list.length){
-    empty.classList.add("show");
-    if(query){
-      document.getElementById("emptyTitle").textContent = "No results for your search";
-      document.getElementById("emptyText").textContent = "Try a different word, or tap All to see everything.";
-    } else if(currentCat==="All"){
-      document.getElementById("emptyTitle").textContent = "No videos yet";
-      document.getElementById("emptyText").textContent = "Videos uploaded will appear here.";
-    } else {
-      document.getElementById("emptyTitle").textContent = "No videos in "+labelFor(currentCat)+" yet";
-      document.getElementById("emptyText").textContent = "Videos uploaded in this category will appear here.";
-    }
+    empty.style.display="block";
+    if(query){ $("emptyTitle").textContent="No results for your search"; $("emptyText").textContent="Try a different word, or tap All to see everything."; }
+    else if(currentCat==="All"){ $("emptyTitle").textContent="No videos yet"; $("emptyText").textContent="Videos uploaded will appear here."; }
+    else { $("emptyTitle").textContent="No videos in "+labelFor(currentCat)+" yet"; $("emptyText").textContent="Videos uploaded in this category will appear here."; }
     return;
   }
-  empty.classList.remove("show");
-
+  empty.style.display="none";
   list.forEach(function(v){
-    var a = document.createElement("a");
-    a.className = "card";
-    a.href = "player.html?id=" + encodeURIComponent(v.id);
-    var thumb = v.thumbnail_url ? "<img src='"+v.thumbnail_url+"' alt=''>" : "▶";
-    var views = v.views || v.view_count || 0;
-    var date = v.created_at ? new Date(v.created_at).toLocaleDateString("en-ZA") : "";
-    a.innerHTML = "<div class='thumb'>"+thumb+"</div><div class='cardBody'><h3></h3><p class='meta'>"+creatorName(v)+(date?" • "+date:"")+(views?" • "+views+" views":"")+"</p><span class='catPill'>"+labelFor(v.category)+"</span></div>";
-    a.querySelector("h3").textContent = v.title || "Untitled video";
+    var a=document.createElement("a"); a.className="card"; a.href="player.html?id="+encodeURIComponent(v.id);
+    var views=v.views||v.view_count||0; var date=fmtDate(v.created_at);
+    a.innerHTML="<div class='thumb'>"+thumbHtml(v)+"</div><div class='cardBody'><h3></h3><p class='meta'>"+creatorName(v)+(date?" • "+date:"")+(views?" • "+views+" views":"")+"</p><span class='catPill'>"+labelFor(v.category)+"</span></div>";
+    a.querySelector("h3").textContent=v.title||"Untitled video";
     grid.appendChild(a);
   });
+}
+function localSubCreatorIds(){
+  var ids=[];
+  ["moviee_subscriptions","moviee_following","moviee_my_subscriptions"].forEach(function(k){
+    var arr=parseKey(k); if(!Array.isArray(arr)) return;
+    arr.forEach(function(x){ var id=String(typeof x==="object"?(x.creator_id||x.channel_id||x.id||""):x); if(id && ids.indexOf(id)<0) ids.push(id); });
+  });
+  return ids;
+}
+function normalizedSubs(){
+  var map={}, out=[];
+  function add(cid,row){
+    cid=String(cid||""); if(!cid||map[cid]) return; map[cid]=true;
+    out.push({creator_id:cid,row:row||{}});
+  }
+  localSubCreatorIds().forEach(function(id){add(id,{})});
+  subRows.forEach(function(r){
+    var cid=r.creator_id||r.channel_id||r.followed_id||r.subscribed_to||r.creatorId;
+    if(r.viewer_id && userId() && String(r.viewer_id)!==String(userId())) return;
+    add(cid,r);
+  });
+  return out;
+}
+window.cancelSub=function(cid,rowId){
+  if(!confirm("Cancel subscription to this creator?")) return;
+  var ids=localSubCreatorIds().filter(function(x){return String(x)!==String(cid);});
+  try{localStorage.setItem("moviee_subscriptions",JSON.stringify(ids));}catch(e){}
+  subRows=subRows.filter(function(r){return String(r.creator_id||r.channel_id||"")!==String(cid);});
+  if(rowId){
+    fetch(SUPABASE_URL+"/rest/v1/creator_subscriptions?id=eq."+encodeURIComponent(rowId),{method:"DELETE",headers:headers()}).catch(function(){});
+    fetch(SUPABASE_URL+"/rest/v1/subscriptions?id=eq."+encodeURIComponent(rowId),{method:"DELETE",headers:headers()}).catch(function(){});
+  }
+  renderSubscriptions(); renderNotifications();
+  alert("Subscription cancelled.");
+};
+function renderSubscriptions(){
+  var panel=$("subsPanel"); var subs=normalizedSubs();
+  var subObj=parseKey("moviee_subscription")||{};
+  var myPlan=subObj.plan||currentUser().plan||currentUser().subscription_plan||"";
+  var myEnds=subObj.expires_at||subObj.ends_at||currentUser().subscription_ends||currentUser().expires_at||"";
+  var head="<div class='rowItem'><div class='grow'><b>Moviee plan</b><small>"+(myPlan?("Plan: "+myPlan):"No active plan saved on this device")+(myEnds?("<br>Ends / renews: "+fmtDate(myEnds)):"")+"</small></div><span class='pill "+(myPlan?"active":"")+"'>"+(myPlan?"Active":"Not active")+"</span></div>";
+  if(!subs.length){
+    panel.innerHTML=head+"<p style='color:var(--muted);font-size:14px;line-height:1.55;padding-top:10px'>You are not subscribed to any creator yet. Open a creator video and subscribe there, new videos from them will show here.</p>";
+  } else {
+    panel.innerHTML=head;
+    subs.forEach(function(s){
+      var c=creators[String(s.creator_id)]||{};
+      var name=c.channel_name||c.full_name||c.name||"Creator";
+      var ends=s.row.expires_at||s.row.ends_at||s.row.current_period_end||myEnds||"";
+      var status=s.row.status||s.row.subscription_status||(myPlan?"active":"subscribed");
+      var row=document.createElement("div"); row.className="rowItem";
+      row.innerHTML="<div class='cAvatar'>"+name.charAt(0).toUpperCase()+"</div><div class='grow'><b></b><small>Status: "+status+(ends?("<br>Expires: "+fmtDate(ends)):"")+"</small></div><span class='pill active'>Subscribed</span><button class='smallBtn danger'>Cancel</button>";
+      row.querySelector("b").textContent=name;
+      row.querySelector("button").onclick=function(){ window.cancelSub(s.creator_id, s.row.id||""); };
+      panel.appendChild(row);
+    });
+  }
+  var newVids=[];
+  if(subs.length){
+    var cids=subs.map(function(s){return String(s.creator_id)});
+    newVids=allVideos.filter(function(v){return cids.indexOf(String(v.creator_id||""))>-1});
+    newVids.sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0)});
+  }
+  var box=$("subNewVideos");
+  if(newVids.length){
+    box.innerHTML="<div class='secHead' style='margin-top:0'><div><h2 style='font-size:17px'>New from your creators</h2></div></div><div class='hscroll'></div>";
+    var r=box.querySelector(".hscroll");
+    newVids.slice(0,10).forEach(function(v){ r.appendChild(miniCard(v,"<p class='meta'>"+fmtDate(v.created_at)+"</p>")); });
+  } else { box.innerHTML=""; }
+}
+function normalizedPayments(){
+  var out=[];
+  payRows.forEach(function(r){
+    if(r.viewer_id && userId() && String(r.viewer_id)!==String(userId())) return;
+    out.push({
+      amount:parseFloat(r.amount||r.total||0)||0,
+      date:r.paid_at||r.created_at||r.date||r.payment_date||"",
+      ref:r.reference||r.transaction_id||r.tx_ref||r.ref||r.id||"",
+      type:r.type||r.description||r.plan||"Subscription",
+      status:r.status||"paid"
+    });
+  });
+  var local=parseKey("moviee_payments");
+  if(Array.isArray(local)){
+    local.forEach(function(r){
+      out.push({amount:parseFloat(r.amount||0)||0,date:r.date||r.created_at||r.ts||"",ref:r.reference||r.ref||r.id||"",type:r.type||"Subscription",status:r.status||"paid"});
+    });
+  }
+  out.sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
+  return out;
+}
+function renderPayments(){
+  var panel=$("paymentsPanel"); var pays=normalizedPayments();
+  var subObj=parseKey("moviee_subscription")||{};
+  var planText=subObj.plan||currentUser().plan||currentUser().subscription_plan||"";
+  var planNum=0;
+  var m=String(planText).match(/35|75|105/); if(m) planNum=parseInt(m[0],10);
+  if(!planNum && subObj.amount) planNum=parseInt(subObj.amount,10);
+  ["35","75","105"].forEach(function(p){
+    var box=$("plan"+p); if(!box) return;
+    var btn=box.querySelector(".planBtn");
+    if(planNum===parseInt(p,10)){ box.classList.add("current"); btn.textContent="Current plan"; btn.classList.add("disabled"); }
+    else { box.classList.remove("current"); btn.classList.remove("disabled"); btn.textContent=parseInt(p,10)===35?"Choose R35":("Upgrade to R"+p); }
+  });
+  if(!pays.length){
+    panel.innerHTML="<b style='display:block;margin-bottom:6px'>No payments yet</b><p style='color:var(--muted);font-size:14px;line-height:1.55'>Your subscription payments and tip payments will show here with date and transaction reference. No demo payments are shown.</p>";
+    return;
+  }
+  panel.innerHTML="";
+  pays.slice(0,20).forEach(function(p){
+    var row=document.createElement("div"); row.className="rowItem";
+    row.innerHTML="<div class='grow'><b>"+money(p.amount)+" • "+(p.type||"Payment")+"</b><small>"+fmtDate(p.date)+(p.ref?("<br>Ref: "+p.ref):"")+"</small></div><span class='pill active'>"+(p.status||"paid")+"</span>";
+    panel.appendChild(row);
+  });
+}
+function buildNotifications(){
+  var items=[]; var subs=normalizedSubs(); var cids=subs.map(function(s){return String(s.creator_id)});
+  if(cids.length){
+    allVideos.filter(function(v){return cids.indexOf(String(v.creator_id||""))>-1}).slice(0,10).forEach(function(v){
+      items.push({title:"New video from "+creatorName(v), sub:v.title||"Untitled video", date:v.created_at||"", id:v.id});
+    });
+  }
+  var local=parseKey("moviee_notifications");
+  if(Array.isArray(local)){ local.forEach(function(n){ items.push({title:n.title||"Moviee notification", sub:n.body||n.text||"", date:n.created_at||n.ts||"", id:n.video_id||n.id||""}); }); }
+  notifItems=items;
+  var readAt=parseFloat(storeGet("moviee_notif_read_at")||0)||0;
+  var unread=items.filter(function(n){return new Date(n.date||0).getTime()>readAt}).length;
+  var badge=$("notifBadge"); badge.textContent=unread; badge.className="badgeDot"+(unread?" show":"");
+  var nav=$("navNotifCount"); nav.style.display=unread?"":"none"; nav.textContent=unread;
+  renderNotificationList();
+}
+function renderNotificationList(){
+  var box=$("notifList");
+  if(!notifItems.length){ box.innerHTML="<p style='color:var(--muted);font-size:14px'>No notifications yet. Subscribe to creators and their new videos will show here.</p>"; return; }
+  box.innerHTML="";
+  notifItems.forEach(function(n){
+    var d=document.createElement("div"); d.className="notifItem";
+    d.innerHTML="<b></b><small></small><small>"+fmtDate(n.date)+"</small>";
+    d.querySelector("b").textContent=n.title;
+    d.querySelectorAll("small")[0].textContent=n.sub||"";
+    if(n.id){ d.style.cursor="pointer"; d.onclick=function(){location.href="player.html?id="+encodeURIComponent(n.id)}; }
+    box.appendChild(d);
+  });
+}
+function renderNotifications(){ buildNotifications(); }
+function toggleNotif(force){
+  var p=$("notifications");
+  var show = typeof force==="boolean" ? force : !p.classList.contains("show");
+  p.classList.toggle("show",show);
+  if(show){ renderNotificationList(); p.scrollIntoView({behavior:"smooth",block:"start"}); }
+}
+function renderDrawerUser(){
+  var u=currentUser(), p=currentProfile();
+  var name=u.full_name||u.name||p.name||"Viewer";
+  var sub=u.phone||u.whatsapp_number||u.email||p.handle||"@viewer";
+  $("drawerName").textContent=name;
+  $("drawerSub").textContent=String(sub).indexOf("@")===0?sub:("@"+String(sub).replace(/\s/g,""));
+  $("drawerAvatar").textContent=name.charAt(0).toUpperCase();
 }
 function load(){
   Promise.all([
     getTable("videos","select=*&order=created_at.desc&limit=200"),
-    getTable("profiles","select=id,full_name,name,channel_name&limit=1000")
+    getTable("profiles","select=*&limit=1000"),
+    getTable("creator_subscriptions","select=*&limit=200"),
+    getTable("subscriptions","select=*&limit=200"),
+    getTable("payments","select=*&order=created_at.desc&limit=200"),
+    getTable("transactions","select=*&order=created_at.desc&limit=200"),
+    getTable("subscription_payments","select=*&order=created_at.desc&limit=200")
   ]).then(function(r){
-    allVideos = r[0] || [];
-    (r[1]||[]).forEach(function(p){ creators[String(p.id)] = p; });
+    allVideos=r[0]||[];
+    allProfiles=r[1]||[];
+    creators={};
+    allProfiles.forEach(function(p){ creators[String(p.id)]=p; });
+    subRows=(r[2]||[]).concat(r[3]||[]);
+    payRows=(r[4]||[]).concat(r[5]||[]).concat(r[6]||[]);
+    renderDrawerUser();
     renderChips();
-    render();
+    renderDiscover();
+    renderContinue();
+    renderWatchlist();
+    renderSubscriptions();
+    renderPayments();
+    buildNotifications();
   });
 }
 function toggleSearch(force){
-  var box = document.getElementById("searchBox");
-  var show = typeof force==="boolean" ? force : !box.classList.contains("show");
-  box.classList.toggle("show", show);
-  if(show){ setTimeout(function(){document.getElementById("searchInput").focus()},50); }
+  var box=$("searchBox");
+  var show=typeof force==="boolean"?force:!box.classList.contains("show");
+  box.classList.toggle("show",show);
+  if(show){ setTimeout(function(){$("searchInput").focus()},50); }
 }
-document.getElementById("searchBtn").onclick = function(){toggleSearch()};
-document.getElementById("bottomSearch").onclick = function(){toggleSearch(true); window.scrollTo({top:0,behavior:"smooth"})};
-document.getElementById("clearSearch").onclick = function(){
-  document.getElementById("searchInput").value = ""; query=""; render();
-  document.getElementById("searchInput").focus();
-};
-document.getElementById("searchInput").addEventListener("input", function(e){
-  query = norm(e.target.value); render();
+$("searchBtn").onclick=function(){toggleSearch()};
+$("bellBtn").onclick=function(){toggleNotif()};
+$("markReadBtn").onclick=function(){ try{localStorage.setItem("moviee_notif_read_at",String(Date.now()));}catch(e){} buildNotifications(); };
+$("bottomSearch").onclick=function(){toggleSearch(true); window.scrollTo({top:0,behavior:"smooth"});};
+$("clearSearch").onclick=function(){ $("searchInput").value=""; query=""; renderDiscover(); $("searchInput").focus(); };
+$("searchInput").addEventListener("input",function(e){ query=norm(e.target.value); renderDiscover(); });
+document.querySelectorAll(".sortBtn").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll(".sortBtn").forEach(function(x){x.classList.remove("active")});
+    b.classList.add("active"); discoverSort=b.getAttribute("data-sort"); renderDiscover();
+  };
 });
+renderDrawerUser();
 load();
 </script>
 </body>
