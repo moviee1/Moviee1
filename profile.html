@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
-<title>Creator Profile - Moviee</title>
+<title>Profile - Moviee</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--muted:#B0B8C5}
@@ -53,12 +53,14 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
 .preview-row b{font-size:17px;display:block;overflow-wrap:anywhere}
 .preview-row small{color:var(--accent);font-weight:800;font-size:13px;overflow-wrap:anywhere}
 .preview-row p{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
-@media(min-width:768px){
-.wrap{padding:28px 24px 40px}
-}
-@media(min-width:1100px){
-.wrap{max-width:720px}
-}
+.sub-pill{display:inline-block;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:900;background:#1E2F4D;color:#B0B8C5}
+.sub-pill.active{background:var(--accent);color:#000}
+.info-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #1e2f4d;font-size:14px}
+.info-row:last-child{border-bottom:0}
+.info-row span{color:var(--muted)}
+.info-row b{text-align:right;overflow-wrap:anywhere}
+.outline-btn{display:block;width:100%;margin-top:14px;background:none;color:var(--accent);font-weight:900;padding:14px;border:1px solid var(--accent);border-radius:24px;font-size:15px;cursor:pointer;text-align:center;text-decoration:none}
+@media(min-width:768px){.wrap{padding:28px 24px 40px}}
 @media(max-width:480px){
 .topbar{padding:10px 12px;gap:10px}
 .burger{width:42px;height:42px;font-size:18px}
@@ -70,9 +72,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
 .big-card{padding:16px;border-radius:16px}
 .top-right{font-size:12px}
 }
-@media(max-width:340px){
-.top-right{display:none}
-}
+@media(max-width:340px){.top-right{display:none}}
 </style>
 </head>
 <body>
@@ -84,7 +84,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
       <path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/>
     </svg>
   </a>
-  <div class="top-right">CREATOR</div>
+  <div class="top-right" id="topRole">PROFILE</div>
 </div>
 
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
@@ -100,33 +100,46 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
   </div>
   <div class="creator">
     <div class="avatar" id="drawerAvatar">👤</div>
-    <div><b id="creatorName">Creator Name</b><small id="creatorHandle">@username</small></div>
+    <div><b id="creatorName">Profile Name</b><small id="creatorHandle">@username</small></div>
   </div>
 
-  <div class="section">MAIN MENU</div>
-  <a class="item" href="creator.html"><span class="ic">▦</span>Dashboard</a>
-  <a class="item" href="my-content.html"><span class="ic">🎞️</span>My Content</a>
-  <a class="item" href="upload.html"><span class="ic">⬆️</span>Upload Content</a>
-  <a class="item" href="analytics.html"><span class="ic">📊</span>Analytics</a>
-  <a class="item" href="create-ads.html"><span class="ic">📣</span>Create Ad</a>
+  <div id="creatorMenu">
+    <div class="section">MAIN MENU</div>
+    <a class="item" href="creator.html"><span class="ic">▦</span>Dashboard</a>
+    <a class="item" href="my-content.html"><span class="ic">🎞️</span>My Content</a>
+    <a class="item" href="upload.html"><span class="ic">⬆️</span>Upload Content</a>
+    <a class="item" href="analytics.html"><span class="ic">📊</span>Analytics</a>
+    <a class="item" href="create-ads.html"><span class="ic">📣</span>Create Ad</a>
+    <div class="divider"></div>
+    <div class="section">CONTENT MANAGEMENT</div>
+    <a class="item" href="all-videos.html"><span class="ic">📹</span>All Videos</a>
+    <a class="item" href="playlists.html"><span class="ic">📁</span>Playlists &amp; Collections</a>
+    <div class="divider"></div>
+    <div class="section">ACCOUNT</div>
+    <a class="item active" href="profile.html"><span class="ic">👤</span>Creator Profile</a>
+    <a class="item" href="verification.html"><span class="ic">✔️</span>Verification</a>
+    <a class="item" href="settings.html"><span class="ic">⚙️</span>Settings</a>
+    <a class="item" href="help.html"><span class="ic">🎧</span>Help &amp; Support</a>
+  </div>
 
-  <div class="divider"></div>
-  <div class="section">CONTENT MANAGEMENT</div>
-  <a class="item" href="all-videos.html"><span class="ic">📹</span>All Videos</a>
-  <a class="item" href="playlists.html"><span class="ic">📁</span>Playlists &amp; Collections</a>
-
-  <div class="divider"></div>
-  <div class="section">ACCOUNT</div>
-  <a class="item active" href="profile.html"><span class="ic">👤</span>Creator Profile</a>
-  <a class="item" href="verification.html"><span class="ic">✔️</span>Verification</a>
-  <a class="item" href="settings.html"><span class="ic">⚙️</span>Settings</a>
-  <a class="item" href="help.html"><span class="ic">🎧</span>Help &amp; Support</a>
+  <div id="viewerMenu" style="display:none">
+    <div class="section">MAIN MENU</div>
+    <a class="item" href="home.html"><span class="ic">⌂</span>Home</a>
+    <a class="item" href="home.html"><span class="ic">▶</span>Watch Videos</a>
+    <a class="item" href="subscription.html"><span class="ic">⭐</span>My Subscription</a>
+    <div class="divider"></div>
+    <div class="section">ACCOUNT</div>
+    <a class="item active" href="profile.html"><span class="ic">👤</span>My Profile</a>
+    <a class="item" href="settings.html"><span class="ic">⚙️</span>Settings</a>
+    <a class="item" href="help.html"><span class="ic">🎧</span>Help &amp; Support</a>
+    <a class="item" href="creator.html"><span class="ic">▦</span>Creator Dashboard</a>
+  </div>
 
   <div class="divider"></div>
   <a class="item logout" href="#" onclick="logout();return false;"><span class="ic">↪</span>Log Out</a>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="creatorWrap" style="display:none">
   <h1>Creator Profile</h1>
   <p class="sub">This name and handle is what viewers will see on your videos, in My Content and on your dashboard.</p>
 
@@ -163,7 +176,52 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
   </form>
 </div>
 
+<div class="wrap" id="viewerWrap" style="display:none">
+  <h1>My Profile</h1>
+  <p class="sub">This is your viewer account. Only you see this page. Creators cannot see your phone or subscription here.</p>
+
+  <div class="big-card">
+    <div class="preview-row">
+      <div class="p-avatar" id="viewerAvatar">V</div>
+      <div>
+        <b id="viewerPreviewName">Your name</b>
+        <small id="viewerPreviewPhone">Your phone will show here</small>
+        <p id="viewerPreviewSub">Subscription loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="big-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <b style="font-size:17px">Subscription</b>
+      <span class="sub-pill" id="subPill">Not active</span>
+    </div>
+    <div class="info-row"><span>Plan</span><b id="subPlan">No plan</b></div>
+    <div class="info-row"><span>Ends / renews</span><b id="subEnds">No date</b></div>
+    <a class="outline-btn" href="subscription.html" id="subBtn">View subscription</a>
+  </div>
+
+  <form class="big-card" id="viewerForm">
+    <label for="viewerNameInput">Full name</label>
+    <input id="viewerNameInput" type="text" placeholder="e.g. Thabo Molefe" maxlength="40" required>
+
+    <label for="viewerPhoneInput">Phone / WhatsApp</label>
+    <input id="viewerPhoneInput" type="tel" placeholder="e.g. 082 123 4567" maxlength="20">
+
+    <label for="viewerEmailInput">Email <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <input id="viewerEmailInput" type="email" placeholder="you@example.co.za" maxlength="80">
+
+    <button class="save-btn" type="submit">Save Profile</button>
+    <div class="status" id="viewerSavedStatus"></div>
+  </form>
+
+  <a class="outline-btn" href="creator.html">Become a creator / Creator Dashboard</a>
+</div>
+
 <script>
+var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+
 var store = {
   get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set: function(k, v){ try { localStorage.setItem(k, v); } catch(e){} },
@@ -172,28 +230,51 @@ var store = {
 
 function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
-function logout(){store.remove('moviee_logged_in');window.location.href='login.html';}
+function logout(){store.remove('moviee_logged_in');store.remove('moviee_user');store.remove('moviee_profile');window.location.href='login.html';}
+
+function parseStored(k){ try{ return JSON.parse(store.get(k)||'null'); }catch(e){ return null; } }
+function getUser(){ return parseStored('moviee_user') || {}; }
+function getProfileStored(){ return parseStored('moviee_profile') || {}; }
+function getRoleLocal(){
+  var u=getUser(), p=getProfileStored();
+  var role = String(u.role || p.role || store.get('moviee_role') || store.get('user_role') || '').toLowerCase();
+  if(role.indexOf('creator')>-1) return 'creator';
+  if(role.indexOf('viewer')>-1 || role.indexOf('user')>-1 || role.indexOf('subscriber')>-1) return 'viewer';
+  if(p && p.handle) return 'creator';
+  if(u && (u.id || u.phone || u.email)) return 'viewer';
+  return '';
+}
+function isLoggedIn(){
+  var u=getUser(), p=getProfileStored();
+  return !!(store.get('moviee_logged_in') || u.id || u.name || u.channel || p.name);
+}
+var IS_CREATOR = false;
+function applyMode(){
+  var role = getRoleLocal();
+  IS_CREATOR = (role === 'creator');
+  document.getElementById('creatorWrap').style.display = IS_CREATOR ? '' : 'none';
+  document.getElementById('viewerWrap').style.display = IS_CREATOR ? 'none' : '';
+  document.getElementById('creatorMenu').style.display = IS_CREATOR ? '' : 'none';
+  document.getElementById('viewerMenu').style.display = IS_CREATOR ? 'none' : '';
+  document.getElementById('topRole').textContent = IS_CREATOR ? 'CREATOR' : 'VIEWER';
+  document.title = IS_CREATOR ? 'Creator Profile - Moviee' : 'My Profile - Moviee';
+}
+if(!isLoggedIn()){ window.location.href='login.html'; }
+applyMode();
 
 function loadProfile(){
-  try {
-    var p = JSON.parse(store.get('moviee_profile') || 'null');
-    if(p && p.name) return p;
-    var u = JSON.parse(store.get('moviee_user') || 'null');
-    if(u) return {name: u.channel || u.name || '', handle: (u.handle || '').replace('@',''), bio: u.bio || ''};
-  } catch(e){}
+  var p = getProfileStored();
+  if(p && p.name) return p;
+  var u = getUser();
+  if(u) return {name: u.channel || u.name || u.full_name || '', handle: (u.handle || '').replace('@',''), bio: u.bio || ''};
   return {name:'', handle:'', bio:''};
 }
-
-function cleanHandle(v){
-  return (v || '').toLowerCase().replace('@','').replace(/[^a-z0-9_]/g,'').slice(0,20);
+function cleanHandle(v){ return (v || '').toLowerCase().replace('@','').replace(/[^a-z0-9_]/g,'').slice(0,20); }
+function showInDrawer(name, handleText){
+  document.getElementById('creatorName').textContent = name || 'Profile Name';
+  document.getElementById('creatorHandle').textContent = handleText || '@username';
+  document.getElementById('drawerAvatar').textContent = name ? name.charAt(0).toUpperCase() : '👤';
 }
-
-function showInDrawer(p){
-  document.getElementById('creatorName').textContent = p.name || 'Creator Name';
-  document.getElementById('creatorHandle').textContent = '@' + (p.handle || 'username');
-  document.getElementById('drawerAvatar').textContent = p.name ? p.name.charAt(0).toUpperCase() : '👤';
-}
-
 function updatePreview(){
   var name = document.getElementById('displayName').value.trim();
   var handle = cleanHandle(document.getElementById('handleInput').value);
@@ -203,48 +284,126 @@ function updatePreview(){
   document.getElementById('previewBio').textContent = bio || 'Your bio will show here.';
   document.getElementById('previewAvatar').textContent = name ? name.charAt(0).toUpperCase() : 'C';
   document.getElementById('bioCount').textContent = bio.length;
-  showInDrawer({name:name, handle:handle});
+  if(IS_CREATOR) showInDrawer(name, '@' + (handle || 'username'));
 }
-
 var current = loadProfile();
 document.getElementById('displayName').value = current.name || '';
 document.getElementById('handleInput').value = current.handle || '';
 document.getElementById('bioInput').value = current.bio || '';
 updatePreview();
-
 document.getElementById('displayName').addEventListener('input', updatePreview);
 document.getElementById('bioInput').addEventListener('input', updatePreview);
-document.getElementById('handleInput').addEventListener('input', function(){
-  this.value = cleanHandle(this.value);
-  updatePreview();
-});
-
+document.getElementById('handleInput').addEventListener('input', function(){ this.value = cleanHandle(this.value); updatePreview(); });
 document.getElementById('profileForm').addEventListener('submit', function(e){
   e.preventDefault();
   var name = document.getElementById('displayName').value.trim();
   var handle = cleanHandle(document.getElementById('handleInput').value);
   var bio = document.getElementById('bioInput').value.trim();
-
   if(name.length < 2){ alert('Please enter your display name.'); return; }
   if(handle.length < 3){ alert('Username must be at least 3 characters. Use small letters, numbers or underscore.'); return; }
-
-  var profile = {name:name, handle:handle, bio:bio, updatedAt:Date.now()};
+  var oldUser = getUser();
+  var profile = {name:name, handle:handle, bio:bio, role:'creator', id:oldUser.id||'', updatedAt:Date.now()};
   store.set('moviee_profile', JSON.stringify(profile));
-  store.set('moviee_user', JSON.stringify({name:name, channel:name, handle:handle, bio:bio}));
-
-  var videos = [];
-  try { videos = JSON.parse(store.get('moviee_videos') || '[]'); } catch(err){ videos = []; }
-  videos.forEach(function(video){
-    if(!video.creator || video.creator === 'Creator') video.creator = name;
-  });
+  store.set('moviee_role', 'creator');
+  var merged = {}; for(var k in oldUser) merged[k]=oldUser[k];
+  merged.name=name; merged.channel=name; merged.handle=handle; merged.bio=bio; merged.role='creator';
+  store.set('moviee_user', JSON.stringify(merged));
+  var videos = []; try { videos = JSON.parse(store.get('moviee_videos') || '[]'); } catch(err){ videos = []; }
+  videos.forEach(function(video){ if(!video.creator || video.creator === 'Creator') video.creator = name; });
   store.set('moviee_videos', JSON.stringify(videos));
-
   updatePreview();
-
   var status = document.getElementById('savedStatus');
   status.style.display = 'block';
   status.innerHTML = 'Saved on this device at ' + new Date().toLocaleTimeString('en-ZA') + '.<br>Dashboard, My Content and the menu now use <b>' + name + '</b> and <b>@' + handle + '</b>.';
 });
+
+function getSubscription(){
+  var u=getUser(), p=getProfileStored();
+  var s = parseStored('moviee_subscription') || {};
+  var active = s.active || s.status==='active' || u.subscription_status==='active' || u.subscribed===true || p.subscribed===true;
+  var plan = s.plan || u.plan || u.subscription_plan || (active ? 'Moviee Subscription' : 'No plan');
+  var ends = s.expires_at || s.ends_at || s.current_period_end || u.subscription_ends || u.expires_at || '';
+  return {active:!!active, plan:plan, ends:ends};
+}
+function renderViewer(){
+  var u=getUser(), p=getProfileStored();
+  var name = u.full_name || u.name || p.name || '';
+  var phone = u.phone || u.whatsapp_number || u.phone_number || '';
+  var email = u.email || '';
+  document.getElementById('viewerNameInput').value = name;
+  document.getElementById('viewerPhoneInput').value = phone;
+  document.getElementById('viewerEmailInput').value = email;
+  document.getElementById('viewerPreviewName').textContent = name || 'Your name';
+  document.getElementById('viewerPreviewPhone').textContent = phone || email || 'Your phone will show here';
+  document.getElementById('viewerAvatar').textContent = name ? name.charAt(0).toUpperCase() : 'V';
+  var sub = getSubscription();
+  var pill = document.getElementById('subPill');
+  pill.textContent = sub.active ? 'Active' : 'Not active';
+  pill.className = 'sub-pill' + (sub.active ? ' active' : '');
+  document.getElementById('subPlan').textContent = sub.plan;
+  document.getElementById('subEnds').textContent = sub.ends ? new Date(sub.ends).toLocaleDateString('en-ZA') : 'No date';
+  document.getElementById('viewerPreviewSub').textContent = sub.active ? 'Subscription active: ' + sub.plan : 'No active subscription';
+  document.getElementById('subBtn').textContent = sub.active ? 'Manage subscription' : 'Subscribe / Renew';
+  if(!IS_CREATOR) showInDrawer(name, phone || email || '@viewer');
+}
+function updateViewerPreview(){
+  var name = document.getElementById('viewerNameInput').value.trim();
+  var phone = document.getElementById('viewerPhoneInput').value.trim();
+  document.getElementById('viewerPreviewName').textContent = name || 'Your name';
+  document.getElementById('viewerPreviewPhone').textContent = phone || 'Your phone will show here';
+  document.getElementById('viewerAvatar').textContent = name ? name.charAt(0).toUpperCase() : 'V';
+  if(!IS_CREATOR) showInDrawer(name, phone || '@viewer');
+}
+document.getElementById('viewerNameInput').addEventListener('input', updateViewerPreview);
+document.getElementById('viewerPhoneInput').addEventListener('input', updateViewerPreview);
+document.getElementById('viewerForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = document.getElementById('viewerNameInput').value.trim();
+  var phone = document.getElementById('viewerPhoneInput').value.trim();
+  var email = document.getElementById('viewerEmailInput').value.trim();
+  if(name.length < 2){ alert('Please enter your full name.'); return; }
+  if(phone && phone.replace(/\D/g,'').length < 9){ alert('Please enter a valid phone number, or leave it empty.'); return; }
+  var oldUser = getUser(); var merged = {}; for(var k in oldUser) merged[k]=oldUser[k];
+  merged.name=name; merged.full_name=name; merged.phone=phone; merged.email=email; merged.role='viewer';
+  store.set('moviee_user', JSON.stringify(merged));
+  store.set('moviee_role', 'viewer');
+  store.set('moviee_logged_in', '1');
+  renderViewer();
+  var status = document.getElementById('viewerSavedStatus');
+  status.style.display = 'block';
+  status.innerHTML = 'Saved on this device at ' + new Date().toLocaleTimeString('en-ZA') + '.<br>Home, subscription and settings will now use <b>' + name + '</b>.';
+});
+renderViewer();
+applyMode();
+renderViewer();
+
+function checkRoleFromSupabase(){
+  var u=getUser(), p=getProfileStored();
+  var cid = u.id || p.id || u.creator_id || u.user_id;
+  if(!cid) return;
+  fetch(SUPABASE_URL + '/rest/v1/profiles?select=*&id=eq.' + cid + '&limit=1', {headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}})
+  .then(function(r){ return r.ok ? r.json() : []; })
+  .then(function(rows){
+    var row = (rows||[])[0]; if(!row) return;
+    if(row.role){
+      var nr = String(row.role).toLowerCase();
+      var isC = nr.indexOf('creator')>-1;
+      var merged = getUser(); merged.role = isC ? 'creator' : 'viewer'; merged.id = merged.id || cid;
+      if(row.full_name) merged.full_name=row.full_name;
+      if(row.name) merged.name=row.name;
+      if(row.phone) merged.phone=row.phone;
+      if(row.email) merged.email=row.email;
+      store.set('moviee_user', JSON.stringify(merged));
+      store.set('moviee_role', merged.role);
+    }
+    if(row.subscription_status || row.subscribed){
+      store.set('moviee_subscription', JSON.stringify({status:row.subscription_status||'', active:row.subscribed===true || row.subscription_status==='active', plan:row.plan||row.subscription_plan||''}));
+    }
+    applyMode();
+    if(IS_CREATOR){ updatePreview(); } else { renderViewer(); }
+  }).catch(function(){});
+}
+checkRoleFromSupabase();
 </script>
 </body>
 </html>
