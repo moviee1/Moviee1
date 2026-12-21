@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Notifications - Moviee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--topbar:#0A1428;--line:#1E2F4D;--muted:#B0B8C5}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding-bottom:86px}
+.topbar{background:var(--topbar);padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.logo svg{height:38px;width:38px;display:block}
+.logo b{font-size:22px}
+.topRight{margin-left:auto;display:flex;gap:9px;align-items:center}
+.iconBtn{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0}
+.iconBtn svg{width:21px;height:21px}
+.badgeDot{position:absolute;top:4px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#FF3B30;color:#fff;border:2px solid var(--topbar);font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center}
+.badgeDot.show{display:flex}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px;width:100%}
+h1{font-size:28px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.allowBtn{width:100%;margin-top:12px;background:var(--accent);color:#000;border:0;border-radius:24px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}
+.allowBtn:disabled{background:#1E2F4D;color:#7A8AA0;cursor:default}
+.countBox{display:flex;gap:16px;align-items:center}
+.bellWrap{position:relative;width:72px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bellWrap svg{width:58px;height:58px}
+.bellBadge{position:absolute;top:2px;right:2px;min-width:28px;height:28px;padding:0 7px;border-radius:99px;background:#FF3B30;color:#fff;border:3px solid var(--card);font-size:14px;font-weight:900;display:none;align-items:center;justify-content:center}
+.bellBadge.show{display:flex}
+.countBox h2{font-size:21px;line-height:1.25}
+.countBox p{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
+.markBtn{margin-left:auto;flex-shrink:0;border:1px solid var(--accent);background:none;color:var(--accent);font-weight:800;padding:10px 12px;border-radius:11px;font-size:13px;cursor:pointer}
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 12px}
+.secHead h2{font-size:20px}
+.secHead p{color:var(--muted);font-size:13px;margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:#fff}
+.thumb{aspect-ratio:16/9;background:#0E2F3D;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--accent);overflow:hidden;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pad{padding:12px}
+.titleRow{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.titleRow h3{flex:1;font-size:16px;line-height:1.35}
+.newPill{flex-shrink:0;background:#FF3B30;color:#fff;font-size:10px;font-weight:900;padding:5px 8px;border-radius:99px}
+.meta{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+.saveBtn{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px;background:#122540;border:1px solid var(--line);color:#fff;font-weight:800;font-size:15px;padding:14px 12px;border-radius:16px;cursor:pointer;min-height:52px}
+.saveBtn svg{flex-shrink:0}
+.saveBtn.on{background:var(--accent);color:#000;border-color:var(--accent)}
+.emptyBox{color:var(--muted);font-size:14px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.emptyBox b{color:#fff;display:block;font-size:16px;margin-bottom:5px}
+.emptyBox a{display:inline-block;margin-top:12px;background:var(--accent);color:#000;font-weight:900;text-decoration:none;padding:12px 18px;border-radius:22px;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:rgba(0,0,0,.9);border:1px solid var(--accent);color:#fff;padding:11px 16px;border-radius:20px;font-size:13px;display:none;max-width:92%;text-align:center}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;background:var(--topbar);border-top:1px solid var(--line);display:flex;z-index:30}
+.bottomNav a{flex:1;color:var(--muted);text-decoration:none;text-align:center;padding:11px 4px;font-size:12px}
+.bottomNav .ic{display:block;font-size:20px;margin-bottom:3px;color:#E8EEF7}
+.bottomNav .active{color:var(--accent);font-weight:900}
+.bottomNav .active .ic{color:var(--accent)}
+@media(max-width:480px){
+.topbar{padding:10px 12px}
+.logo svg{height:32px;width:32px}
+.logo b{font-size:20px}
+h1{font-size:24px}
+.countBox{gap:10px}
+.bellWrap{width:60px;height:60px}
+.bellWrap svg{width:48px;height:48px}
+.markBtn{padding:9px 10px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="home.html" class="logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
+    <b>Moviee</b>
+  </a>
+  <div class="topRight">
+    <a class="iconBtn" href="profile.html" aria-label="Profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21 C4 16 8 13 12 13 C16 13 20 16 20 21"></path></svg>
+    </a>
+  </div>
+</div>
+
+<main class="wrap">
+  <h1>🔔 Notifications</h1>
+  <p class="sub">New videos from creators you subscribed to will show here, with the number on the bell.</p>
+
+  <div class="panel" id="allowPanel">
+    <b style="font-size:16px">Get notified on this phone</b>
+    <p style="color:var(--muted);font-size:14px;line-height:1.55;margin-top:6px" id="allowText">Turn on phone notifications, then your phone will pop up Moviee at the top when your creators upload a new video.</p>
+    <button class="allowBtn" id="allowBtn" type="button">Allow Notifications</button>
+  </div>
+
+  <div class="panel countBox">
+    <div class="bellWrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#00E5C0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8 C18 5 15 3 12 3 C9 3 6 5 6 8 C6 13 4 15 4 17 L20 17 C20 15 18 13 18 8 Z"></path><path d="M10 20 C10 21 11 22 12 22 C13 22 14 21 14 20"></path></svg>
+      <span class="bellBadge" id="bigBadge">0</span>
+    </div>
+    <div style="min-width:0">
+      <h2 id="countTitle">Loading...</h2>
+      <p id="countSub">Counting videos from creators you follow</p>
+    </div>
+    <button class="markBtn" id="markReadBtn" type="button">Mark all read</button>
+  </div>
+
+  <div id="noSubsBox" class="emptyBox" style="display:none">
+    <b>You are not subscribed to any creator yet</b>
+    Subscribe to a creator first. When that creator uploads a new video, it will come here and the bell will show the number.
+    <br><a href="home.html#discover">Discover Videos</a>
+  </div>
+
+  <div class="secHead">
+    <div><h2 id="listTitle">Videos</h2><p id="listSub">Newest first. Tap a video to watch it.</p></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="emptyBox" id="emptyBox" style="display:none">
+    <b>No videos yet</b>
+    Videos uploaded on Moviee will show here.
+  </div>
+</main>
+
+<nav class="bottomNav">
+  <a href="home.html"><span class="ic">⌂</span>Home</a>
+  <a href="home.html"><span class="ic">⌕</span>Search</a>
+  <a href="home.html#watchlist"><span class="ic">🔖</span>Watchlist</a>
+  <a href="profile.html"><span class="ic">👤</span>Profile</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+
+function $(id){return document.getElementById(id)}
+function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function storeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function parseKey(k){try{return JSON.parse(storeGet(k)||"null")}catch(e){return null}}
+function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
+function getTable(table,q){
+  return fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+q,{headers:headers()})
+    .then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});
+}
+function norm(s){return String(s||"").trim().toLowerCase()}
+function cleanHandle(v){return String(v||"").replace("@","").trim().replace(/\s+/g,"")}
+function vidSrc(x){return x.video_url||x.url||x.src||x.file_url||x.videoUrl||""}
+function vidId(x){return String(x.id||x.video_id||x.videoId||"")}
+function fmtCount(n){
+  n=Math.max(0,Math.round(parseFloat(n)||0));
+  if(n<1000) return String(n);
+  if(n<1000000){var k=n/1000;return (k>=100?String(Math.round(k)):k.toFixed(1).replace(/\.0$/,""))+"K";}
+  return (n/1000000).toFixed(1).replace(/\.0$/,"")+"M";
+}
+function timeAgo(ts){
+  if(!ts) return "";
+  var diff=Math.max(0,Date.now()-ts), sec=Math.floor(diff/1000);
+  if(sec<60) return "just now";
+  var min=Math.floor(sec/60); if(min<60) return min+" min ago";
+  var hr=Math.floor(min/60); if(hr<24) return hr+(hr===1?" hour ago":" hours ago");
+  var d=Math.floor(hr/24); if(d<7) return d+(d===1?" day ago":" days ago");
+  if(d<30){var w=Math.floor(d/7);return w+(w===1?" week ago":" weeks ago");}
+  if(d<365){var mo=Math.floor(d/30);return mo+(mo===1?" month ago":" months ago");}
+  var y=Math.floor(d/365); return y+(y===1?" year ago":" years ago");
+}
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.style.display="block";
+  setTimeout(function(){t.style.display="none"},2200);
+}
+function myId(){
+  var u=parseKey("moviee_user")||{}, p=parseKey("moviee_profile")||{};
+  return String(u.id||p.id||u.creator_id||u.user_id||"");
+}
+function localSubIds(){
+  var ids=[];
+  ["moviee_subscriptions","moviee_following","moviee_my_subscriptions"].forEach(function(k){
+    var arr=parseKey(k); if(!Array.isArray(arr)) return;
+    arr.forEach(function(x){
+      var id=String(typeof x==="object"?(x.creator_id||x.channel_id||x.id||""):x);
+      if(id && ids.indexOf(id)<0) ids.push(id);
+    });
+  });
+  return ids;
+}
+function watchlistIds(){
+  var w=parseKey("moviee_watchlist"); if(!Array.isArray(w)) return [];
+  return w.map(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x)}).filter(Boolean);
+}
+function collectLocalVideos(){
+  var out=[], seen={};
+  function push(item){
+    if(!item||typeof item!=="object") return;
+    var src=vidSrc(item), title=String(item.title||"").trim();
+    if(!title && !src) return;
+    var key=vidId(item)||src||title;
+    if(!key||seen[key]) return;
+    seen[key]=true; out.push(item);
+  }
+  function scan(val){
+    if(Array.isArray(val)){val.forEach(push);return;}
+    if(val&&typeof val==="object"){ if(Array.isArray(val.videos)) val.videos.forEach(push); push(val); }
+  }
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i); if(!k) continue;
+      if(k.indexOf("video")<0 && k.indexOf("upload")<0 && k.indexOf("content")<0 && k.indexOf("moviee_")!==0) continue;
+      var raw=storeGet(k); if(!raw||raw.length>2000000) continue;
+      try{scan(JSON.parse(raw))}catch(e){}
+    }
+  }catch(e){}
+  return out;
+}
+function creatorNameOf(v, creators){
+  var c=creators[String(v.creator_id||v.creatorId||"")]||{};
+  return v.creator_name||v.channel_name||v.creator||c.channel_name||c.full_name||c.name||"Creator";
+}
+function creatorHandleOf(v, creators){
+  var c=creators[String(v.creator_id||v.creatorId||"")]||{};
+  var h=cleanHandle(v.handle||v.username||c.handle||c.username||"");
+  if(!h) h=cleanHandle(creatorNameOf(v,creators));
+  return h;
+}
+function saveBtnHtml(saved){
+  return "<svg viewBox='0 0 24 24' width='19' height='19' fill='"+(saved?"currentColor":"none")+"' stroke='currentColor' stroke-width='2.2' stroke-linejoin='round'><path d='M6 3h12v18l-6-4.5L6 21z'></path></svg><span>"+(saved?"Saved to Watchlist":"Save to Watchlist")+"</span>";
+}
+window.toggleSave=function(ident, btn, ev){
+  if(ev) ev.stopPropagation();
+  ident=String(ident||""); if(!ident){toast("Open the video first, then save it");return;}
+  var ids=watchlistIds();
+  var has=ids.indexOf(ident)>-1;
+  if(has){ ids=ids.filter(function(x){return x!==ident}); toast("Removed from Watchlist"); }
+  else { ids.push(ident); toast("Saved to Watchlist"); }
+  storeSet("moviee_watchlist",JSON.stringify(ids));
+  btn.classList.toggle("on",!has);
+  btn.innerHTML=saveBtnHtml(!has);
+};
+function renderCards(list, creators, readAt){
+  var grid=$("grid"); grid.innerHTML="";
+  var savedIds=watchlistIds();
+  if(!list.length){ $("emptyBox").style.display=""; return; }
+  $("emptyBox").style.display="none";
+  list.forEach(function(v){
+    var ident=vidId(v)||vidSrc(v)||String(v.title||"");
+    var ts=v.created_at?new Date(v.created_at).getTime():(v.createdAt||v.ts||0);
+    var isNew=ts>readAt;
+    var saved=savedIds.indexOf(ident)>-1;
+    var card=document.createElement("div"); card.className="card";
+    var thumb=v.thumbnail_url||v.thumbnail||"";
+    card.innerHTML="<div class='thumb'>"+(thumb?"<img src='"+thumb+"' alt=''>" :"▶")+"</div>"+
+      "<div class='pad'><div class='titleRow'><h3></h3>"+(isNew?"<span class='newPill'>NEW</span>":"")+"</div>"+
+      "<p class='meta'>@"+creatorHandleOf(v,creators)+" • "+creatorNameOf(v,creators)+(ts?" • "+timeAgo(ts):"")+(v.views||v.view_count?" • "+fmtCount(v.views||v.view_count)+" views":"")+"</p>"+
+      "<button type='button' class='saveBtn"+(saved?" on":"")+"'>"+saveBtnHtml(saved)+"</button></div>";
+    card.querySelector("h3").textContent=v.title||"Untitled video";
+    function openPlayer(){
+      var iid=vidId(v);
+      location.href="player.html?id="+encodeURIComponent(iid)+(iid?"":"&src="+encodeURIComponent(vidSrc(v))+"&title="+encodeURIComponent(v.title||""));
+    }
+    card.querySelector(".thumb").onclick=openPlayer;
+    card.querySelector(".titleRow").onclick=openPlayer;
+    card.querySelector(".saveBtn").onclick=function(ev){ window.toggleSave(ident, this, ev); };
+    grid.appendChild(card);
+  });
+}
+function setBadge(n){
+  var b=$("bigBadge");
+  b.textContent=n; b.className="bellBadge"+(n>0?" show":"");
+}
+function updateAllowBox(){
+  var btn=$("allowBtn"), txt=$("allowText");
+  if(!("Notification" in window)){
+    txt.textContent="This browser does not support phone notifications. You will still see new videos here on this page.";
+    btn.textContent="Not supported on this browser"; btn.disabled=true; return;
+  }
+  if(Notification.permission==="granted"){
+    txt.textContent="Phone notifications are ON for this browser. New videos from creators you follow will also show here.";
+    btn.textContent="Notifications ON ✓"; btn.disabled=true;
+  } else if(Notification.permission==="denied"){
+    txt.textContent="Phone notifications are blocked for Moviee in this browser. Open Chrome menu ⋮, Site settings, Notifications, then Allow moviee.co.za. You will still see new videos here on this page.";
+    btn.textContent="Blocked in browser settings"; btn.disabled=true;
+  } else {
+    txt.textContent="Turn on phone notifications, then your phone will pop up Moviee at the top when your creators upload a new video.";
+    btn.textContent="Allow Notifications"; btn.disabled=false;
+  }
+}
+$("allowBtn").onclick=function(){
+  if(!("Notification" in window)) return;
+  Notification.requestPermission().then(function(p){
+    updateAllowBox();
+    if(p==="granted") toast("Notifications on for this phone");
+    else if(p==="denied") toast("Blocked. You can allow it later in Chrome Site settings");
+  }).catch(function(){ updateAllowBox(); });
+};
+$("markReadBtn").onclick=function(){
+  storeSet("moviee_notif_read_at",String(Date.now()));
+  setBadge(0);
+  $("countTitle").textContent="You are all caught up";
+  $("countSub").textContent="New videos from creators you follow will show here with a number on the bell";
+  document.querySelectorAll(".newPill").forEach(function(el){el.remove()});
+  toast("All notifications marked as read");
+};
+
+function load(){
+  var readAt=parseFloat(storeGet("moviee_notif_read_at")||0)||0;
+  var uid=myId();
+  Promise.all([
+    getTable("videos","select=*&order=created_at.desc&limit=100"),
+    getTable("profiles","select=*&limit=1000"),
+    getTable("creator_subscriptions","select=*&limit=500"),
+    getTable("subscriptions","select=*&limit=500")
+  ]).then(function(r){
+    var dbVideos=r[0]||[];
+    var profiles=r[1]||[];
+    var creators={};
+    profiles.forEach(function(p){creators[String(p.id)]=p});
+    var merged=[], seen={};
+    function addList(list){
+      (list||[]).forEach(function(x){
+        var k=vidId(x)||vidSrc(x)||String(x.title||"");
+        if(!k||seen[k]) return; seen[k]=true; merged.push(x);
+      });
+    }
+    addList(dbVideos);
+    addList(collectLocalVideos());
+    merged.sort(function(a,b){
+      var ta=a.created_at?a.created_at:(a.createdAt||a.ts||0);
+      var tb=b.created_at?b.created_at:(b.createdAt||b.ts||0);
+      return new Date(tb)-new Date(ta);
+    });
+
+    var subIds=localSubIds();
+    [r[2]||[], r[3]||[]].forEach(function(rows){
+      rows.forEach(function(row){
+        var viewer=row.viewer_id||row.user_id||row.subscriber_id||"";
+        if(uid && viewer && String(viewer)!==String(uid)) return;
+        if(!uid && viewer) return;
+        var cid=String(row.creator_id||row.channel_id||row.followed_id||row.subscribed_to||"");
+        if(cid && subIds.indexOf(cid)<0) subIds.push(cid);
+      });
+    });
+
+    var subVideos=merged.filter(function(v){
+      var cid=String(v.creator_id||v.creatorId||"");
+      return cid && subIds.indexOf(cid)>-1;
+    });
+
+    var unread=0;
+    subVideos.forEach(function(v){
+      var ts=v.created_at?new Date(v.created_at).getTime():(v.createdAt||v.ts||0);
+      if(ts>readAt) unread++;
+    });
+    if(!readAt) unread=subVideos.length;
+
+    setBadge(unread);
+    if(subVideos.length){
+      $("noSubsBox").style.display="none";
+      $("listTitle").textContent="New from creators you follow";
+      $("listSub").textContent=subVideos.length+" video"+(subVideos.length===1?"":"s")+" from creators you subscribed to. Newest first.";
+      if(unread>0){
+        $("countTitle").textContent=unread+" new video"+(unread===1?"":"s")+" uploaded";
+        $("countSub").textContent="From creators you follow. Tap a video to watch it.";
+      } else {
+        $("countTitle").textContent="You are all caught up";
+        $("countSub").textContent=subVideos.length+" video"+(subVideos.length===1?"":"s")+" from creators you follow";
+      }
+      renderCards(subVideos, creators, readAt||0);
+    } else {
+      $("noSubsBox").style.display="";
+      $("listTitle").textContent="Latest on Moviee";
+      $("listSub").textContent="Subscribe to a creator, then their new videos will come here first with a number on the bell.";
+      $("countTitle").textContent="0 new videos";
+      $("countSub").textContent="Subscribe to creators to get a number here when they upload";
+      setBadge(0);
+      renderCards(merged.slice(0,12), creators, 0);
+    }
+
+    setTimeout(function(){
+      storeSet("moviee_notif_read_at",String(Date.now()));
+      setBadge(0);
+    },700);
+  });
+}
+updateAllowBox();
+load();
+</script>
+</body>
+</html>
