@@ -15,7 +15,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 .top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.06em}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
 .overlay.show{display:block}
-.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-max-width:340px;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
 .drawer.open{transform:translateX(0)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #1e2f4d}
 .drawer-head .logo svg{height:34px;width:34px}
@@ -100,7 +100,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
   <div class="divider"></div>
   <div class="section">CONTENT MANAGEMENT</div>
-  <a class="item" href="my-content.html#allVideos"><span class="ic">📹</span>All Videos</a>
+  <a class="item" href="my-content.html#allVideos"><span class="ic">📹</span>All My Videos</a>
   <a class="item" href="my-content.html#playlists"><span class="ic">📁</span>Playlists &amp; Collections</a>
 
   <div class="divider"></div>
@@ -129,8 +129,8 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
   <div class="grid" id="list"></div>
 
-  <h2 class="sectionTitle" id="allVideos">All Videos</h2>
-  <p class="sub">Every video uploaded on Moviee.</p>
+  <h2 class="sectionTitle" id="allVideos">All My Videos</h2>
+  <p class="sub">Every video you uploaded. No other creator's videos show here.</p>
   <div class="grid" id="allList"></div>
 
   <h2 class="sectionTitle" id="playlists">Playlists &amp; Collections</h2>
@@ -185,6 +185,8 @@ function creatorId(){
   return null;
 }
 function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
+
+var cid = creatorId();
 
 function timeAgo(ts){
   var diff = Math.max(0, Date.now() - ts);
@@ -273,11 +275,13 @@ function renderList(dbVideos){
       views: v.views || v.view_count || 0
     });
   });
-  localVideos().forEach(function(v){
-    if(v.id && seenId[String(v.id)]) return;
-    if(v.src && seenSrc[v.src]) return;
-    merged.push(v);
-  });
+  if(!cid){
+    localVideos().forEach(function(v){
+      if(v.id && seenId[String(v.id)]) return;
+      if(v.src && seenSrc[v.src]) return;
+      merged.push(v);
+    });
+  }
   currentMyVideos = merged;
   var emptyBox = document.getElementById('emptyBox');
   var list = document.getElementById('list');
@@ -387,48 +391,49 @@ function renderPlaylists(){
 }
 
 function loadAllVideos(){
-  var vidsP = fetch(SUPABASE_URL + "/rest/v1/videos?select=*&order=created_at.desc&limit=24", {headers: headers()})
-    .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
-  var profP = fetch(SUPABASE_URL + "/rest/v1/profiles?select=id,channel_name,full_name,name&limit=1000", {headers: headers()})
-    .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
-  Promise.all([vidsP, profP]).then(function(res){
-    var rows = res[0] || [];
-    var names = {};
-    (res[1] || []).forEach(function(pr){
-      if(pr && pr.id) names[String(pr.id)] = pr.channel_name || pr.full_name || pr.name || 'Creator';
-    });
-    var allList = document.getElementById('allList');
-    allList.innerHTML = '';
-    if(rows.length === 0){
-      var p = document.createElement('p');
-      p.className = 'emptySmall';
-      p.textContent = 'No videos on Moviee yet.';
-      allList.appendChild(p);
-      return;
-    }
-    rows.forEach(function(v){
-      allList.appendChild(makeCard({
-        title: v.title || 'Untitled video',
-        creator: names[String(v.creator_id || '')] || 'Creator',
-        src: v.video_url || '',
-        thumb: v.thumbnail_url || '',
-        postedAt: v.published_at || v.created_at || Date.now(),
-        views: v.views || v.view_count || 0
-      }));
-    });
-  });
+  var allList = document.getElementById('allList');
+  allList.innerHTML = '';
+  if(!cid){
+    var p0 = document.createElement('p');
+    p0.className = 'emptySmall';
+    p0.textContent = 'Sign in as a creator to see your videos.';
+    allList.appendChild(p0);
+    return;
+  }
+  fetch(SUPABASE_URL + "/rest/v1/videos?select=*&creator_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=100", {headers: headers()})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      allList.innerHTML = '';
+      if(!rows || rows.length === 0){
+        var p = document.createElement('p');
+        p.className = 'emptySmall';
+        p.textContent = 'No videos yet.';
+        allList.appendChild(p);
+        return;
+      }
+      rows.forEach(function(v){
+        allList.appendChild(makeCard({
+          title: v.title || 'Untitled video',
+          creator: creatorDisplay,
+          src: v.video_url || '',
+          thumb: v.thumbnail_url || '',
+          postedAt: v.published_at || v.created_at || Date.now(),
+          views: v.views || v.view_count || 0
+        }));
+      });
+    })
+    .catch(function(){ allList.innerHTML = ''; });
 }
 
 renderList([]);
 
-var cid = creatorId();
 if(cid){
   fetch(SUPABASE_URL + "/rest/v1/videos?select=*&creator_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=100", {headers: headers()})
     .then(function(r){ return r.ok ? r.json() : []; })
     .then(function(rows){ renderList(rows || []); })
     .catch(function(){ renderList([]); });
 } else {
-  renderList(localVideos());
+  renderList([]);
 }
 loadAllVideos();
 </script>
