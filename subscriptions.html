@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
-<title>My Subscriptions - Moviee</title>
+<title>My Subscription - Moviee</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--line:#1E2F4D;--muted:#B0B8C5}
@@ -13,8 +13,8 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:900;font-size:19px}
 .logo svg{height:38px;width:38px;display:block}
 .back{margin-left:auto;background:var(--accent);color:#000;text-decoration:none;font-weight:900;padding:11px 16px;border-radius:20px;font-size:14px;white-space:nowrap}
-.wrap{max-width:1100px;margin:0 auto;padding:26px 16px 36px;width:100%}
-h1{font-size:30px;line-height:1.2;text-align:center;margin-bottom:8px}
+.wrap{max-width:760px;margin:0 auto;padding:26px 16px 36px;width:100%}
+h1{font-size:28px;line-height:1.2;text-align:center;margin-bottom:8px}
 .sub{color:var(--muted);font-size:15px;line-height:1.55;text-align:center;max-width:620px;margin:0 auto 22px}
 .big-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
 .big-card h2{font-size:19px;margin-bottom:8px}
@@ -24,41 +24,20 @@ h1{font-size:30px;line-height:1.2;text-align:center;margin-bottom:8px}
 .dangerBtn{background:#2A1215;color:#FF6B6B;border:1px solid #4A1E24;border-radius:12px;padding:12px 18px;font-weight:900;font-size:14px;cursor:pointer}
 .dangerBtn:disabled{opacity:.45;cursor:not-allowed}
 .retryBtn{background:#12233F;color:#fff;border:1px solid #2A415F;border-radius:12px;padding:12px 18px;font-weight:900;font-size:14px;cursor:pointer}
-.toggle{display:flex;background:#12233F;border:1px solid var(--line);border-radius:99px;padding:4px;max-width:420px;margin:0 auto 22px}
-.toggle button{flex:1;border:0;background:transparent;color:#fff;font-weight:900;font-size:15px;padding:12px 10px;border-radius:99px;cursor:pointer}
-.toggle button.active{background:var(--accent);color:#000}
-.offBadge{background:#0A1930;color:var(--accent);font-size:10px;font-weight:900;border-radius:99px;padding:3px 7px;margin-left:6px;vertical-align:2px}
-.toggle button.active .offBadge{background:#000;color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
-.planCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;position:relative;display:flex;flex-direction:column}
-.planCard.popular{border:2px solid var(--accent)}
-.planCard.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(0,229,192,.18)}
-.popBadge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;font-size:11px;font-weight:900;padding:6px 14px;border-radius:99px;white-space:nowrap}
-.planCard h3{font-size:19px;text-align:center;margin:8px 0 12px}
-.priceLine{text-align:center;margin-bottom:4px}
-.wasPrice{color:var(--muted);text-decoration:line-through;font-size:15px;margin-right:6px}
-.priceVal{font-size:34px;font-weight:900}
-.per{color:var(--muted);font-size:14px}
-.saveLine{text-align:center;color:var(--accent);font-size:13px;font-weight:800;margin-bottom:6px}
-.feats{list-style:none;margin:14px 0 20px}
-.feats li{padding:8px 0;border-bottom:1px solid #12233F;font-size:14px;color:#E8EEF7}
-.feats li:last-child{border-bottom:0}
-.feats .chk{color:var(--accent);font-weight:900;margin-right:8px}
-.chooseBtn{margin-top:auto;width:100%;background:#12233F;color:#fff;border:1px solid #2A415F;border-radius:12px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}
-.planCard.sel .chooseBtn{background:var(--accent);color:#000;border-color:var(--accent)}
-.terms{margin:6px 0 14px 18px;color:#D6DEEA;font-size:14px;line-height:1.6}
-.authLabel{display:flex;gap:10px;align-items:flex-start;background:#071224;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.5;cursor:pointer;margin-bottom:14px}
-.authLabel input{width:20px;height:20px;flex-shrink:0;margin-top:2px;accent-color:#00E5C0}
-.confirmBtn{width:100%;background:var(--accent);color:#000;border:0;border-radius:24px;padding:15px;font-weight:900;font-size:16px;cursor:pointer}
-.confirmBtn:disabled{background:#1E2F4D;color:#7A8AA0;cursor:not-allowed}
-.secureNote{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+.changeRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #12233F;flex-wrap:wrap}
+.changeRow:last-child{border-bottom:0}
+.planName{font-weight:900;font-size:15px}
+.planPrices{color:var(--muted);font-size:13px;margin-top:2px}
+.changeBtns{display:flex;gap:8px;flex-wrap:wrap}
+.planLink{background:#12233F;color:#fff;border:1px solid #2A415F;border-radius:10px;padding:10px 14px;font-weight:900;font-size:13px;text-decoration:none;display:inline-block}
+.planLink.current{background:var(--accent);color:#000;border-color:var(--accent);pointer-events:none}
 .histRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #12233F;font-size:14px}
 .histRow:last-child{border-bottom:0}
 .histRow .hMain{color:#E8EEF7}
 .histRow .hSub{color:var(--muted);font-size:12px;margin-top:2px}
 .histRow b{color:var(--accent);white-space:nowrap;text-align:right}
 .footerNote{text-align:center;color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6}
-@media(max-width:800px){.grid{grid-template-columns:1fr}.planCard{padding-top:28px}h1{font-size:24px}}
+@media(max-width:800px){h1{font-size:24px}}
 </style>
 </head>
 <body>
@@ -74,8 +53,8 @@ h1{font-size:30px;line-height:1.2;text-align:center;margin-bottom:8px}
 </div>
 
 <div class="wrap">
-  <h1>Watch movies, series &amp; music videos.</h1>
-  <p class="sub">Cancel anytime. No hidden fees. Plans renew automatically until you cancel.</p>
+  <h1>My Subscription</h1>
+  <p class="sub">Your current plan, billing dates and payments. To buy a new plan or change your plan, you will go to the pricing page. No payment is taken on this page.</p>
 
   <div class="big-card">
     <h2>Your Subscription</h2>
@@ -87,62 +66,10 @@ h1{font-size:30px;line-height:1.2;text-align:center;margin-bottom:8px}
     </div>
   </div>
 
-  <div class="toggle">
-    <button type="button" id="btnMonthly" class="active" onclick="setBilling('monthly')">Monthly</button>
-    <button type="button" id="btnYearly" onclick="setBilling('yearly')">Yearly<span class="offBadge">16.7% OFF</span></button>
-  </div>
-
-  <div class="grid">
-    <article class="planCard" data-plan="mobile">
-      <h3>Moviee Mobile</h3>
-      <p class="priceLine"><span class="wasPrice" style="display:none"></span><span class="priceVal">R35</span><span class="per">/month</span></p>
-      <p class="saveLine" style="display:none"></p>
-      <ul class="feats">
-        <li><span class="chk">✓</span>1 Phone or tablet</li>
-        <li><span class="chk">✓</span>480p (SD)</li>
-        <li><span class="chk">✓</span>Light Ads</li>
-        <li><span class="chk">✓</span>1 Download</li>
-      </ul>
-      <button class="chooseBtn" type="button" onclick="selectPlan('mobile')">Choose Plan</button>
-    </article>
-
-    <article class="planCard popular" data-plan="standard">
-      <div class="popBadge">MOST POPULAR</div>
-      <h3>Moviee Standard</h3>
-      <p class="priceLine"><span class="wasPrice" style="display:none"></span><span class="priceVal">R75</span><span class="per">/month</span></p>
-      <p class="saveLine" style="display:none"></p>
-      <ul class="feats">
-        <li><span class="chk">✓</span>2 Screens at once</li>
-        <li><span class="chk">✓</span>1080p (Full HD)</li>
-        <li><span class="chk">✓</span>No Ads</li>
-        <li><span class="chk">✓</span>2 Downloads</li>
-      </ul>
-      <button class="chooseBtn" type="button" onclick="selectPlan('standard')">Choose Plan</button>
-    </article>
-
-    <article class="planCard" data-plan="premium">
-      <h3>Moviee Premium</h3>
-      <p class="priceLine"><span class="wasPrice" style="display:none"></span><span class="priceVal">R105</span><span class="per">/month</span></p>
-      <p class="saveLine" style="display:none"></p>
-      <ul class="feats">
-        <li><span class="chk">✓</span>4 Screens at once</li>
-        <li><span class="chk">✓</span>1080p / 4K</li>
-        <li><span class="chk">✓</span>No Ads</li>
-        <li><span class="chk">✓</span>4 Downloads</li>
-      </ul>
-      <button class="chooseBtn" type="button" onclick="selectPlan('premium')">Choose Plan</button>
-    </article>
-  </div>
-
-  <div class="big-card" id="confirmBox">
-    <h2 id="summaryTitle">Moviee Standard — R75/month</h2>
-    <ul class="terms" id="summaryTerms"></ul>
-    <label class="authLabel">
-      <input type="checkbox" id="authCheck">
-      <span>I explicitly authorise Moviee and Paystack to charge my payment method on a recurring basis for this plan until I cancel. I understand I can cancel auto-renewal anytime on this page.</span>
-    </label>
-    <button class="confirmBtn" id="confirmBtn" type="button" disabled onclick="confirmSubscribe()">Confirm Subscription</button>
-    <p class="secureNote">🔒 Secure payment via Paystack · Your access activates only after Paystack confirms the payment to Moviee</p>
+  <div class="big-card">
+    <h2>Change Plan</h2>
+    <p class="muted">Upgrade from Mobile R35 to Standard R75 or Premium R105, or downgrade. The same works for yearly prices. Tapping a plan sends you to the pricing page to confirm there.</p>
+    <div id="changePlanList"><p class="muted">Loading your current plan...</p></div>
   </div>
 
   <div class="big-card">
@@ -155,28 +82,21 @@ h1{font-size:30px;line-height:1.2;text-align:center;margin-bottom:8px}
 
 <script>
 /* ================= ADMIN SETUP REQUIRED =================
-   1. Paystack Dashboard: create 6 plans (Monthly/Yearly x Mobile/Standard/Premium)
-      and paste the plan codes below.
-   2. Paste your Paystack PUBLIC key below (pk_live_... or pk_test_...).
-   3. Supabase Edge Function "subscription-api" must handle:
+   Payment happens ONLY on pricing.html. This page never charges a card.
+   1. Supabase Edge Function "subscription-api" must handle:
       {action:"cancel"} and {action:"retry"} securely, then update Supabase.
-   4. Paystack webhook must point to your secure backend and update the
+   2. Paystack webhook must point to your secure backend and update the
       "subscriptions" table. This page NEVER unlocks access by itself.
 =========================================================== */
-var PAYSTACK_PUBLIC_KEY = "";
-var PLAN_CODES = {
-  monthly: { mobile: "", standard: "", premium: "" },
-  yearly:  { mobile: "", standard: "", premium: "" }
-};
 var SUBSCRIPTION_API_URL = "";
 
 var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
 
 var PLANS = {
-  mobile:   { name: "Moviee Mobile",   monthly: 35,  yearly: 350,  yearlyWas: 420,  save: "Save R70 with yearly billing" },
-  standard: { name: "Moviee Standard", monthly: 75,  yearly: 750,  yearlyWas: 900,  save: "Save R150 with yearly billing" },
-  premium:  { name: "Moviee Premium",  monthly: 105, yearly: 1050, yearlyWas: 1260, save: "Save R210 with yearly billing" }
+  mobile:   { name: "Moviee Mobile",   monthly: 35,  yearly: 350,  param: "35" },
+  standard: { name: "Moviee Standard", monthly: 75,  yearly: 750,  param: "75" },
+  premium:  { name: "Moviee Premium",  monthly: 105, yearly: 1050, param: "105" }
 };
 
 var store = {
@@ -212,136 +132,49 @@ function fmtDate(d){
 }
 function money(n){ return "R" + Math.round(parseFloat(n) || 0).toLocaleString("en-ZA"); }
 
-var billing = "monthly";
-var selectedPlan = "standard";
+var currentPlanKey = "";
+var currentBilling = "";
 
-function renderPrices(){
-  document.querySelectorAll(".planCard").forEach(function(card){
-    var key = card.getAttribute("data-plan");
+function detectCurrent(sub){
+  currentPlanKey = "";
+  currentBilling = "";
+  if(!sub) return;
+  var name = String(sub.plan_name || sub.plan || "").toLowerCase();
+  var cents = parseFloat(sub.amount_cents || 0) || 0;
+  if(name.indexOf("mobile") > -1 || cents === 3500 || cents === 35000) currentPlanKey = "mobile";
+  else if(name.indexOf("premium") > -1 || cents === 10500 || cents === 105000) currentPlanKey = "premium";
+  else if(name.indexOf("standard") > -1 || cents === 7500 || cents === 75000) currentPlanKey = "standard";
+  if(cents >= 20000) currentBilling = "yearly";
+  else if(cents > 0) currentBilling = "monthly";
+  if(!currentBilling && sub.interval) currentBilling = String(sub.interval).toLowerCase().indexOf("year") > -1 ? "yearly" : "monthly";
+}
+function renderChangePlans(){
+  var box = document.getElementById("changePlanList");
+  box.innerHTML = "";
+  ["mobile", "standard", "premium"].forEach(function(key){
     var p = PLANS[key];
-    if(!p) return;
-    var amt = billing === "monthly" ? p.monthly : p.yearly;
-    card.querySelector(".priceVal").textContent = money(amt);
-    card.querySelector(".per").textContent = billing === "monthly" ? "/month" : "/year";
-    var was = card.querySelector(".wasPrice");
-    var save = card.querySelector(".saveLine");
-    if(billing === "yearly"){
-      was.textContent = money(p.yearlyWas);
-      was.style.display = "";
-      save.textContent = p.save;
-      save.style.display = "";
-    } else {
-      was.style.display = "none";
-      save.style.display = "none";
-    }
-  });
-}
-function nextBillingDate(){
-  var d = new Date();
-  if(billing === "monthly") d.setMonth(d.getMonth() + 1);
-  else d.setFullYear(d.getFullYear() + 1);
-  return d;
-}
-function updateSummary(){
-  var p = PLANS[selectedPlan];
-  var amt = billing === "monthly" ? p.monthly : p.yearly;
-  var freq = billing === "monthly" ? "billed every month" : "billed every 12 months";
-  var per = billing === "monthly" ? "/month" : "/year";
-  document.getElementById("summaryTitle").textContent = p.name + " — " + money(amt) + per;
-  var terms = [
-    money(amt) + " " + freq + ", starting today. Next billing date: " + fmtDate(nextBillingDate()) + ".",
-    "Your subscription renews automatically until you cancel.",
-    "Cancel anytime on this page. Cancelling stops future charges and your access continues until the end of the paid period.",
-    "If a payment fails, your access pauses and you can retry the payment here. We never extend access from an unverified payment message."
-  ];
-  var ul = document.getElementById("summaryTerms");
-  ul.innerHTML = "";
-  terms.forEach(function(t){
-    var li = document.createElement("li");
-    li.textContent = t;
-    ul.appendChild(li);
-  });
-}
-function setBilling(mode){
-  billing = mode;
-  document.getElementById("btnMonthly").classList.toggle("active", mode === "monthly");
-  document.getElementById("btnYearly").classList.toggle("active", mode === "yearly");
-  renderPrices();
-  updateSummary();
-}
-function selectPlan(key, scroll){
-  selectedPlan = key;
-  document.querySelectorAll(".planCard").forEach(function(card){
-    var isSel = card.getAttribute("data-plan") === key;
-    card.classList.toggle("sel", isSel);
-    var btn = card.querySelector(".chooseBtn");
-    if(btn) btn.textContent = isSel ? "Selected ✓" : "Choose Plan";
-  });
-  updateSummary();
-  if(scroll !== false){
-    setTimeout(function(){
-      document.getElementById("confirmBox").scrollIntoView({behavior: "smooth", block: "center"});
-    }, 50);
-  }
-}
-
-document.getElementById("authCheck").addEventListener("change", function(){
-  document.getElementById("confirmBtn").disabled = !this.checked;
-});
-
-function loadPaystackScript(cb){
-  if(window.Paystack || window.PaystackPop){ cb(); return; }
-  var s = document.createElement("script");
-  s.src = "https://js.paystack.co/v1/inline.js";
-  s.onload = cb;
-  s.onerror = function(){ alert("Payment could not load. Check your connection and try again. Your card was NOT charged."); };
-  document.head.appendChild(s);
-}
-function confirmSubscribe(){
-  if(!document.getElementById("authCheck").checked) return;
-  var viewer = viewerIdNow();
-  if(!viewer){
-    if(confirm("You must sign in before subscribing. Open the sign in page now?")){
-      window.location.href = "login.html";
-    }
-    return;
-  }
-  var planCode = (PLAN_CODES[billing] || {})[selectedPlan] || "";
-  if(!PAYSTACK_PUBLIC_KEY || !planCode){
-    alert("Payments are not activated yet. The administrator must add the Paystack public key and plan codes first. Your card was NOT charged.");
-    return;
-  }
-  var u = parseKey("moviee_user") || {};
-  var email = u.email || "";
-  if(!email || email.indexOf("@") < 0){
-    email = window.prompt("Enter your email address for your subscription receipt:", "");
-    if(!email || email.indexOf("@") < 0){
-      alert("Subscription cancelled. An email address is needed for the payment.");
-      return;
-    }
-  }
-  loadPaystackScript(function(){
-    var done = false;
-    function handleSuccess(res){
-      if(done) return;
-      done = true;
-      document.getElementById("statusTitle").textContent = "Confirming your payment...";
-      document.getElementById("statusText").textContent = "Paystack received your payment. Moviee is confirming it securely. Your access will activate as soon as confirmation arrives — this can take a few seconds.";
-      setTimeout(function(){ loadStatus(); loadHistory(); }, 5000);
-    }
-    try{
-      var pop = new window.Paystack();
-      pop.newTransaction({
-        key: PAYSTACK_PUBLIC_KEY,
-        email: email,
-        plan: planCode,
-        onSuccess: handleSuccess,
-        callback: handleSuccess,
-        onClose: function(){ if(!done) alert("Subscription payment cancelled. You were not charged for a new subscription."); }
-      });
-    }catch(e){
-      alert("Payment could not start. Please try again. Your card was NOT charged.");
-    }
+    var row = document.createElement("div");
+    row.className = "changeRow";
+    var left = document.createElement("div");
+    var nm = document.createElement("div");
+    nm.className = "planName";
+    nm.textContent = p.name + (currentPlanKey === key ? " (Current)" : "");
+    var pr = document.createElement("div");
+    pr.className = "planPrices";
+    pr.textContent = money(p.monthly) + "/month · " + money(p.yearly) + "/year";
+    left.appendChild(nm); left.appendChild(pr);
+    var btns = document.createElement("div");
+    btns.className = "changeBtns";
+    ["monthly", "yearly"].forEach(function(b){
+      var a = document.createElement("a");
+      var isCurrent = (currentPlanKey === key && currentBilling === b);
+      a.className = "planLink" + (isCurrent ? " current" : "");
+      a.href = "pricing.html?plan=" + p.param + "&billing=" + b;
+      a.textContent = isCurrent ? "Current ✓" : (b === "monthly" ? money(p.monthly) + "/month" : money(p.yearly) + "/year");
+      btns.appendChild(a);
+    });
+    row.appendChild(left); row.appendChild(btns);
+    box.appendChild(row);
   });
 }
 
@@ -358,25 +191,28 @@ function setStatus(title, text, showCancel, showRetry){
 function loadStatus(){
   var viewer = viewerIdNow();
   if(!viewer){
+    detectCurrent(null); renderChangePlans();
     setStatus("Not signed in", "Sign in to see your subscription, billing dates, and payment history.", false, false);
     return;
   }
   getTable("subscriptions", "select=*&user_id=eq." + encodeURIComponent(viewer) + "&order=created_at.desc&limit=5").then(function(rows){
     var sub = (rows || [])[0];
+    detectCurrent(sub);
+    renderChangePlans();
     if(!sub){
-      setStatus("No subscription yet", "Choose a plan below, tick the authorisation box, and confirm. Your plan will renew automatically until you cancel.", false, false);
+      setStatus("No subscription yet", "You are on the free plan. Tap Change Plan below to choose a plan on the pricing page.", false, false);
       return;
     }
     var st = String(sub.status || "").toLowerCase();
     var endDate = sub.current_period_end || sub.next_payment_date || sub.ends_at || "";
-    var planName = sub.plan_name || sub.plan || PLANS[selectedPlan].name;
+    var planName = sub.plan_name || sub.plan || PLANS[currentPlanKey || "standard"].name;
     var amtTxt = sub.amount_cents ? " • " + money((parseFloat(sub.amount_cents) || 0) / 100) : "";
     if(st === "active" || st === "trialing" || st === "paid" || st === "succeeded"){
-      setStatus("Active ✓", planName + amtTxt + (endDate ? " • Renews " + fmtDate(endDate) : "") + ". Auto-renewal is ON. Cancel anytime below.", true, false);
+      setStatus("Active ✓", planName + amtTxt + (endDate ? " • Renews " + fmtDate(endDate) : "") + ". Auto-renewal is ON. To upgrade or downgrade, tap Change Plan below.", true, false);
     } else if(st === "past_due" || st === "failed" || st === "unpaid"){
       setStatus("Payment failed", planName + amtTxt + ". Your access is paused until the payment succeeds. Tap Retry Payment below.", false, true);
     } else if(st === "cancelled" || st === "canceled"){
-      setStatus("Cancelled", planName + (endDate ? " • Access until " + fmtDate(endDate) : "") + ". Auto-renewal is OFF. You can subscribe again below.", false, false);
+      setStatus("Cancelled", planName + (endDate ? " • Access until " + fmtDate(endDate) : "") + ". Auto-renewal is OFF. Tap Change Plan below to subscribe again on the pricing page.", false, false);
     } else {
       setStatus("Status: " + (sub.status || "Pending"), planName + amtTxt + (endDate ? " • " + fmtDate(endDate) : "") + ". If you just paid, confirmation can take a few seconds.", false, false);
     }
@@ -454,10 +290,7 @@ function retryPayment(){
   });
 }
 
-var planParam = new URLSearchParams(location.search).get("plan") || "";
-var planKey = planParam === "35" ? "mobile" : planParam === "105" ? "premium" : "standard";
-setBilling("monthly");
-selectPlan(planKey, false);
+renderChangePlans();
 loadStatus();
 loadHistory();
 </script>
