@@ -318,10 +318,147 @@ function myProfile(){
   var u=parseKey("moviee_user")||{};
   return {
     id:String(p.id||u.id||u.creator_id||u.user_id||""),
-    name:p.name||u.channel||u.full_name||u.name||"",
+    name:p.display_name||p.name||u.channel||u.full_name||u.name||"",
     handle:cleanHandle(p.handle||u.handle||"")
   };
 }
+function viewerIdNow(){
+  var id=myProfile().id;
+  if(id) return id;
+  try{
+    for(var k in localStorage){
+      if(k.indexOf("auth-token")>-1){
+        var s=JSON.parse(localStorage[k]); var user=(s.currentSession||s||{}).user;
+        if(user&&user.id) return String(user.id);
+      }
+    }
+  }catch(e){}
+  return "";
+}
+function makeUuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+    var r=Math.random()*16|0; var vv=(c==="x")?r:(r&0x3|0x8); return vv.toString(16);
+  });
+}
+function isUuid(s){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s||"")); }
+function getDeviceId(){
+  var d=store.get("moviee_device_id");
+  if(!d || !isUuid(d)){ d=makeUuid(); store.set("moviee_device_id",d); }
+  return d;
+}
+var verifiedSec=0, sessionUuid="", seqNum=0, sessionCreated=false, sessionFailed=false;
+var sessionFinalized=false, viewRecorded=false, isPaying=false, payingChecked=false;
+var lastHeartbeat=0, sessionStartTs=0;
+
+function sbWrite(path,method,body,keepalive){
+  var opts={method:method,headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify(body)};
+  if(keepalive) opts.keepalive=true;
+  return fetch(SUPABASE_URL+"/rest/v1/"+path,opts)
+    .then(function(r){ return r.ok; })
+    .catch(function(){ return false; });
+}
+function canRecord(){
+  var vid=currentVideo?(vidId(currentVideo)||videoId):videoId;
+  return !sessionFailed && isUuid(vid) && isUuid(creatorId) && isUuid(viewerIdNow());
+}
+function checkPaying(){
+  if(payingChecked) return Promise.resolve(isPaying);
+  payingChecked=true;
+  var viewer=viewerIdNow();
+  if(!isUuid(viewer)) return Promise.resolve(false);
+  return getTable("subscriptions","select=status,current_period_end&user_id=eq."+encodeURIComponent(viewer)+"&order=created_at.desc&limit=5")
+    .then(function(rows){
+      var now=Date.now();
+      (rows||[]).forEach(function(s){
+        var st=String(s.status||"").toLowerCase();
+        var endOk=!s.current_period_end || (new Date(s.current_period_end).getTime()>=now);
+        if(endOk && (st==="active"||st==="trialing"||st==="paid"||st==="succeeded")) isPaying=true;
+      });
+      return isPaying;
+    })
+    .catch(function(){ return false; });
+}
+function ensureSession(){
+  if(sessionCreated || sessionFailed || !canRecord()) return;
+  if(!sessionUuid) sessionUuid=makeUuid();
+  if(!sessionStartTs) sessionStartTs=Date.now();
+  checkPaying();
+  var vid=String(vidId(currentVideo)||videoId);
+  sbWrite("video_playback_sessions","POST",{
+    video_id:vid,
+    creator_id:creatorId,
+    viewer_id:viewerIdNow(),
+    device_id:getDeviceId(),
+    session_id:sessionUuid,
+    started_at:new Date().toISOString(),
+    total_seconds_watched:0,
+    max_position_seconds:0,
+    is_qualified:false
+  }).then(function(ok){
+    if(ok){ sessionCreated=true; lastHeartbeat=Date.now(); }
+    else { sessionFailed=true; }
+  });
+}
+function sendHeartbeat(finalize){
+  if(!sessionCreated || sessionFailed) return;
+  var now=Date.now();
+  if(!finalize && now-lastHeartbeat<10000) return;
+  lastHeartbeat=now;
+  var vid=String(vidId(currentVideo)||videoId);
+  var secs=Math.floor(verifiedSec);
+  var qualified=!!(finalize && isPaying && secs>=60);
+  var body={
+    total_seconds_watched:secs,
+    max_position_seconds:Math.round(v.currentTime||0)
+  };
+  if(finalize){
+    body.is_qualified=qualified;
+    body.ended_at=new Date().toISOString();
+  }
+  sbWrite("video_playback_sessions?session_id=eq."+encodeURIComponent(sessionUuid),"PATCH",body,!!finalize);
+  seqNum+=1;
+  sbWrite("video_watch_events","POST",{
+    video_id:vid,
+    creator_id:creatorId,
+    viewer_id:viewerIdNow(),
+    device_id:getDeviceId(),
+    session_id:sessionUuid,
+    sequence_number:seqNum,
+    playback_position_seconds:Math.round(v.currentTime||0),
+    event_timestamp:new Date().toISOString()
+  });
+  if(finalize && !viewRecorded){
+    viewRecorded=true;
+    sbWrite("video_views","POST",{
+      video_id:vid,
+      creator_id:creatorId,
+      viewer_id:viewerIdNow(),
+      device_id:getDeviceId(),
+      session_id:sessionUuid,
+      qualified:qualified,
+      seconds_watched:secs
+    },true);
+  }
+}
+function flushSession(finalize){
+  if(!sessionCreated || sessionFailed) return;
+  if(finalize){
+    if(sessionFinalized) return;
+    sessionFinalized=true;
+    checkPaying().then(function(){ sendHeartbeat(true); });
+  } else {
+    sendHeartbeat(true);
+  }
+}
+function resetRecording(){
+  verifiedSec=0; sessionUuid=makeUuid(); seqNum=0;
+  sessionCreated=false; sessionFailed=false;
+  sessionFinalized=false; viewRecorded=false;
+  isPaying=false; payingChecked=false;
+  lastHeartbeat=0; sessionStartTs=0;
+}
+
 function collectLocalVideos(){
   var out=[], seen={};
   function push(item){
@@ -440,6 +577,7 @@ function paintProfileFallback(){
 
 function applyVideo(vid){
   currentVideo=vid;
+  resetRecording();
   showInfoBlocks();
   var srcUrl=vidSrc(vid)||paramSrc||"";
   var titleText=vid.title||paramTitle||"Untitled video";
@@ -476,6 +614,7 @@ function applyVideo(vid){
   paintProfileFallback();
   renderPosted(); setInterval(renderPosted,20000);
   updateStats(); renderSubs();
+  checkPaying();
 
   loadCreatorProfile();
   loadDbCounts();
@@ -488,37 +627,33 @@ function loadCreatorProfile(){
   if(!creatorId) return;
   getTable("profiles","select=*&id=eq."+encodeURIComponent(creatorId)+"&limit=1").then(function(rows){
     var p=(rows||[])[0]; if(!p) return;
-    creator=p.channel_name||p.full_name||p.name||creator;
-    shownHandle=cleanHandle(p.handle||p.username||shownHandle);
-    var scField=p.subscribers_count||p.subscriber_count||p.followers_count||p.followers;
-    if(scField!==undefined && scField!==null && scField!=="") subsCount=parseInt(scField,10)||0;
+    creator=p.display_name||p.channel_name||p.full_name||p.name||creator;
+    if(!shownHandle) shownHandle=cleanHandle(p.display_name||"");
     paintCreator();
     renderSubs();
   });
 }
 function loadDbCounts(){
   var vidKey=currentVideo && (vidId(currentVideo)||videoId);
-  if(!vidKey && !creatorId) return;
+  var viewer=viewerIdNow();
   var promises=[];
-  if(vidKey) promises.push(getTable("video_views","select=watch_seconds,is_qualified,qualified&video_id=eq."+encodeURIComponent(vidKey)+"&limit=10000"));
+  if(vidKey) promises.push(getTable("video_views","select=seconds_watched,qualified&video_id=eq."+encodeURIComponent(vidKey)+"&limit=10000"));
   else promises.push(Promise.resolve([]));
   if(creatorId) promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000"));
   else promises.push(Promise.resolve([]));
-  if(creatorId) promises.push(getTable("subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000"));
+  if(creatorId && isUuid(viewer)) promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&viewer_id=eq."+encodeURIComponent(viewer)+"&limit=1"));
   else promises.push(Promise.resolve([]));
   Promise.all(promises).then(function(r){
     var vv=r[0]||[];
     if(vv.length){
-      var q=vv.filter(function(x){return x.is_qualified!==false && x.qualified!==false;});
-      var qSec=q.reduce(function(a,x){return a+(parseFloat(x.watch_seconds||x.watch_time_seconds||0)||0)},0);
-      if(q.length>baseViews) baseViews=q.length;
+      var q=vv.filter(function(x){return x.qualified===true;});
+      var qSec=q.reduce(function(a,x){return a+(parseFloat(x.seconds_watched||0)||0)},0);
+      if(vv.length>baseViews) baseViews=vv.length;
       if(qSec>baseSec) baseSec=qSec;
       updateStats();
     }
-    var subTotal=0;
-    if(r[1] && r[1].length) subTotal=Math.max(subTotal,r[1].length);
-    if(r[2] && r[2].length) subTotal=Math.max(subTotal,r[2].length);
-    if(subTotal>0) subsCount=subTotal;
+    if(r[1] && r[1].length) subsCount=r[1].length;
+    if(r[2] && r[2].length) isSubscribed=true;
     if(isSubscribed && subsCount===0) subsCount=1;
     renderSubs();
   });
@@ -622,7 +757,7 @@ setInterval(function(){
   if(!v.paused && !v.ended && document.visibilityState==="visible"){
     var delta=(lastCT===null)?0:(v.currentTime-lastCT);
     if(delta>0 && delta<=3){
-      sessionSec+=delta; playedSession+=delta;
+      sessionSec+=delta; playedSession+=delta; verifiedSec+=delta;
       if(playedSession>=5 && !counted){
         counted=true; storedViews+=1;
         if(keyBase) store.set(keyBase+"_views",String(storedViews));
@@ -632,13 +767,18 @@ setInterval(function(){
         if(keyBase) store.set(keyBase+"_sec",String(storedSec));
       }
       updateStats();
+      if(sessionCreated && Date.now()-lastHeartbeat>=10000) sendHeartbeat(false);
     }
   }
   lastCT=v.currentTime;
   if(!v.paused && v.duration) saveHistory();
 },1000);
-document.addEventListener("visibilitychange",function(){ lastCT=v.currentTime; saveHistory(); });
-window.addEventListener("beforeunload",saveHistory);
+document.addEventListener("visibilitychange",function(){
+  lastCT=v.currentTime; saveHistory();
+  if(document.visibilityState==="hidden") flushSession(false);
+});
+window.addEventListener("beforeunload",function(){ saveHistory(); flushSession(true); });
+window.addEventListener("pagehide",function(){ flushSession(true); });
 
 var hideTimer=null;
 function showUI(){
@@ -662,12 +802,14 @@ v.addEventListener("play",function(){
   document.getElementById("bigPlay").textContent="❚❚";
   document.getElementById("playBtn").textContent="❚❚";
   lastCT=v.currentTime; showUI();
+  ensureSession();
 });
 v.addEventListener("pause",function(){
   shell.classList.remove("playing");
   document.getElementById("bigPlay").textContent="▶";
   document.getElementById("playBtn").textContent="▶";
   clearTimeout(hideTimer); shell.classList.remove("hide-ui"); saveHistory();
+  flushSession(false);
 });
 v.addEventListener("loadedmetadata",function(){
   document.getElementById("timeLabel").textContent="0:00 / "+fmtTime(v.duration);
@@ -695,6 +837,7 @@ v.addEventListener("ended",function(){
   document.getElementById("bigPlay").textContent="▶";
   document.getElementById("playBtn").textContent="▶";
   shell.classList.remove("hide-ui"); saveHistory();
+  flushSession(true);
   if(document.getElementById("autoNext").checked) setTimeout(playNext,1200);
 });
 v.addEventListener("error",function(){ if(currentVideo){ toast("Video failed to load. Check your connection or the video file."); document.getElementById("timeLabel").textContent="Failed to load"; } },true);
@@ -790,13 +933,18 @@ function toggleSub(){
   }
   store.set("moviee_subscriptions",JSON.stringify(ids));
   renderSubs();
-  var me=parseKey("moviee_user")||{};
-  var viewerId=me.id||me.creator_id||me.user_id||"";
-  if(viewerId){
+  var viewer=viewerIdNow();
+  if(viewer && isUuid(viewer) && isUuid(creatorId)){
     if(isSubscribed){
-      fetch(SUPABASE_URL+"/rest/v1/creator_subscriptions",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify({viewer_id:viewerId,creator_id:creatorId,status:"active"})}).catch(function(){});
+      fetch(SUPABASE_URL+"/rest/v1/creator_subscriptions",{
+        method:"POST",
+        headers:Object.assign({"Prefer":"return=minimal,resolution=merge-duplicates"},headers()),
+        body:JSON.stringify({viewer_id:viewer,creator_id:creatorId,status:"active",updated_at:new Date().toISOString()})
+      }).catch(function(){});
     } else {
-      fetch(SUPABASE_URL+"/rest/v1/creator_subscriptions?viewer_id=eq."+encodeURIComponent(viewerId)+"&creator_id=eq."+encodeURIComponent(creatorId),{method:"DELETE",headers:headers()}).catch(function(){});
+      fetch(SUPABASE_URL+"/rest/v1/creator_subscriptions?viewer_id=eq."+encodeURIComponent(viewer)+"&creator_id=eq."+encodeURIComponent(creatorId),{
+        method:"DELETE",headers:headers()
+      }).catch(function(){});
     }
   }
 }
@@ -829,7 +977,25 @@ function recordTip(amount,reference){
   var movieeShare=Math.round((amount-creatorShare)*100)/100;
   tips.push({amount:amount,creatorShare:creatorShare,movieeShare:movieeShare,ts:Date.now(),ref:reference||"",creator:creator,handle:shownHandle,creator_id:creatorId,video_id:videoId});
   store.set("moviee_tips",JSON.stringify(tips));
-  try{fetch("/api/tips",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:amount,creatorShare:creatorShare,movieeShare:movieeShare,reference:reference||"",creator:creator,handle:shownHandle,creator_id:creatorId})}).catch(function(){});}catch(e){}
+  var viewer=viewerIdNow();
+  if(isUuid(creatorId)){
+    var totalCents=Math.round(amount*100);
+    var creatorCents=Math.round(totalCents*TIP_CREATOR_PERCENT/100);
+    fetch(SUPABASE_URL+"/rest/v1/creator_tips",{
+      method:"POST",
+      headers:Object.assign({"Prefer":"return=minimal"},headers()),
+      body:JSON.stringify({
+        viewer_id:isUuid(viewer)?viewer:null,
+        creator_id:creatorId,
+        video_id:isUuid(videoId)?videoId:null,
+        amount_cents:totalCents,
+        creator_share_cents:creatorCents,
+        moviee_share_cents:totalCents-creatorCents,
+        status:"paid",
+        payment_ref:reference||""
+      })
+    }).catch(function(){});
+  }
   toast("Thank you for supporting @"+shownHandle);
   closeTipPanel();
 }
