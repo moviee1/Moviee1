@@ -117,7 +117,8 @@ h2{font-size:19px;margin-bottom:14px}
 .center-ui{gap:18px}
 .cbtn{padding:8px 4px;font-size:14px;min-width:29px}
 .cbtn.text{font-size:10px;padding:6px 7px}
-#timeLabel{font-size:11px;max-width:27vw}
+#timeLabel{font-size:11px;max-width:38vw;flex-shrink:0}
+#volBtn{display:none}
 .icon-btn{width:36px;height:36px;font-size:15px}
 .tip-amounts{gap:6px}
 .amt-btn{font-size:13px;padding:11px 2px}
@@ -125,7 +126,7 @@ h1{font-size:20px}
 .actBtn{width:100%;justify-content:center}
 }
 @media(max-width:340px){
-#timeLabel{max-width:22vw}
+#timeLabel{max-width:38vw}
 .back{font-size:12px;padding:8px 10px}
 }
 @media(min-width:1024px){
@@ -360,7 +361,12 @@ function sbWrite(path,method,body,keepalive){
 }
 function canRecord(){
   var vid=currentVideo?(vidId(currentVideo)||videoId):videoId;
-  return !sessionFailed && isUuid(vid) && isUuid(creatorId) && isUuid(viewerIdNow());
+  var viewer=viewerIdNow();
+  return !sessionFailed && isUuid(vid) && isUuid(creatorId) && isUuid(viewer) && viewer!==creatorId;
+}
+function isOwnVideo(){
+  var viewer=viewerIdNow();
+  return !!viewer && !!creatorId && viewer===creatorId;
 }
 function checkPaying(){
   if(payingChecked) return Promise.resolve(isPaying);
@@ -598,6 +604,7 @@ function applyVideo(vid){
 
   var sc=storedCounts(srcUrl);
   keyBase=sc.base; storedViews=sc.views; storedSec=sc.sec;
+  if(isOwnVideo()){ storedViews=0; storedSec=0; }
   baseViews=Math.max(0,parseInt(vid.views||vid.view_count||0,10)||0);
   baseSec=Math.max(0,parseFloat(vid.watch_seconds||0)||0);
   if(!baseSec && vid.watch_hours) baseSec=parseFloat(vid.watch_hours)*3600;
@@ -637,7 +644,7 @@ function loadDbCounts(){
   var vidKey=currentVideo && (vidId(currentVideo)||videoId);
   var viewer=viewerIdNow();
   var promises=[];
-  if(vidKey) promises.push(getTable("video_views","select=seconds_watched,qualified&video_id=eq."+encodeURIComponent(vidKey)+"&limit=10000"));
+  if(vidKey) promises.push(getTable("video_views","select=seconds_watched,qualified,viewer_id&video_id=eq."+encodeURIComponent(vidKey)+"&limit=10000"));
   else promises.push(Promise.resolve([]));
   if(creatorId) promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000"));
   else promises.push(Promise.resolve([]));
@@ -646,9 +653,11 @@ function loadDbCounts(){
   Promise.all(promises).then(function(r){
     var vv=r[0]||[];
     if(vv.length){
-      var q=vv.filter(function(x){return x.qualified===true;});
+      var mine=viewerIdNow();
+      var notMine=vv.filter(function(x){return !mine || String(x.viewer_id||"")!==mine;});
+      var q=notMine.filter(function(x){return x.qualified===true;});
       var qSec=q.reduce(function(a,x){return a+(parseFloat(x.seconds_watched||0)||0)},0);
-      if(vv.length>baseViews) baseViews=vv.length;
+      if(notMine.length>baseViews) baseViews=notMine.length;
       if(qSec>baseSec) baseSec=qSec;
       updateStats();
     }
@@ -758,13 +767,13 @@ setInterval(function(){
     var delta=(lastCT===null)?0:(v.currentTime-lastCT);
     if(delta>0 && delta<=3){
       sessionSec+=delta; playedSession+=delta; verifiedSec+=delta;
-      if(playedSession>=5 && !counted){
+      if(playedSession>=5 && !counted && !isOwnVideo()){
         counted=true; storedViews+=1;
         if(keyBase) store.set(keyBase+"_views",String(storedViews));
       }
       if(sessionSec>=5){
-        var whole=Math.floor(sessionSec); storedSec+=whole; sessionSec-=whole;
-        if(keyBase) store.set(keyBase+"_sec",String(storedSec));
+        var whole=Math.floor(sessionSec); sessionSec-=whole;
+        if(!isOwnVideo()){ storedSec+=whole; if(keyBase) store.set(keyBase+"_sec",String(storedSec)); }
       }
       updateStats();
       if(sessionCreated && Date.now()-lastHeartbeat>=10000) sendHeartbeat(false);
