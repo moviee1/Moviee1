@@ -33,7 +33,6 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 .wrap{max-width:680px;margin:0 auto;padding:22px 16px 30px}
 .wrap h1{font-size:30px;line-height:1.15;margin-bottom:8px}
 .sub{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:18px}
-.sectionTitle{font-size:22px;margin:28px 0 4px}
 .big-card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
 .empty{text-align:center;padding:18px 10px 8px}
 .empty .icon{font-size:36px;color:var(--accent);margin-bottom:12px}
@@ -41,25 +40,14 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 .empty p{color:var(--muted);font-size:14px;line-height:1.5}
 .upload-btn{display:inline-block;margin-top:16px;background:var(--accent);color:#000;font-weight:900;padding:13px 20px;border-radius:12px;text-decoration:none;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.vcard{background:var(--card);border:1px solid #1e2f4d;border-radius:14px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;padding:0;width:100%}
-.thumb{height:96px;background:linear-gradient(135deg,var(--accent),#0077ff);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
+.vcard{background:var(--card);border:1px solid #1e2f4d;border-radius:14px;overflow:hidden}
+.thumb{height:96px;background:linear-gradient(135deg,var(--accent),#0077ff);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.vcard .pad{padding:11px}
+.vcard .pad{padding:11px;cursor:pointer}
 .vcard strong{font-size:14px;display:block;line-height:1.35}
 .vcard p{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
-.plForm{display:flex;gap:8px;margin-top:12px}
-.plInput{flex:1;background:#071224;border:1px solid #1e2f4d;color:#fff;border-radius:12px;padding:12px;font-size:15px;min-width:0}
-.plBtn{background:var(--accent);color:#000;font-weight:900;border:0;border-radius:12px;padding:12px 16px;cursor:pointer}
-.playItem{border-top:1px solid #1e2f4d;padding:14px 0}
-.playHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.playHead b{font-size:16px}
-.playHead span{color:var(--muted);font-size:13px}
-.playAdd{display:flex;gap:8px;margin-top:10px}
-.playAdd select{flex:1;background:#071224;border:1px solid #1e2f4d;color:#fff;border-radius:12px;padding:11px;font-size:14px;min-width:0}
-.smallBtn{background:#0A1E38;color:#fff;border:1px solid #1e2f4d;border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer}
-.playVid{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#071224;border:1px solid #1e2f4d;border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;color:#fff;width:100%;text-align:left;font-size:14px}
-.removeBtn{background:none;border:0;color:#FF6B6B;font-size:18px;cursor:pointer;flex-shrink:0}
-.emptySmall{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.5}
+.deleteBtn{margin-top:10px;background:#2A1215;color:#FF6B6B;border:1px solid #4A1E24;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}
+.deleteBtn:disabled{opacity:.6}
 @media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr}.thumb{height:120px}}
 </style>
 </head>
@@ -99,11 +87,6 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
   <a class="item" href="create-ads.html"><span class="ic">📣</span>Create Ad</a>
 
   <div class="divider"></div>
-  <div class="section">CONTENT MANAGEMENT</div>
-  <a class="item" href="my-content.html#allVideos"><span class="ic">📹</span>All My Videos</a>
-  <a class="item" href="my-content.html#playlists"><span class="ic">📁</span>Playlists &amp; Collections</a>
-
-  <div class="divider"></div>
   <div class="section">ACCOUNT</div>
   <a class="item" href="creator-profile.html"><span class="ic">👤</span>Creator Profile</a>
   <a class="item" href="verification.html"><span class="ic">✔️</span>Verification</a>
@@ -116,33 +99,21 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
 <div class="wrap">
   <h1>My Content</h1>
-  <p class="sub">Videos you uploaded will appear here with real human views and watch time from the player.</p>
+  <p class="sub">Your uploaded videos only. Tap a video to watch it, or tap Delete to remove it.</p>
+
+  <div style="margin-bottom:18px">
+    <a class="upload-btn" href="upload.html" style="margin-top:0">⬆️ Upload Video</a>
+  </div>
 
   <div class="big-card" id="emptyBox">
     <div class="empty">
       <div class="icon">🎬</div>
       <b id="emptyTitle">Loading your videos...</b>
       <p id="emptyText">Fetching your videos from the database.</p>
-      <a class="upload-btn" href="upload.html">⬆️ Upload Video</a>
     </div>
   </div>
 
   <div class="grid" id="list"></div>
-
-  <h2 class="sectionTitle" id="allVideos">All My Videos</h2>
-  <p class="sub">Every video you uploaded. No other creator's videos show here.</p>
-  <div class="grid" id="allList"></div>
-
-  <h2 class="sectionTitle" id="playlists">Playlists &amp; Collections</h2>
-  <p class="sub">Group your own videos into playlists.</p>
-  <div class="big-card">
-    <b>Create a playlist</b>
-    <div class="plForm">
-      <input class="plInput" id="plName" type="text" placeholder="Playlist name e.g. Comedy">
-      <button class="plBtn" type="button" onclick="createPlaylist()">Create</button>
-    </div>
-    <div id="playlistList" style="margin-top:14px"></div>
-  </div>
 </div>
 
 <script>
@@ -233,12 +204,39 @@ function openPlayer(video){
   location.href = 'player.html?' + q.toString();
 }
 
+function deleteVideo(video, btn){
+  if(!confirm('Delete "' + (video.title || 'Untitled video') + '"? This cannot be undone.')) return;
+  if(video.id && cid){
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
+    fetch(SUPABASE_URL + "/rest/v1/videos?id=eq." + encodeURIComponent(video.id) + "&creator_id=eq." + encodeURIComponent(cid), {method: "DELETE", headers: headers()})
+      .then(function(r){
+        if(r.ok){
+          loadMyVideos();
+        } else {
+          btn.disabled = false;
+          btn.textContent = '🗑 Delete';
+          alert('Delete failed. Your video was NOT deleted. Please screenshot this and send it to Moviee support development.');
+        }
+      })
+      .catch(function(){
+        btn.disabled = false;
+        btn.textContent = '🗑 Delete';
+        alert('No connection. Video was NOT deleted. Try again.');
+      });
+  } else {
+    var arr = localVideos().filter(function(x){ return x.src !== video.src; });
+    store.set('moviee_videos', JSON.stringify(arr));
+    renderList([]);
+  }
+}
+
 function makeCard(video){
   var ts = tsOf(video);
   var stats = humanStats(video.src || '');
   var views = video.views || stats.views;
-  var b = document.createElement('button');
-  b.className = 'vcard'; b.type = 'button';
+  var b = document.createElement('div');
+  b.className = 'vcard';
   var thumb = document.createElement('div');
   thumb.className = 'thumb';
   if(video.thumb){
@@ -246,19 +244,26 @@ function makeCard(video){
     img.src = video.thumb; img.alt = '';
     thumb.appendChild(img);
   } else { thumb.textContent = '▶'; }
+  thumb.onclick = function(){ openPlayer(video); };
   var pad = document.createElement('div');
   pad.className = 'pad';
+  pad.onclick = function(){ openPlayer(video); };
   var strong = document.createElement('strong');
   strong.textContent = video.title || 'Untitled video';
   var p = document.createElement('p');
   p.textContent = 'Posted ' + timeAgo(ts) + ' • ' + Number(views).toLocaleString('en-ZA') + ' views • ' + Number(stats.hours).toFixed(2) + ' watch hours';
-  pad.appendChild(strong); pad.appendChild(p);
+  var del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'deleteBtn';
+  del.textContent = '🗑 Delete';
+  del.onclick = function(ev){
+    ev.stopPropagation();
+    deleteVideo(video, del);
+  };
+  pad.appendChild(strong); pad.appendChild(p); pad.appendChild(del);
   b.appendChild(thumb); b.appendChild(pad);
-  b.onclick = function(){ openPlayer(video); };
   return b;
 }
-
-var currentMyVideos = [];
 
 function renderList(dbVideos){
   var merged = [];
@@ -282,160 +287,29 @@ function renderList(dbVideos){
       merged.push(v);
     });
   }
-  currentMyVideos = merged;
   var emptyBox = document.getElementById('emptyBox');
   var list = document.getElementById('list');
   list.innerHTML = '';
   if(merged.length === 0){
     emptyBox.style.display = 'block';
     document.getElementById('emptyTitle').textContent = 'No videos yet';
-    document.getElementById('emptyText').textContent = 'Upload your first video and it will show here.';
+    document.getElementById('emptyText').textContent = 'Tap Upload Video above to upload your first video.';
   } else {
     emptyBox.style.display = 'none';
     merged.forEach(function(video){ list.appendChild(makeCard(video)); });
   }
-  renderPlaylists();
 }
 
-function loadPlaylists(){
-  try { return JSON.parse(store.get('moviee_my_playlists') || '[]'); } catch(e){ return []; }
-}
-function savePlaylists(pls){ store.set('moviee_my_playlists', JSON.stringify(pls)); }
-
-function createPlaylist(){
-  var input = document.getElementById('plName');
-  var name = (input.value || '').trim();
-  if(!name) return;
-  var pls = loadPlaylists();
-  pls.unshift({id: Date.now(), name: name, videos: []});
-  savePlaylists(pls);
-  input.value = '';
-  renderPlaylists();
-}
-
-function renderPlaylists(){
-  var box = document.getElementById('playlistList');
-  if(!box) return;
-  var pls = loadPlaylists();
-  box.innerHTML = '';
-  if(pls.length === 0){
-    var p = document.createElement('p');
-    p.className = 'emptySmall';
-    p.textContent = 'No playlists yet. Create your first playlist above, then add your videos to it.';
-    box.appendChild(p);
-    return;
-  }
-  pls.forEach(function(pl, pi){
-    var item = document.createElement('div');
-    item.className = 'playItem';
-    var head = document.createElement('div');
-    head.className = 'playHead';
-    var b = document.createElement('b');
-    b.textContent = pl.name;
-    var span = document.createElement('span');
-    span.textContent = (pl.videos ? pl.videos.length : 0) + ' videos';
-    head.appendChild(b); head.appendChild(span);
-    item.appendChild(head);
-
-    var addRow = document.createElement('div');
-    addRow.className = 'playAdd';
-    var sel = document.createElement('select');
-    if(currentMyVideos.length === 0){
-      var opt0 = document.createElement('option');
-      opt0.textContent = 'No videos to add yet';
-      sel.appendChild(opt0); sel.disabled = true;
-    } else {
-      currentMyVideos.forEach(function(v, vi){
-        var opt = document.createElement('option');
-        opt.value = vi;
-        opt.textContent = v.title || 'Untitled video';
-        sel.appendChild(opt);
-      });
-    }
-    var addBtn = document.createElement('button');
-    addBtn.type = 'button'; addBtn.className = 'smallBtn'; addBtn.textContent = 'Add video';
-    addBtn.onclick = function(){
-      if(sel.disabled) return;
-      var v = currentMyVideos[Number(sel.value)];
-      if(!v) return;
-      var exists = (pl.videos || []).some(function(x){ return x.src === v.src; });
-      if(exists) return;
-      if(!pl.videos) pl.videos = [];
-      pl.videos.push({id: v.id || '', title: v.title || 'Untitled video', creator: v.creator || creatorDisplay, src: v.src || '', thumb: v.thumb || '', postedAt: v.postedAt || Date.now()});
-      savePlaylists(pls);
-      renderPlaylists();
-    };
-    addRow.appendChild(sel); addRow.appendChild(addBtn);
-    item.appendChild(addRow);
-
-    (pl.videos || []).forEach(function(vid, vi){
-      var row = document.createElement('button');
-      row.type = 'button'; row.className = 'playVid';
-      var label = document.createElement('span');
-      label.textContent = '▶ ' + (vid.title || 'Untitled video');
-      var rm = document.createElement('span');
-      rm.className = 'removeBtn'; rm.textContent = '×';
-      rm.onclick = function(ev){
-        ev.stopPropagation();
-        pl.videos.splice(vi, 1);
-        savePlaylists(pls);
-        renderPlaylists();
-      };
-      row.appendChild(label); row.appendChild(rm);
-      row.onclick = function(){ openPlayer(vid); };
-      item.appendChild(row);
-    });
-
-    box.appendChild(item);
-  });
-}
-
-function loadAllVideos(){
-  var allList = document.getElementById('allList');
-  allList.innerHTML = '';
-  if(!cid){
-    var p0 = document.createElement('p');
-    p0.className = 'emptySmall';
-    p0.textContent = 'Sign in as a creator to see your videos.';
-    allList.appendChild(p0);
-    return;
-  }
-  fetch(SUPABASE_URL + "/rest/v1/videos?select=*&creator_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=100", {headers: headers()})
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(rows){
-      allList.innerHTML = '';
-      if(!rows || rows.length === 0){
-        var p = document.createElement('p');
-        p.className = 'emptySmall';
-        p.textContent = 'No videos yet.';
-        allList.appendChild(p);
-        return;
-      }
-      rows.forEach(function(v){
-        allList.appendChild(makeCard({
-          title: v.title || 'Untitled video',
-          creator: creatorDisplay,
-          src: v.video_url || '',
-          thumb: v.thumbnail_url || '',
-          postedAt: v.published_at || v.created_at || Date.now(),
-          views: v.views || v.view_count || 0
-        }));
-      });
-    })
-    .catch(function(){ allList.innerHTML = ''; });
-}
-
-renderList([]);
-
-if(cid){
+function loadMyVideos(){
+  if(!cid){ renderList([]); return; }
   fetch(SUPABASE_URL + "/rest/v1/videos?select=*&creator_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=100", {headers: headers()})
     .then(function(r){ return r.ok ? r.json() : []; })
     .then(function(rows){ renderList(rows || []); })
     .catch(function(){ renderList([]); });
-} else {
-  renderList([]);
 }
-loadAllVideos();
+
+renderList([]);
+loadMyVideos();
 </script>
 </body>
 </html>
