@@ -29,6 +29,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
 .check{display:flex;gap:8px;align-items:center}
 .check input{width:auto}
 .btn{display:block;width:100%;background:var(--accent);color:#000;font-weight:900;padding:16px;border-radius:12px;border:0;font-size:16px;cursor:pointer;margin-top:8px}
+.btn:disabled{background:#1E2F4D;color:#7A8AA0;cursor:not-allowed}
 .btn2{display:block;width:100%;background:transparent;color:var(--accent);font-weight:900;padding:14px;border-radius:12px;border:1px solid var(--accent);font-size:15px;cursor:pointer;margin-top:10px}
 .bottom{text-align:center;margin-top:16px;font-size:14px;color:var(--muted)}
 .bottom a{color:var(--accent);font-weight:700;text-decoration:none}
@@ -58,8 +59,8 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
   </div>
 
   <div class="card" id="passBox">
-    <label>Cellphone Number</label>
-    <input id="phone" type="tel" placeholder="081 263 3193">
+    <label>Email Address</label>
+    <input id="email" type="email" placeholder="e.g. thabo@gmail.com">
     <label>Password</label>
     <div class="pass-wrap">
       <input id="password" type="password" placeholder="********">
@@ -69,8 +70,8 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
       <label class="check" style="margin:0"><input type="checkbox" id="remember" checked> Remember me</label>
       <a href="#" onclick="forgotPass();return false;">Forgot Password?</a>
     </div>
-    <button class="btn" onclick="loginWithPass()">Login</button>
-    <p class="note">Use the same cellphone + password you used to Sign Up</p>
+    <button class="btn" id="loginBtn" onclick="loginWithPass()">Login</button>
+    <p class="note">Use the same email + password you used to Sign Up</p>
   </div>
 
   <div class="card hidden" id="otpBox">
@@ -83,7 +84,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
         <input id="otpCode" placeholder="123456" maxlength="6">
       </div>
       <button class="btn" onclick="verifyOtp()">Verify & Login</button>
-      <p class="note">Demo OTP is 123456 — SMS provider will be connected later</p>
+      <p class="note">SMS login works only after a phone provider is connected in Supabase Authentication settings</p>
     </div>
   </div>
 
@@ -92,6 +93,9 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
 </div>
 
 <script>
+var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+
 function showTab(t){
   document.getElementById('tabPass').classList.toggle('active', t==='pass');
   document.getElementById('tabOtp').classList.toggle('active', t==='otp');
@@ -103,61 +107,147 @@ function togglePass(btn){
   el.type = el.type==='password' ? 'text' : 'password';
   btn.textContent = el.type==='password' ? '👁️' : '🙈';
 }
-function getSavedUser(){
-  try{ return JSON.parse(localStorage.getItem('moviee_user') || 'null'); }catch(e){ return null; }
+function sbHeaders(token){
+  return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(token||SUPABASE_KEY),"Content-Type":"application/json"};
 }
-function loginSuccess(user){
+function normPhone(p){
+  var s = String(p||'').replace(/[\s-]/g,'');
+  if(s.indexOf('+')===0) return s;
+  if(s.indexOf('0')===0) return '+27'+s.slice(1);
+  if(s.indexOf('27')===0) return '+'+s;
+  return s;
+}
+async function finishLogin(data){
+  var user = data.user || {};
+  var token = data.access_token || '';
+  var userId = String(user.id || '');
+  if(!userId){ alert('Login worked but no user id was returned. Please try again.'); return; }
+  var meta = user.user_metadata || {};
+  var existing = {};
+  try{ existing = JSON.parse(localStorage.getItem('moviee_profile') || localStorage.getItem('moviee_user') || '{}'); }catch(e){}
+
+  var prof = null;
+  try{
+    var r = await fetch(SUPABASE_URL+"/rest/v1/profiles?select=*&id=eq."+encodeURIComponent(userId)+"&limit=1",{headers:sbHeaders(token)});
+    var rows = await r.json().catch(function(){ return []; });
+    prof = (rows && rows[0]) || null;
+  }catch(e){}
+
+  var role = (prof && prof.role) || existing.role || meta.role || 'viewer';
+  var displayName = (prof && prof.display_name) || meta.display_name || existing.display_name || existing.name || user.email || 'Moviee User';
+  var phone = (prof && prof.phone) || existing.phone || meta.phone || '';
+  var email = user.email || existing.email || '';
+
+  if(!prof && email){
+    try{
+      await fetch(SUPABASE_URL+"/rest/v1/profiles",{
+        method:"POST",
+        headers:Object.assign({"Prefer":"return=minimal"}, sbHeaders(token)),
+        body:JSON.stringify({id:userId, email:email, display_name:displayName, avatar_url:null, phone:phone||null, role:role})
+      });
+    }catch(e){}
+  }
+
+  var profile = {
+    id:userId, email:email, display_name:displayName,
+    name:existing.name || displayName,
+    phone:phone, role:role,
+    channel:existing.channel || '', category:existing.category || '', payout:existing.payout || 'monthly'
+  };
+  localStorage.setItem('moviee_profile', JSON.stringify(profile));
+  localStorage.setItem('moviee_user', JSON.stringify(profile));
+  if(token) localStorage.setItem('moviee_access_token', token);
   localStorage.setItem('moviee_logged_in','true');
-  if(user && user.role==='creator'){
+
+  if(role==='creator'){
     window.location.href = 'creator.html';
   } else {
-    if(localStorage.getItem('moviee_paid')==='true'){
-      window.location.href = 'home.html';
-    } else {
-      window.location.href = 'pricing.html';
-    }
+    window.location.href = (localStorage.getItem('moviee_paid')==='true') ? 'home.html' : 'pricing.html';
   }
 }
-function loginWithPass(){
-  let phone = document.getElementById('phone').value.trim();
+async function loginWithPass(){
+  let email = document.getElementById('email').value.trim().toLowerCase();
   let pass = document.getElementById('password').value;
-  if(phone.length < 10){ alert('Please enter your Cellphone number'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('Please enter your Email Address'); return; }
   if(!pass){ alert('Please enter your Password'); return; }
-  let saved = getSavedUser();
-  if(saved && saved.phone.replace(/\s/g,'') === phone.replace(/\s/g,'')){
-    loginSuccess(saved);
-    return;
+  var btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Logging in...';
+  try{
+    var res = await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
+      method:"POST", headers:sbHeaders(null),
+      body:JSON.stringify({email:email, password:pass})
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(!res.ok){
+      alert('Email or password is wrong. Use the same email + password you used to Sign Up.');
+      btn.disabled = false; btn.textContent = 'Login';
+      return;
+    }
+    await finishLogin(data);
+  }catch(e){
+    alert('No connection. Check your data and try again.');
+    btn.disabled = false; btn.textContent = 'Login';
   }
-  if(phone.replace(/\s/g,'') === '0812633193'){
-    localStorage.setItem('moviee_user', JSON.stringify({name:'Thabo Mokoena', phone:phone, role:'viewer'}));
-    loginSuccess({role:'viewer'});
-    return;
-  }
-  alert('Account not found on this phone. Please Sign Up first, or check number.');
 }
-function sendOtp(){
-  let phone = document.getElementById('otpPhone').value.trim();
+async function forgotPass(){
+  let email = document.getElementById('email').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('Enter your Email Address first, then tap Forgot Password'); return; }
+  try{
+    var res = await fetch(SUPABASE_URL+"/auth/v1/recover",{
+      method:"POST", headers:sbHeaders(null),
+      body:JSON.stringify({email:email})
+    });
+    if(res.ok){
+      alert('Password reset email sent to ' + email + '\nCheck your inbox and spam folder.');
+    } else {
+      var data = await res.json().catch(function(){ return {}; });
+      alert(data.msg || data.message || 'Reset email could not be sent. Please try again.');
+    }
+  }catch(e){
+    alert('No connection. Check your data and try again.');
+  }
+}
+async function sendOtp(){
+  let phone = normPhone(document.getElementById('otpPhone').value);
   if(phone.length < 10){ alert('Please enter your Cellphone number'); return; }
-  document.getElementById('otpArea').classList.remove('hidden');
-  document.getElementById('sendOtpBtn').textContent = 'OTP Sent to ' + phone + ' ✓ Resend?';
-  alert('Demo OTP sent via SMS to ' + phone + '\nCode is 123456\n\nReal SMS will be connected later.');
-}
-function verifyOtp(){
-  let code = document.getElementById('otpCode').value.trim();
-  let phone = document.getElementById('otpPhone').value.trim();
-  if(code !== '123456'){ alert('Wrong OTP. Demo code is 123456'); return; }
-  let saved = getSavedUser();
-  if(saved && saved.phone.replace(/\s/g,'') === phone.replace(/\s/g,'')){
-    loginSuccess(saved);
-  } else {
-    localStorage.setItem('moviee_user', JSON.stringify({name:'Moviee Viewer', phone:phone, role:'viewer'}));
-    loginSuccess({role:'viewer'});
+  var btn = document.getElementById('sendOtpBtn');
+  btn.textContent = 'Sending...';
+  try{
+    var res = await fetch(SUPABASE_URL+"/auth/v1/otp",{
+      method:"POST", headers:sbHeaders(null),
+      body:JSON.stringify({phone:phone})
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(res.ok){
+      document.getElementById('otpArea').classList.remove('hidden');
+      btn.textContent = 'OTP Sent ✓ Resend?';
+    } else {
+      btn.textContent = 'Send OTP via SMS';
+      alert('SMS login is not connected yet in Supabase. Please use Password Login with your email for now.\n\n(' + (data.msg || data.message || 'phone provider not configured') + ')');
+    }
+  }catch(e){
+    btn.textContent = 'Send OTP via SMS';
+    alert('No connection. Check your data and try again.');
   }
 }
-function forgotPass(){
-  let phone = document.getElementById('phone').value.trim();
-  if(phone.length < 10){ alert('Enter your Cellphone first, then tap Forgot Password'); return; }
-  alert('Password reset SMS will be sent to ' + phone + '\n(SMS provider to be connected later)');
+async function verifyOtp(){
+  let code = document.getElementById('otpCode').value.trim();
+  let phone = normPhone(document.getElementById('otpPhone').value);
+  if(code.length !== 6){ alert('Enter the 6-digit OTP from SMS'); return; }
+  try{
+    var res = await fetch(SUPABASE_URL+"/auth/v1/verify",{
+      method:"POST", headers:sbHeaders(null),
+      body:JSON.stringify({phone:phone, token:code, type:'phone'})
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(!res.ok){
+      alert('Wrong or expired OTP. Please request a new code.');
+      return;
+    }
+    await finishLogin(data);
+  }catch(e){
+    alert('No connection. Check your data and try again.');
+  }
 }
 </script>
 </body>
