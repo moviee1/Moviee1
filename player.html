@@ -254,8 +254,10 @@ h1{font-size:28px}
 
   <div class="desc" id="desc">Loading description...</div>
 
-  <h2>Recommended videos</h2>
-  <div class="grid" id="grid"></div>
+  <div id="recBox">
+    <h2>Recommended videos</h2>
+    <div class="grid" id="grid"></div>
+  </div>
 </div>
 
 <script>
@@ -335,6 +337,21 @@ function viewerIdNow(){
     }
   }catch(e){}
   return "";
+}
+function isCreatorViewer(){
+  var p=parseKey("moviee_profile")||{};
+  var u=parseKey("moviee_user")||{};
+  var vals=[p.role,p.account_type,p.type,u.role,u.account_type,u.type];
+  for(var i=0;i<vals.length;i++){
+    var val=String(vals[i]||"").toLowerCase();
+    if(val==="creator"||val==="true") return true;
+  }
+  var bools=[p.is_creator,p.creator,u.is_creator,u.creator];
+  for(var j=0;j<bools.length;j++){
+    if(bools[j]===true||bools[j]===1||bools[j]==="1") return true;
+  }
+  if(u.channel||p.channel||p.channel_name) return true;
+  return false;
 }
 function makeUuid(){
   if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -668,6 +685,19 @@ function loadDbCounts(){
   });
 }
 function loadRecommended(){
+  var recBox=document.getElementById("recBox");
+  if(isCreatorViewer()){ if(recBox) recBox.style.display="none"; return; }
+  var viewer=viewerIdNow();
+  if(isUuid(viewer)){
+    getTable("videos","select=id&creator_id=eq."+encodeURIComponent(viewer)+"&limit=1").then(function(rows){
+      if(rows && rows.length){ if(recBox) recBox.style.display="none"; return; }
+      loadRecommendedNow();
+    });
+    return;
+  }
+  loadRecommendedNow();
+}
+function loadRecommendedNow(){
   getTable("videos","select=*&order=created_at.desc&limit=24").then(function(rows){
     var merged=[], seen={};
     function addList(list){
