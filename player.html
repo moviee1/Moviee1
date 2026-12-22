@@ -84,7 +84,7 @@ h1{font-size:25px;margin:18px 0 6px;line-height:1.25;overflow-wrap:anywhere}
 .creator-info strong{display:block;overflow-wrap:anywhere}
 .creator-info p{color:var(--muted);font-size:13px;margin-top:3px}
 .creator-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap}
-.subscribe{border:0;border-radius:25px;padding:11px 16px;background:var(--accent);color:#000;font-weight:bold;cursor:pointer;white-space:nowrap}
+.subscribe{border:0;border-radius:99px;padding:14px 22px;background:var(--accent);color:#000;font-weight:900;font-size:19px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:58px}
 .subscribe.subscribed{background:#1E2F4D;color:#fff;border:1px solid var(--accent)}
 .support-btn{border:0;border-radius:25px;padding:11px 16px;background:#fff;color:#000;font-weight:900;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
 .support-btn .heart{color:#e0245e;font-size:15px}
@@ -221,11 +221,11 @@ h1{font-size:28px}
     <div class="avatar" id="avatar">•</div>
     <div class="creator-info">
       <strong id="creatorName">Creator</strong>
-      <p id="creatorSubs">0 subscribers</p>
+      <p id="creatorSubs">0 followers</p>
       <p id="creatorStats">0 views • 0.00 watch hours</p>
     </div>
     <div class="creator-actions">
-      <button class="subscribe" id="subBtn" type="button" onclick="toggleSub()">Subscribe</button>
+      <button class="subscribe" id="subBtn" type="button" onclick="toggleSub()">+ Follow</button>
       <button class="support-btn" type="button" onclick="openTipPanel()"><span class="heart">♥</span> Support Creator</button>
     </div>
   </div>
@@ -557,9 +557,11 @@ function updateStats(){
   document.getElementById("creatorStats").textContent=text;
 }
 function renderSubs(){
-  document.getElementById("creatorSubs").textContent=fmtCount(subsCount)+" subscriber"+(subsCount===1?"":"s");
+  document.getElementById("creatorSubs").textContent=fmtCount(subsCount)+" follower"+(subsCount===1?"":"s");
   var b=document.getElementById("subBtn");
-  b.textContent=isSubscribed?"Subscribed ✓":"Subscribe";
+  var personPlus='<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1z"></path><path d="M19.5 4v6M16.5 7h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"></path></svg>';
+  var personCheck='<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1z"></path><path d="M16 10l2 2 4-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>';
+  b.innerHTML=isSubscribed?(personCheck+'<span>Following</span>'):(personPlus+'<span>+ Follow</span>');
   b.classList.toggle("subscribed",isSubscribed);
 }
 function renderBookmark(saved){
@@ -957,18 +959,18 @@ function toggleBookmark(){
   renderBookmark(!has);
 }
 function toggleSub(){
-  if(!creatorId){ toast("Subscribe will work when this video has a creator account"); return; }
+  if(!creatorId){ toast("Follow will work when this video has a creator account"); return; }
   var mySubs=parseKey("moviee_subscriptions"); if(!Array.isArray(mySubs)) mySubs=[];
   var ids=mySubs.map(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x);});
   var has=ids.indexOf(creatorId)>-1;
   if(has){
     ids=ids.filter(function(x){return x!==creatorId;});
     isSubscribed=false; subsCount=Math.max(0,subsCount-1);
-    toast("Unsubscribed from @"+(shownHandle||"creator"));
+    toast("Unfollowed @"+(shownHandle||"creator"));
   } else {
     ids.push(creatorId);
     isSubscribed=true; subsCount+=1;
-    toast("Subscribed to @"+(shownHandle||"creator"));
+    toast("Following @"+(shownHandle||"creator"));
   }
   store.set("moviee_subscriptions",JSON.stringify(ids));
   renderSubs();
