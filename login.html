@@ -59,8 +59,8 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
   </div>
 
   <div class="card" id="passBox">
-    <label>Email Address</label>
-    <input id="email" type="email" placeholder="e.g. thabo@gmail.com">
+    <label>Cellphone Number</label>
+    <input id="phone" type="tel" placeholder="081 263 3193">
     <label>Password</label>
     <div class="pass-wrap">
       <input id="password" type="password" placeholder="********">
@@ -71,7 +71,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
       <a href="#" onclick="forgotPass();return false;">Forgot Password?</a>
     </div>
     <button class="btn" id="loginBtn" onclick="loginWithPass()">Login</button>
-    <p class="note">Use the same email + password you used to Sign Up</p>
+    <p class="note">Use the same cellphone + password you used to Sign Up</p>
   </div>
 
   <div class="card hidden" id="otpBox">
@@ -84,7 +84,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
         <input id="otpCode" placeholder="123456" maxlength="6">
       </div>
       <button class="btn" onclick="verifyOtp()">Verify & Login</button>
-      <p class="note">SMS login works only after a phone provider is connected in Supabase Authentication settings</p>
+      <p class="note">SMS OTP login works only after an SMS provider is connected in Supabase</p>
     </div>
   </div>
 
@@ -110,6 +110,11 @@ function togglePass(btn){
 function sbHeaders(token){
   return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(token||SUPABASE_KEY),"Content-Type":"application/json"};
 }
+function phoneToEmail(phone){
+  var d = String(phone||'').replace(/\D/g,'');
+  if(d.indexOf('0')===0) d = '27'+d.slice(1);
+  return d+'@phone.moviee.co.za';
+}
 function normPhone(p){
   var s = String(p||'').replace(/[\s-]/g,'');
   if(s.indexOf('+')===0) return s;
@@ -134,16 +139,17 @@ async function finishLogin(data){
   }catch(e){}
 
   var role = (prof && prof.role) || existing.role || meta.role || 'viewer';
-  var displayName = (prof && prof.display_name) || meta.display_name || existing.display_name || existing.name || user.email || 'Moviee User';
+  var displayName = (prof && prof.display_name) || meta.display_name || existing.display_name || existing.name || 'Moviee User';
   var phone = (prof && prof.phone) || existing.phone || meta.phone || '';
-  var email = user.email || existing.email || '';
+  var rawEmail = user.email || existing.email || '';
+  var email = (rawEmail.indexOf('@phone.moviee.co.za')>-1) ? '' : rawEmail;
 
-  if(!prof && email){
+  if(!prof && rawEmail){
     try{
       await fetch(SUPABASE_URL+"/rest/v1/profiles",{
         method:"POST",
         headers:Object.assign({"Prefer":"return=minimal"}, sbHeaders(token)),
-        body:JSON.stringify({id:userId, email:email, display_name:displayName, avatar_url:null, phone:phone||null, role:role})
+        body:JSON.stringify({id:userId, email:rawEmail, display_name:displayName, avatar_url:null, phone:phone||null, role:role})
       });
     }catch(e){}
   }
@@ -166,10 +172,11 @@ async function finishLogin(data){
   }
 }
 async function loginWithPass(){
-  let email = document.getElementById('email').value.trim().toLowerCase();
+  let phone = document.getElementById('phone').value.trim();
   let pass = document.getElementById('password').value;
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('Please enter your Email Address'); return; }
+  if(phone.replace(/\D/g,'').length < 10){ alert('Please enter your Cellphone number'); return; }
   if(!pass){ alert('Please enter your Password'); return; }
+  var email = phoneToEmail(phone);
   var btn = document.getElementById('loginBtn');
   btn.disabled = true; btn.textContent = 'Logging in...';
   try{
@@ -179,7 +186,7 @@ async function loginWithPass(){
     });
     var data = await res.json().catch(function(){ return {}; });
     if(!res.ok){
-      alert('Email or password is wrong. Use the same email + password you used to Sign Up.');
+      alert('Cellphone or password is wrong. Use the same cellphone + password you used to Sign Up. If you signed up before this fix, please create the account again on Signup.');
       btn.disabled = false; btn.textContent = 'Login';
       return;
     }
@@ -189,27 +196,12 @@ async function loginWithPass(){
     btn.disabled = false; btn.textContent = 'Login';
   }
 }
-async function forgotPass(){
-  let email = document.getElementById('email').value.trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('Enter your Email Address first, then tap Forgot Password'); return; }
-  try{
-    var res = await fetch(SUPABASE_URL+"/auth/v1/recover",{
-      method:"POST", headers:sbHeaders(null),
-      body:JSON.stringify({email:email})
-    });
-    if(res.ok){
-      alert('Password reset email sent to ' + email + '\nCheck your inbox and spam folder.');
-    } else {
-      var data = await res.json().catch(function(){ return {}; });
-      alert(data.msg || data.message || 'Reset email could not be sent. Please try again.');
-    }
-  }catch(e){
-    alert('No connection. Check your data and try again.');
-  }
+function forgotPass(){
+  alert('Password reset by SMS is not connected yet.\n\nPlease keep your password safe. SMS reset will be connected when the SMS provider is added.');
 }
 async function sendOtp(){
   let phone = normPhone(document.getElementById('otpPhone').value);
-  if(phone.length < 10){ alert('Please enter your Cellphone number'); return; }
+  if(phone.replace(/\D/g,'').length < 10){ alert('Please enter your Cellphone number'); return; }
   var btn = document.getElementById('sendOtpBtn');
   btn.textContent = 'Sending...';
   try{
@@ -223,7 +215,7 @@ async function sendOtp(){
       btn.textContent = 'OTP Sent ✓ Resend?';
     } else {
       btn.textContent = 'Send OTP via SMS';
-      alert('SMS login is not connected yet in Supabase. Please use Password Login with your email for now.\n\n(' + (data.msg || data.message || 'phone provider not configured') + ')');
+      alert('SMS login is not connected yet in Supabase. Please use Password Login with your cellphone for now.\n\n(' + (data.msg || data.message || 'phone provider not configured') + ')');
     }
   }catch(e){
     btn.textContent = 'Send OTP via SMS';
