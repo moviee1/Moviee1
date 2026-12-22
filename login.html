@@ -84,7 +84,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
         <input id="otpCode" placeholder="123456" maxlength="6">
       </div>
       <button class="btn" onclick="verifyOtp()">Verify & Login</button>
-      <p class="note">SMS OTP login works only after an SMS provider is connected in Supabase</p>
+      <p class="note">SMS OTP login will be connected later. Use Password Login for now.</p>
     </div>
   </div>
 
@@ -107,90 +107,53 @@ function togglePass(btn){
   el.type = el.type==='password' ? 'text' : 'password';
   btn.textContent = el.type==='password' ? '👁️' : '🙈';
 }
-function sbHeaders(token){
-  return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(token||SUPABASE_KEY),"Content-Type":"application/json"};
+function sbHeaders(){
+  return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
 }
-function phoneToEmail(phone){
+function canonPhone(phone){
   var d = String(phone||'').replace(/\D/g,'');
-  if(d.indexOf('0')===0) d = '27'+d.slice(1);
-  return d+'@phone.moviee.co.za';
-}
-function normPhone(p){
-  var s = String(p||'').replace(/[\s-]/g,'');
-  if(s.indexOf('+')===0) return s;
-  if(s.indexOf('0')===0) return '+27'+s.slice(1);
-  if(s.indexOf('27')===0) return '+'+s;
-  return s;
-}
-async function finishLogin(data){
-  var user = data.user || {};
-  var token = data.access_token || '';
-  var userId = String(user.id || '');
-  if(!userId){ alert('Login worked but no user id was returned. Please try again.'); return; }
-  var meta = user.user_metadata || {};
-  var existing = {};
-  try{ existing = JSON.parse(localStorage.getItem('moviee_profile') || localStorage.getItem('moviee_user') || '{}'); }catch(e){}
-
-  var prof = null;
-  try{
-    var r = await fetch(SUPABASE_URL+"/rest/v1/profiles?select=*&id=eq."+encodeURIComponent(userId)+"&limit=1",{headers:sbHeaders(token)});
-    var rows = await r.json().catch(function(){ return []; });
-    prof = (rows && rows[0]) || null;
-  }catch(e){}
-
-  var role = (prof && prof.role) || existing.role || meta.role || 'viewer';
-  var displayName = (prof && prof.display_name) || meta.display_name || existing.display_name || existing.name || 'Moviee User';
-  var phone = (prof && prof.phone) || existing.phone || meta.phone || '';
-  var rawEmail = user.email || existing.email || '';
-  var email = (rawEmail.indexOf('@phone.moviee.co.za')>-1) ? '' : rawEmail;
-
-  if(!prof && rawEmail){
-    try{
-      await fetch(SUPABASE_URL+"/rest/v1/profiles",{
-        method:"POST",
-        headers:Object.assign({"Prefer":"return=minimal"}, sbHeaders(token)),
-        body:JSON.stringify({id:userId, email:rawEmail, display_name:displayName, avatar_url:null, phone:phone||null, role:role})
-      });
-    }catch(e){}
-  }
-
-  var profile = {
-    id:userId, email:email, display_name:displayName,
-    name:existing.name || displayName,
-    phone:phone, role:role,
-    channel:existing.channel || '', category:existing.category || '', payout:existing.payout || 'monthly'
-  };
-  localStorage.setItem('moviee_profile', JSON.stringify(profile));
-  localStorage.setItem('moviee_user', JSON.stringify(profile));
-  if(token) localStorage.setItem('moviee_access_token', token);
-  localStorage.setItem('moviee_logged_in','true');
-
-  if(role==='creator'){
-    window.location.href = 'creator.html';
-  } else {
-    window.location.href = (localStorage.getItem('moviee_paid')==='true') ? 'home.html' : 'pricing.html';
-  }
+  if(d.indexOf('27')===0) d = d.slice(2);
+  if(d.indexOf('0')===0) d = d.slice(1);
+  if(d.length>9) d = d.slice(-9);
+  return '27'+d;
 }
 async function loginWithPass(){
   let phone = document.getElementById('phone').value.trim();
   let pass = document.getElementById('password').value;
-  if(phone.replace(/\D/g,'').length < 10){ alert('Please enter your Cellphone number'); return; }
+  if(canonPhone(phone).length !== 11){ alert('Please enter a valid SA Cellphone number'); return; }
   if(!pass){ alert('Please enter your Password'); return; }
-  var email = phoneToEmail(phone);
   var btn = document.getElementById('loginBtn');
   btn.disabled = true; btn.textContent = 'Logging in...';
   try{
-    var res = await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
-      method:"POST", headers:sbHeaders(null),
-      body:JSON.stringify({email:email, password:pass})
+    var res = await fetch(SUPABASE_URL+"/rest/v1/rpc/login_with_phone",{
+      method:"POST",
+      headers:sbHeaders(),
+      body:JSON.stringify({p_phone: canonPhone(phone), p_password: pass})
     });
     var data = await res.json().catch(function(){ return {}; });
-    if(!res.ok){
-      alert('Cellphone or password is wrong. Use the same cellphone + password you used to Sign Up. If you signed up before this fix, please create the account again on Signup.');
+    if(!res.ok || !data || !data.id){
+      alert('Cellphone or password is wrong. Use the same cellphone + password you used to Sign Up. Accounts created before the phone-only fix must Sign Up again.');
       btn.disabled = false; btn.textContent = 'Login';
       return;
     }
-    await finishLogin(data);
+    var profile = {
+      id:String(data.id),
+      display_name:data.display_name || 'Moviee User',
+      name:data.display_name || 'Moviee User',
+      phone:phone,
+      role:data.role || 'viewer',
+      channel:data.channel || '',
+      category:data.category || '',
+      payout:data.payout || 'monthly'
+    };
+    localStorage.setItem('moviee_profile', JSON.stringify(profile));
+    localStorage.setItem('moviee_user', JSON.stringify(profile));
+    localStorage.setItem('moviee_logged_in','true');
+    if(profile.role==='creator'){
+      window.location.href = 'creator.html';
+    } else {
+      window.location.href = (localStorage.getItem('moviee_paid')==='true') ? 'home.html' : 'pricing.html';
+    }
   }catch(e){
     alert('No connection. Check your data and try again.');
     btn.disabled = false; btn.textContent = 'Login';
@@ -199,47 +162,11 @@ async function loginWithPass(){
 function forgotPass(){
   alert('Password reset by SMS is not connected yet.\n\nPlease keep your password safe. SMS reset will be connected when the SMS provider is added.');
 }
-async function sendOtp(){
-  let phone = normPhone(document.getElementById('otpPhone').value);
-  if(phone.replace(/\D/g,'').length < 10){ alert('Please enter your Cellphone number'); return; }
-  var btn = document.getElementById('sendOtpBtn');
-  btn.textContent = 'Sending...';
-  try{
-    var res = await fetch(SUPABASE_URL+"/auth/v1/otp",{
-      method:"POST", headers:sbHeaders(null),
-      body:JSON.stringify({phone:phone})
-    });
-    var data = await res.json().catch(function(){ return {}; });
-    if(res.ok){
-      document.getElementById('otpArea').classList.remove('hidden');
-      btn.textContent = 'OTP Sent ✓ Resend?';
-    } else {
-      btn.textContent = 'Send OTP via SMS';
-      alert('SMS login is not connected yet in Supabase. Please use Password Login with your cellphone for now.\n\n(' + (data.msg || data.message || 'phone provider not configured') + ')');
-    }
-  }catch(e){
-    btn.textContent = 'Send OTP via SMS';
-    alert('No connection. Check your data and try again.');
-  }
+function sendOtp(){
+  alert('SMS OTP login is not connected yet.\n\nPlease use Password Login with your cellphone for now.');
 }
-async function verifyOtp(){
-  let code = document.getElementById('otpCode').value.trim();
-  let phone = normPhone(document.getElementById('otpPhone').value);
-  if(code.length !== 6){ alert('Enter the 6-digit OTP from SMS'); return; }
-  try{
-    var res = await fetch(SUPABASE_URL+"/auth/v1/verify",{
-      method:"POST", headers:sbHeaders(null),
-      body:JSON.stringify({phone:phone, token:code, type:'phone'})
-    });
-    var data = await res.json().catch(function(){ return {}; });
-    if(!res.ok){
-      alert('Wrong or expired OTP. Please request a new code.');
-      return;
-    }
-    await finishLogin(data);
-  }catch(e){
-    alert('No connection. Check your data and try again.');
-  }
+function verifyOtp(){
+  alert('SMS OTP login is not connected yet.\n\nPlease use Password Login with your cellphone for now.');
 }
 </script>
 </body>
