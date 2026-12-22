@@ -58,7 +58,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
     <label>Full Name</label>
     <input id="fullname" placeholder="e.g. Thabo Mokoena">
 
-    <label>Cellphone Number (for SMS)</label>
+    <label>Cellphone Number</label>
     <input id="phone" type="tel" placeholder="081 263 3193">
 
     <div class="creator-extra" id="creatorExtra">
@@ -95,7 +95,6 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backgr
   </div>
 
   <p class="bottom">Already have account? <a href="login.html">Login</a></p>
-  <p class="note">OTP by SMS will be asked when you Login next time. Not now.</p>
 </div>
 
 <script>
@@ -122,22 +121,15 @@ function togglePass(id, btn){
   el.type = el.type==='password' ? 'text' : 'password';
   btn.textContent = el.type==='password' ? '👁️' : '🙈';
 }
-function sbHeaders(token){
-  return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(token||SUPABASE_KEY),"Content-Type":"application/json"};
+function sbHeaders(){
+  return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
 }
-function phoneToEmail(phone){
+function canonPhone(phone){
   var d = String(phone||'').replace(/\D/g,'');
-  if(d.indexOf('0')===0) d = '27'+d.slice(1);
-  return d+'@phone.moviee.co.za';
-}
-function insertProfile(userId, token, email, displayName, phone, includeRole){
-  var body = {id:userId, email:email, display_name:displayName, avatar_url:null, phone:phone};
-  if(includeRole) body.role = role;
-  return fetch(SUPABASE_URL+"/rest/v1/profiles",{
-    method:"POST",
-    headers:Object.assign({"Prefer":"return=minimal"}, sbHeaders(token)),
-    body:JSON.stringify(body)
-  }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  if(d.indexOf('27')===0) d = d.slice(2);
+  if(d.indexOf('0')===0) d = d.slice(1);
+  if(d.length>9) d = d.slice(-9);
+  return '27'+d;
 }
 async function createAccount(){
   let name = document.getElementById('fullname').value.trim();
@@ -148,7 +140,7 @@ async function createAccount(){
   let channel = document.getElementById('channel') ? document.getElementById('channel').value.trim() : '';
   let category = document.getElementById('category') ? document.getElementById('category').value.trim() : '';
   if(!name){ alert('Please enter your Full Name'); return; }
-  if(phone.replace(/\D/g,'').length < 10){ alert('Please enter a valid SA Cellphone number'); return; }
+  if(canonPhone(phone).length !== 11){ alert('Please enter a valid SA Cellphone number'); return; }
   if(pass.length < 6){ alert('Password must be at least 6 characters'); return; }
   if(pass !== confirm){ alert('Passwords do not match'); return; }
   if(!agree){ alert('Please tick I agree to Terms & POPIA'); return; }
@@ -159,50 +151,46 @@ async function createAccount(){
   btn.disabled = true;
   btn.textContent = 'Creating your account...';
 
-  var email = phoneToEmail(phone);
   var displayName = (role==='creator' && channel) ? channel : name;
 
   try{
-    var res = await fetch(SUPABASE_URL+"/auth/v1/signup",{
+    var res = await fetch(SUPABASE_URL+"/rest/v1/rpc/signup_with_phone",{
       method:"POST",
-      headers:sbHeaders(null),
-      body:JSON.stringify({email:email, password:pass, data:{display_name:displayName, role:role, phone:phone}})
+      headers:sbHeaders(),
+      body:JSON.stringify({
+        p_phone: canonPhone(phone),
+        p_password: pass,
+        p_display_name: displayName,
+        p_role: role,
+        p_channel: channel,
+        p_category: category,
+        p_payout: payout
+      })
     });
     var data = await res.json().catch(function(){ return {}; });
     if(!res.ok){
-      var msg = data.msg || data.message || data.error_description || data.error || 'Signup failed. Please try again.';
-      alert(msg);
+      var raw = String(data.message || data.msg || data.error || '');
+      if(raw.indexOf('duplicate')>-1 || raw.indexOf('unique')>-1 || raw.indexOf('app_users_phone')>-1){
+        alert('This cellphone already has an account. Please Login with the same cellphone + password.');
+      } else {
+        alert('Account could not be created. Please check your connection and try again.');
+      }
       btn.disabled = false; btn.textContent = oldText;
       return;
     }
-    var userId = data.user && data.user.id ? String(data.user.id) : '';
-    var token = data.access_token || '';
+    var userId = data && data.id ? String(data.id) : '';
     if(!userId){
-      alert('This cellphone may already have an account. Please try Login with the same cellphone + password.');
+      alert('Account could not be created. Please try again.');
       btn.disabled = false; btn.textContent = oldText;
       return;
     }
-
-    var saved = await insertProfile(userId, token, email, displayName, phone, true);
-    if(!saved) saved = await insertProfile(userId, token, email, displayName, phone, false);
-
     var profile = {
-      id:userId, email:'', display_name:displayName, name:name,
+      id:userId, display_name:displayName, name:name,
       phone:phone, role:role, channel:channel, category:category, payout:payout
     };
     localStorage.setItem('moviee_profile', JSON.stringify(profile));
     localStorage.setItem('moviee_user', JSON.stringify(profile));
-    if(token) localStorage.setItem('moviee_access_token', token);
     localStorage.setItem('moviee_logged_in','true');
-
-    if(!token){
-      alert('Account created. Please Login with your cellphone + password.');
-      window.location.href = 'login.html';
-      return;
-    }
-    if(!saved){
-      alert('Account created and you are logged in, but your profile could not be saved yet. Please tell Moviee development, do not create a second account with the same cellphone.');
-    }
     window.location.href = role==='viewer' ? 'pricing.html' : 'creator.html';
   }catch(e){
     alert('No connection. Check your data and try again.');
