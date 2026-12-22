@@ -175,8 +175,8 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
   <a class="item" href="#continue" onclick="closeMenu()"><span class="ic">▶</span>Continue Watching</a>
   <a class="item" href="#watchlist" onclick="closeMenu()"><span class="ic">🔖</span>Watchlist<small id="navWatchCount">0</small></a>
   <a class="item" href="#discover" onclick="closeMenu()"><span class="ic">⌕</span>Discover Videos</a>
-  <a class="item" href="#mysubs" onclick="closeMenu()"><span class="ic">⭐</span>My Subscriptions</a>
-  <a class="item" href="#mypayments" onclick="closeMenu()"><span class="ic">💳</span>My Payments</a>
+  <a class="item" href="#mysubs" onclick="closeMenu()"><span class="ic">⭐</span>Creators I Follow</a>
+  <a class="item" href="subscriptions.html" onclick="closeMenu()"><span class="ic">💳</span>My Subscription</a>
   <a class="item" href="notifications.html" onclick="closeMenu()"><span class="ic">🔔</span>Notifications<small id="navNotifCount" style="display:none">0</small></a>
   <div class="divider"></div>
   <div class="section">ACCOUNT</div>
@@ -226,19 +226,9 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100
   </div>
 
   <div id="mysubs">
-    <div class="secHead"><div><h2>⭐ My Subscriptions</h2><p>Creators you subscribe to, expiry and new videos</p></div></div>
+    <div class="secHead"><div><h2>⭐ Creators I Follow</h2><p>Creators you follow and their new videos</p></div></div>
     <div class="panel" id="subsPanel"><p style="color:var(--muted);font-size:14px">Loading subscriptions...</p></div>
     <div id="subNewVideos" style="margin-top:14px"></div>
-  </div>
-
-  <div id="mypayments">
-    <div class="secHead"><div><h2>💳 My Payments</h2><p>Subscription payments, tip payments, dates and references</p></div></div>
-    <div class="panel" id="paymentsPanel"><p style="color:var(--muted);font-size:14px">Loading payments...</p></div>
-    <div class="planRow">
-      <div class="planBox" id="plan35"><small>Basic</small><b>R35</b><small>per month</small><a class="planBtn" href="subscription.html?plan=35">Choose R35</a></div>
-      <div class="planBox" id="plan75"><small>Standard</small><b>R75</b><small>per month</small><a class="planBtn" href="subscription.html?plan=75">Upgrade to R75</a></div>
-      <div class="planBox" id="plan105"><small>Premium</small><b>R105</b><small>per month</small><a class="planBtn" href="subscription.html?plan=105">Upgrade to R105</a></div>
-    </div>
   </div>
 
   <div id="accountSettings">
@@ -325,7 +315,6 @@ function fmtPos(sec){
   return m+":"+(s<10?"0":"")+s;
 }
 
-/* Watch history and resume: supports moviee_watch_history, moviee_<id>_sec, moviee_progress_<id> */
 function historyMap(){
   var map = {};
   var hist = parseKey("moviee_watch_history");
@@ -589,7 +578,8 @@ function normalizedPayments(){
   return out;
 }
 function renderPayments(){
-  var panel=$("paymentsPanel"); var pays=normalizedPayments();
+  var panel=$("paymentsPanel"); if(!panel) return;
+  var pays=normalizedPayments();
   var subObj=parseKey("moviee_subscription")||{};
   var planText=subObj.plan||currentUser().plan||currentUser().subscription_plan||"";
   var planNum=0;
