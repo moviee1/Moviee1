@@ -20,10 +20,13 @@ h1 span{color:var(--accent)}
 .toggle button{border:0;background:transparent;color:#fff;padding:11px 20px;border-radius:40px;font-weight:800;cursor:pointer;font-size:14px}
 .toggle button.active{background:var(--accent);color:#000}
 .save-note{color:var(--accent);font-size:13px;font-weight:700;min-height:18px}
+.upgradeNote{display:none;background:#12233F;border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin:16px auto 0;max-width:640px;font-size:14px;color:#E8EEF7;text-align:left}
+.upgradeNote b{color:var(--accent)}
 .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px;text-align:left}
 @media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr}}
 .card{background:var(--card);border:1px solid #1e2f4d;border-radius:18px;padding:22px;position:relative}
 .card.popular{border:2px solid var(--accent)}
+.card.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(0,229,192,.18)}
 .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;font-size:11px;font-weight:900;padding:6px 12px;border-radius:20px;white-space:nowrap}
 .card h2{font-size:20px;margin-bottom:4px}
 .card p.plan-sub{color:var(--muted);font-size:13px}
@@ -37,7 +40,17 @@ h1 span{color:var(--accent)}
 .card li:before{content:"✓ ";color:var(--accent);font-weight:900}
 .btn{display:block;text-align:center;background:var(--accent);color:#000;font-weight:900;padding:14px;border-radius:12px;text-decoration:none;font-size:16px;cursor:pointer}
 .btn.outline{background:transparent;color:#fff;border:1px solid var(--accent)}
-.note{color:var(--muted);font-size:12px;margin-top:16px;text-align:center}
+.payTitle{color:var(--muted);font-size:13px;font-weight:700;margin-top:24px}
+.payMethods{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.payBadge{background:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;justify-content:center;min-height:42px}
+.visaLogo{color:#1A1F71;font-weight:900;font-style:italic;font-size:21px;letter-spacing:1px;line-height:1}
+.mcLogo{position:relative;width:40px;height:24px;display:block}
+.mcLogo i{position:absolute;top:2px;width:20px;height:20px;border-radius:50%;display:block}
+.mcLogo i:first-child{left:3px;background:#EB001B}
+.mcLogo i:last-child{left:17px;background:#F79E1B;opacity:.92}
+.capitecLogo{color:#00AEEF;font-weight:900;font-size:15px;line-height:1;white-space:nowrap}
+.payBankLogo{color:#0A1428;font-weight:900;font-size:14px;line-height:1;white-space:nowrap}
+.note{color:var(--muted);font-size:12px;margin-top:14px;text-align:center}
 .footer{color:#5a6b84;font-size:12px;text-align:center;padding:18px}
 </style>
 </head>
@@ -61,8 +74,10 @@ h1 span{color:var(--accent)}
   </div>
   <div class="save-note" id="saveNote">2 Months FREE on Yearly</div>
 
+  <div class="upgradeNote" id="upgradeNote"></div>
+
   <div class="grid">
-    <div class="card">
+    <div class="card" id="card-mobile">
       <h2>Moviee Mobile</h2>
       <p class="plan-sub">For 1 person</p>
       <div class="price" id="price-mobile">R35<small> / month</small></div>
@@ -77,7 +92,7 @@ h1 span{color:var(--accent)}
       <a href="#" class="btn outline" id="cta-mobile" onclick="choosePlan('mobile');return false;">Start R35</a>
     </div>
 
-    <div class="card popular">
+    <div class="card popular" id="card-standard">
       <div class="badge">MOST POPULAR</div>
       <h2>Moviee Standard</h2>
       <p class="plan-sub">For couples</p>
@@ -93,7 +108,7 @@ h1 span{color:var(--accent)}
       <a href="#" class="btn" id="cta-standard" onclick="choosePlan('standard');return false;">Start R75</a>
     </div>
 
-    <div class="card">
+    <div class="card" id="card-premium">
       <h2>Moviee Premium</h2>
       <p class="plan-sub">For family</p>
       <div class="price" id="price-premium">R105<small> / month</small></div>
@@ -109,6 +124,14 @@ h1 span{color:var(--accent)}
     </div>
   </div>
 
+  <p class="payTitle">We accept</p>
+  <div class="payMethods">
+    <div class="payBadge" aria-label="Visa"><span class="visaLogo">VISA</span></div>
+    <div class="payBadge" aria-label="Mastercard"><span class="mcLogo"><i></i><i></i></span></div>
+    <div class="payBadge" aria-label="Capitec Pay"><span class="capitecLogo">Capitec Pay</span></div>
+    <div class="payBadge" aria-label="Pay by Bank"><span class="payBankLogo">🏦 Pay by Bank</span></div>
+  </div>
+
   <p class="note">Pay with Capitec Pay / Card / EFT • Cancel anytime • Yearly = 2 Months FREE</p>
 </div>
 
@@ -117,9 +140,9 @@ h1 span{color:var(--accent)}
 <script>
 let billing = 'monthly';
 const plans = {
-  mobile:   {monthly:35, yearly:350, was:420, save:70},
-  standard: {monthly:75, yearly:750, was:900, save:150},
-  premium:  {monthly:105, yearly:1050, was:1260, save:210}
+  mobile:   {name:'Moviee Mobile', monthly:35, yearly:350, was:420, save:70},
+  standard: {name:'Moviee Standard', monthly:75, yearly:750, was:900, save:150},
+  premium:  {name:'Moviee Premium', monthly:105, yearly:1050, was:1260, save:210}
 };
 function fmt(n){ return n.toLocaleString('en-ZA'); }
 function setBilling(type){
@@ -137,12 +160,12 @@ function setBilling(type){
       priceEl.innerHTML = 'R'+p.monthly+'<small> / month</small>';
       wasEl.innerHTML = '';
       saveEl.innerHTML = '';
-      ctaEl.textContent = 'Start R'+p.monthly;
+      ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to R'+p.monthly : 'Start R'+p.monthly;
     } else {
       priceEl.innerHTML = 'R'+fmt(p.yearly)+'<small> / year</small>';
       wasEl.innerHTML = '<s>R'+fmt(p.was)+'</s> per year';
       saveEl.innerHTML = 'Save R'+fmt(p.save)+' — 2 Months FREE';
-      ctaEl.textContent = 'Start R'+fmt(p.yearly);
+      ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to R'+fmt(p.yearly) : 'Start R'+fmt(p.yearly);
     }
   }
 }
@@ -151,9 +174,34 @@ function choosePlan(plan){
     window.location.href = 'signup.html';
     return;
   }
-  window.location.href = 'checkout.html?plan='+plan+'&billing='+billing;
+  let url = 'checkout.html?plan='+plan+'&billing='+billing;
+  if(upgradeMode) url += '&change=1';
+  window.location.href = url;
 }
-setBilling('monthly');
+
+/* Upgrade / change plan from subscriptions.html?plan=75&billing=yearly */
+var params = new URLSearchParams(location.search);
+var planParam = params.get('plan') || '';
+var billingParam = params.get('billing') || '';
+var upgradePlan = planParam==='35' ? 'mobile' : planParam==='105' ? 'premium' : planParam==='75' ? 'standard' : planParam;
+var upgradeMode = (upgradePlan==='mobile' || upgradePlan==='standard' || upgradePlan==='premium');
+
+if(billingParam==='yearly' || billingParam==='monthly'){
+  setBilling(billingParam);
+} else {
+  setBilling('monthly');
+}
+
+if(upgradeMode){
+  var cardEl = document.getElementById('card-'+upgradePlan);
+  if(cardEl) cardEl.classList.add('sel');
+  var p = plans[upgradePlan];
+  var amt = billing==='yearly' ? 'R'+fmt(p.yearly)+'/year' : 'R'+p.monthly+'/month';
+  var note = document.getElementById('upgradeNote');
+  note.style.display = 'block';
+  note.innerHTML = '<b>Changing your plan?</b> You chose <b>'+p.name+' — '+amt+'</b>. Your new plan will replace your old plan on the next page. Please pay only on the next page, do not pay twice.';
+  setBilling(billing);
+}
 </script>
 </body>
 </html>
