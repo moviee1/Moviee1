@@ -94,6 +94,7 @@ h2{font-size:19px;margin-bottom:14px}
 .card{background:var(--card);border:1px solid #1c304a;border-radius:12px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;padding:0;width:100%}
 .thumb{height:110px;background:#0E2F3D;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb video{width:100%;height:100%;object-fit:cover;display:block}
 .card .pad{padding:11px}.card strong{font-size:14px;display:block;line-height:1.35}.card p{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
 .emptyRec{color:var(--muted);font-size:14px;background:var(--card);border:1px solid #1c304a;border-radius:14px;padding:16px;grid-column:1/-1;line-height:1.55}
 .emptyRec b{color:#fff;display:block;margin-bottom:4px}
@@ -225,7 +226,7 @@ h1{font-size:28px}
       <p id="creatorStats">0 views • 0.00 watch hours</p>
     </div>
     <div class="creator-actions">
-      <button class="subscribe" id="subBtn" type="button" onclick="toggleSub()">+ Follow</button>
+      <button class="subscribe" id="subBtn" type="button" onclick="toggleSub()">Follow</button>
       <button class="support-btn" type="button" onclick="openTipPanel()"><span class="heart">♥</span> Support Creator</button>
     </div>
   </div>
@@ -561,7 +562,7 @@ function renderSubs(){
   var b=document.getElementById("subBtn");
   var personPlus='<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1z"></path><path d="M19.5 4v6M16.5 7h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"></path></svg>';
   var personCheck='<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1z"></path><path d="M16 10l2 2 4-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>';
-  b.innerHTML=isSubscribed?(personCheck+'<span>Following</span>'):(personPlus+'<span>+ Follow</span>');
+  b.innerHTML=isSubscribed?(personCheck+'<span>Following</span>'):(personPlus+'<span>Follow</span>');
   b.classList.toggle("subscribed",isSubscribed);
 }
 function renderBookmark(saved){
@@ -700,6 +701,7 @@ function loadRecommended(){
   loadRecommendedNow();
 }
 function loadRecommendedNow(){
+  var rb=document.getElementById("recBox"); if(rb) rb.style.display="";
   getTable("videos","select=*&order=created_at.desc&limit=24").then(function(rows){
     var merged=[], seen={};
     function addList(list){
@@ -738,11 +740,16 @@ function renderRecommended(list){
   }
   filtered.slice(0,9).forEach(function(item){
     var b=document.createElement("button"); b.className="card"; b.type="button";
-    var thumb=item.thumbnail_url||item.thumbnail||"";
+    var thumb=item.thumbnail_url||item.thumbnail||item.poster||"";
+    var vsrc=vidSrc(item);
     var ts=item.created_at?new Date(item.created_at).getTime():(item.createdAt||item.ts||0);
     var views=item.views||item.view_count||0;
     var handleText=cleanHandle(item.handle||item.username||"")||cleanHandle(item.creator_name||item.creator||"creator");
-    b.innerHTML="<div class='thumb'>"+(thumb?"<img src='"+thumb+"' alt=''>":"▶")+"</div><div class='pad'><strong></strong><p>@" + handleText + (ts?" • Posted "+timeAgoFromTs(ts):"") + (views?" • "+fmtCount(views)+" views":"") + "</p></div>";
+    b.innerHTML="<div class='thumb'></div><div class='pad'><strong></strong><p>@" + handleText + (ts?" • Posted "+timeAgoFromTs(ts):"") + (views?" • "+fmtCount(views)+" views":"") + "</p></div>";
+    var th=b.querySelector(".thumb");
+    if(thumb){ var im=document.createElement("img"); im.alt=""; im.src=thumb; th.appendChild(im); }
+    else if(vsrc){ var ve=document.createElement("video"); ve.muted=true; ve.playsInline=true; ve.preload="metadata"; ve.src=vsrc+"#t=1"; th.appendChild(ve); }
+    else { th.textContent="▶"; }
     b.querySelector("strong").textContent=item.title||"Untitled video";
     b.onclick=function(){
       var iid=vidId(item);
