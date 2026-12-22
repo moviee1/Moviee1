@@ -45,6 +45,9 @@ textarea{min-height:90px;resize:vertical}
 .radio-card{flex:1;border:1px solid #1e2f4d;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:14px;font-weight:800;background:#060D1A}
 .radio-card.active{border:2px solid var(--accent);color:var(--accent)}
 #thumbPreview{display:none;width:100%;border-radius:10px;margin-top:6px;background:#000}
+.thumb-btn{background:none;border:1px solid var(--accent);color:var(--accent);font-weight:800;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:13px;width:100%;margin-top:8px}
+.thumb-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.thumb-note span{color:var(--accent);font-weight:700}
 .btn{display:block;width:100%;background:var(--accent);color:#000;font-weight:900;padding:16px;border-radius:12px;border:0;font-size:16px;cursor:pointer}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #16233d;font-size:14px}
@@ -106,7 +109,11 @@ textarea{min-height:90px;resize:vertical}
       <option>Comedy</option><option>Documentaries</option>
     </select>
 
-    <label>Thumbnail — auto picture from your video</label>
+    <label><b>Thumbnail picture</b> — optional</label>
+    <button type="button" class="thumb-btn" onclick="document.getElementById('thumbInput').click()">🖼️ Upload Thumbnail Picture (Optional)</button>
+    <input type="file" id="thumbInput" accept="image/*" style="display:none" onchange="selectCustomThumb(event)">
+    <div class="thumb-note" id="thumbNote">No picture? <span>We will use auto picture from your video.</span></div>
+    <button type="button" class="thumb-btn hidden" id="removeThumbBtn" onclick="removeCustomThumb()">Remove My Picture — Use Auto Picture</button>
     <img id="thumbPreview" alt="Video thumbnail preview">
 
     <label>Who can watch?</label>
@@ -144,6 +151,9 @@ let visibility = 'Public';
 let videoDuration = 0;
 let thumbnailBlob = null;
 let thumbCaptured = false;
+let customThumbFile = null;
+let thumbContentType = 'image/jpeg';
+let thumbExt = 'jpg';
 
 function sbHeaders(extra){
   var h = {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY};
@@ -162,6 +172,7 @@ function creatorIdNow(){
 }
 function captureThumbnail(v){
   if(thumbCaptured) return;
+  if(customThumbFile) return;
   try{
     if(!v.videoWidth || !v.videoHeight) return;
     var canvas = document.createElement('canvas');
@@ -173,7 +184,10 @@ function captureThumbnail(v){
     if(canvas.toBlob){
       canvas.toBlob(function(blob){
         if(!blob) return;
+        if(customThumbFile) return;
         thumbnailBlob = blob;
+        thumbContentType = 'image/jpeg';
+        thumbExt = 'jpg';
         thumbCaptured = true;
         var img = document.getElementById('thumbPreview');
         img.src = URL.createObjectURL(blob);
@@ -182,12 +196,46 @@ function captureThumbnail(v){
     }
   }catch(e){}
 }
+function selectCustomThumb(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(!f.type || f.type.indexOf('image/') !== 0){ alert('Please pick a picture file.'); return; }
+  customThumbFile = f;
+  thumbnailBlob = f;
+  thumbCaptured = true;
+  thumbContentType = f.type || 'image/jpeg';
+  thumbExt = thumbContentType === 'image/png' ? 'png' : (thumbContentType === 'image/webp' ? 'webp' : 'jpg');
+  var img = document.getElementById('thumbPreview');
+  img.src = URL.createObjectURL(f);
+  img.style.display = 'block';
+  document.getElementById('removeThumbBtn').classList.remove('hidden');
+  document.getElementById('thumbNote').innerHTML = '<span>Your picture will be used.</span> Viewers will see this picture.';
+}
+function removeCustomThumb(){
+  customThumbFile = null;
+  thumbnailBlob = null;
+  thumbCaptured = false;
+  thumbContentType = 'image/jpeg';
+  thumbExt = 'jpg';
+  var ti = document.getElementById('thumbInput'); if(ti) ti.value = '';
+  document.getElementById('removeThumbBtn').classList.add('hidden');
+  document.getElementById('thumbNote').innerHTML = 'No picture? <span>We will use auto picture from your video.</span>';
+  document.getElementById('thumbPreview').style.display = 'none';
+  var v = document.getElementById('preview');
+  if(v && v.src){ try{ v.currentTime = Math.min(1, (videoDuration || 1) * 0.1); }catch(err){} }
+}
 function selectVideo(e){
   let file = e.target.files[0];
   if(!file) return;
   selectedFile = file;
   thumbnailBlob = null;
   thumbCaptured = false;
+  customThumbFile = null;
+  thumbContentType = 'image/jpeg';
+  thumbExt = 'jpg';
+  var ti = document.getElementById('thumbInput'); if(ti) ti.value = '';
+  var rb = document.getElementById('removeThumbBtn'); if(rb) rb.classList.add('hidden');
+  var tn = document.getElementById('thumbNote'); if(tn) tn.innerHTML = 'No picture? <span>We will use auto picture from your video.</span>';
   document.getElementById('thumbPreview').style.display = 'none';
   let videoURL = URL.createObjectURL(file);
   let v = document.getElementById('preview');
@@ -244,10 +292,10 @@ function setProgress(pct, text){
   document.getElementById('progressFill').style.width = pct + '%';
   document.getElementById('progressText').textContent = text;
 }
-function uploadToStorage(path, blob, contentType, onProgress){
+function uploadToStorage(path, blob, contentType, onProgress, bucket){
   return new Promise(function(resolve, reject){
     var xhr = new XMLHttpRequest();
-    xhr.open('POST', SUPABASE_URL + '/storage/v1/object/videos/' + path);
+    xhr.open('POST', SUPABASE_URL + '/storage/v1/object/' + (bucket || 'videos') + '/' + path);
     xhr.setRequestHeader('apikey', SUPABASE_KEY);
     xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
     xhr.setRequestHeader('Content-Type', contentType || 'application/octet-stream');
@@ -298,15 +346,15 @@ async function publishVideo(){
     await uploadToStorage(videoPath, selectedFile, selectedFile.type || 'video/mp4', function(p){
       var pct = Math.round(p * 88) + 2;
       setProgress(pct, 'Uploading video... ' + Math.round(p*100) + '%');
-    });
+    }, 'videos');
     var videoUrl = SUPABASE_URL + '/storage/v1/object/public/videos/' + videoPath;
 
     var thumbUrl = '';
     if(thumbnailBlob){
-      setProgress(92, 'Saving thumbnail...');
-      var thumbPath = cid + '/' + stamp + '-thumb.jpg';
-      await uploadToStorage(thumbPath, thumbnailBlob, 'image/jpeg', null);
-      thumbUrl = SUPABASE_URL + '/storage/v1/object/public/videos/' + thumbPath;
+      setProgress(92, customThumbFile ? 'Saving your thumbnail picture...' : 'Saving thumbnail...');
+      var thumbPath = cid + '/' + stamp + '-thumb.' + thumbExt;
+      await uploadToStorage(thumbPath, thumbnailBlob, thumbContentType || 'image/jpeg', null, 'thumbnails');
+      thumbUrl = SUPABASE_URL + '/storage/v1/object/public/thumbnails/' + thumbPath;
     }
 
     setProgress(96, 'Saving video...');
