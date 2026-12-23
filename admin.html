@@ -96,6 +96,7 @@ tr:last-child td{border-bottom:0}
 </style>
 </head>
 <body>
+
 <div id="loginWrap">
   <div class="loginCard">
     <div class="logo">
@@ -116,6 +117,7 @@ tr:last-child td{border-bottom:0}
     <p id="loginMsg" style="margin-top:14px"></p>
   </div>
 </div>
+
 <div id="app">
 <div class="layout">
   <aside class="side">
@@ -152,6 +154,7 @@ tr:last-child td{border-bottom:0}
       <a onclick="logOut()"><span class="ico">↩</span> Log Out</a>
     </nav>
   </aside>
+
   <main class="main">
     <div class="toprow">
       <div>
@@ -163,6 +166,7 @@ tr:last-child td{border-bottom:0}
         <div class="avatar" id="adminAvatar">A</div>
       </div>
     </div>
+
     <section class="page active" id="page-overview">
       <div class="stats" id="statsGrid"></div>
       <div class="card">
@@ -174,6 +178,7 @@ tr:last-child td{border-bottom:0}
         </div>
       </div>
     </section>
+
     <section class="page" id="page-users">
       <div class="card">
         <h3>Registered viewers and users</h3>
@@ -185,6 +190,7 @@ tr:last-child td{border-bottom:0}
         <div class="tblwrap"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Subscription</th><th>Status</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table></div>
       </div>
     </section>
+
     <section class="page" id="page-creators">
       <div class="card">
         <h3>All creators</h3>
@@ -199,6 +205,7 @@ tr:last-child td{border-bottom:0}
         <div id="verifList"><p class="empty">Loading verifications…</p></div>
       </div>
     </section>
+
     <section class="page" id="page-videos">
       <div class="card">
         <h3>Video Management</h3>
@@ -210,6 +217,7 @@ tr:last-child td{border-bottom:0}
         <div class="tblwrap"><table><thead><tr><th>Video</th><th>Creator</th><th>Status</th><th>Views</th><th>Uploaded</th><th>Actions</th></tr></thead><tbody id="videosBody"></tbody></table></div>
       </div>
     </section>
+
     <section class="page" id="page-categories">
       <div class="card">
         <h3>Categories</h3>
@@ -221,6 +229,7 @@ tr:last-child td{border-bottom:0}
         <div class="tblwrap"><table><thead><tr><th>Name</th><th>Slug</th><th>Created</th><th>Actions</th></tr></thead><tbody id="catsBody"></tbody></table></div>
       </div>
     </section>
+
     <section class="page" id="page-reports">
       <div class="card">
         <h3>Reports &amp; Moderation</h3>
@@ -228,6 +237,7 @@ tr:last-child td{border-bottom:0}
         <div id="reportsList" class="empty">Loading…</div>
       </div>
     </section>
+
     <section class="page" id="page-subscriptions">
       <div class="card">
         <h3>Subscription plans</h3>
@@ -239,6 +249,7 @@ tr:last-child td{border-bottom:0}
         <div class="tblwrap"><table><thead><tr><th>User</th><th>Plan</th><th>Period</th><th>Status</th><th>Renews / Ends</th><th>Subscribed</th></tr></thead><tbody id="subsBody"></tbody></table></div>
       </div>
     </section>
+
     <section class="page" id="page-payments">
       <div class="card">
         <h3>Payments &amp; Transactions</h3>
@@ -250,6 +261,7 @@ tr:last-child td{border-bottom:0}
         <div class="tblwrap"><table><thead><tr><th>Date</th><th>User</th><th>Amount</th><th>Status</th><th>Provider</th><th>Reference</th><th>Period</th></tr></thead><tbody id="paysBody"></tbody></table></div>
       </div>
     </section>
+
     <section class="page" id="page-tips">
       <div class="stats" id="tipStats"></div>
       <div class="card">
@@ -259,6 +271,7 @@ tr:last-child td{border-bottom:0}
         <p class="empty" id="tipsEmpty" style="display:none">No tip records yet. Tips from player.html will appear here.</p>
       </div>
     </section>
+
     <section class="page" id="page-payouts">
       <div class="card">
         <h3>Creator Payout Requests</h3>
@@ -272,6 +285,7 @@ tr:last-child td{border-bottom:0}
         <div class="tblwrap"><table><thead><tr><th>Creator</th><th>Period</th><th>Views</th><th>Watch hours</th><th>Estimated</th><th>Confirmed</th><th>Paid</th><th>Status</th></tr></thead><tbody id="earningsBody"></tbody></table></div>
       </div>
     </section>
+
     <section class="page" id="page-refunds">
       <div class="card">
         <h3>Refunds</h3>
@@ -279,6 +293,7 @@ tr:last-child td{border-bottom:0}
         <div id="refundsList" class="empty">Loading…</div>
       </div>
     </section>
+
     <section class="page" id="page-advertisers">
       <div class="card">
         <h3>Advertisers</h3>
@@ -287,6 +302,7 @@ tr:last-child td{border-bottom:0}
         <p class="empty" id="advEmpty" style="display:none">No advertisers yet. An advertiser appears here after a campaign is created.</p>
       </div>
     </section>
+
     <section class="page" id="page-campaigns">
       <div class="card">
         <h3>Ad Campaigns</h3>
@@ -295,6 +311,7 @@ tr:last-child td{border-bottom:0}
         <p class="empty" id="campEmpty" style="display:none">No campaigns yet. Campaigns are created in the ads table.</p>
       </div>
     </section>
+
     <section class="page" id="page-adpricing">
       <div class="card">
         <h3>Ad Pricing &amp; Settings</h3>
@@ -302,6 +319,7 @@ tr:last-child td{border-bottom:0}
         <div id="adPricingForm"></div>
       </div>
     </section>
+
     <section class="page" id="page-analytics">
       <div class="card">
         <h3>Analytics &amp; Reports</h3>
@@ -309,6 +327,7 @@ tr:last-child td{border-bottom:0}
         <div id="analyticsOut" class="empty">Loading analytics…</div>
       </div>
     </section>
+
     <section class="page" id="page-notifications">
       <div class="card">
         <h3>Send a platform notification</h3>
@@ -323,14 +342,16 @@ tr:last-child td{border-bottom:0}
         <div id="notifList" style="margin-top:18px" class="empty">Loading sent notifications…</div>
       </div>
     </section>
+
     <section class="page" id="page-support">
       <div class="card">
         <h3>Support Requests</h3>
         <p class="hint">Messages from Help &amp; Support, stored in support_requests.</p>
         <div class="tblwrap"><table><thead><tr><th>Date</th><th>From</th><th>Subject</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead><tbody id="supportBody"></tbody></table></div>
-        <p class="empty" id="supportEmpty" style="display:none">No support table data yet. Run the SQL block to create it.</p>
+        <p class="empty" id="supportEmpty" style="display:none">No support requests yet.</p>
       </div>
     </section>
+
     <section class="page" id="page-settings">
       <div class="card">
         <h3>Platform Settings</h3>
@@ -338,6 +359,7 @@ tr:last-child td{border-bottom:0}
         <div id="settingsForm"></div>
       </div>
     </section>
+
     <section class="page" id="page-security">
       <div class="card">
         <h3>Security &amp; Admin Logs</h3>
@@ -351,44 +373,104 @@ tr:last-child td{border-bottom:0}
       <div class="card">
         <h3>Admin activity log</h3>
         <div class="tblwrap"><table><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="logsBody"></tbody></table></div>
-        <p class="empty" id="logsEmpty" style="display:none">No admin log data yet. Run the SQL block to create admin_logs.</p>
+        <p class="empty" id="logsEmpty" style="display:none">No admin actions logged yet.</p>
       </div>
     </section>
+
   </main>
 </div>
 </div>
+
 <div class="toast" id="toast"></div>
+
 <script>
+// ===== MOVIEE SUPABASE CONFIG =====
 const SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+// ==================================
+
 const configured = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
 if(!configured) document.getElementById("configWarn").classList.add("show");
+
 const sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
 let adminUser = null;
 let profiles = [], creators = [], videos = [], payments = [], subscriptions = [], plans = [], payouts = [], earnings = [], tips = [], categories = [], adjustments = [];
 let profilesById = {}, plansById = {}, creatorNameById = {};
 let currentPage = "overview";
-function esc(v){ if(v === null || v === undefined) return ""; return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function fmtMoneyCents(c){ var n = Number(c || 0) / 100; return "R" + n.toLocaleString("en-ZA", {minimumFractionDigits:2, maximumFractionDigits:2}); }
-function fmtDate(d){ if(!d) return "Not set"; var dt = new Date(d); if(isNaN(dt)) return esc(d); return dt.toLocaleDateString("en-ZA", {day:"numeric", month:"short", year:"numeric"}); }
-function fmtDateTime(d){ if(!d) return "Not set"; var dt = new Date(d); if(isNaN(dt)) return esc(d); return dt.toLocaleString("en-ZA", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); }
-function toast(msg){ var t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(function(){ t.style.display = "none"; }, 3600); }
+
+function esc(v){
+  if(v === null || v === undefined) return "";
+  return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function fmtMoneyCents(c){
+  var n = Number(c || 0) / 100;
+  return "R" + n.toLocaleString("en-ZA", {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtDate(d){
+  if(!d) return "Not set";
+  var dt = new Date(d);
+  if(isNaN(dt)) return esc(d);
+  return dt.toLocaleDateString("en-ZA", {day:"numeric", month:"short", year:"numeric"});
+}
+function fmtDateTime(d){
+  if(!d) return "Not set";
+  var dt = new Date(d);
+  if(isNaN(dt)) return esc(d);
+  return dt.toLocaleString("en-ZA", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+}
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(function(){ t.style.display = "none"; }, 3600);
+}
 function statusPill(s){
   s = String(s || "not_submitted").toLowerCase();
-  var map = { verified:"teal", active:"teal", paid:"teal", published:"teal", completed:"teal", approved:"blue", under_review:"yellow", pending:"yellow", requested:"yellow", draft:"grey", not_submitted:"grey", inactive:"grey", refunded:"yellow", rejected:"red", suspended:"red", failed:"red", cancelled:"red", canceled:"red" };
+  var map = {
+    verified:"teal", active:"teal", paid:"teal", published:"teal", completed:"teal", approved:"blue",
+    under_review:"yellow", pending:"yellow", requested:"yellow", draft:"grey", not_submitted:"grey", inactive:"grey", refunded:"yellow",
+    rejected:"red", suspended:"red", failed:"red", cancelled:"red", canceled:"red"
+  };
   var label = s.replace(/_/g," ");
   return '<span class="pill ' + (map[s] || "grey") + '">' + esc(label) + "</span>";
 }
-function verifLabel(s){ s = String(s || "not_submitted").toLowerCase(); if(s === "under_review" || s === "pending") return "Under Review"; if(s === "verified") return "Verified"; if(s === "rejected") return "Rejected"; return "Not Submitted"; }
-function verifPill(s){ s = String(s || "not_submitted").toLowerCase(); if(s === "verified") return '<span class="pill teal">Verified</span>'; if(s === "under_review" || s === "pending") return '<span class="pill yellow">Under Review</span>'; if(s === "rejected") return '<span class="pill red">Rejected</span>'; return '<span class="pill grey">Not Submitted</span>'; }
-async function logAction(action, targetId, details){ if(!sb || !adminUser) return; try { await sb.from("admin_logs").insert({ admin_id: adminUser.id, action: action, target_id: targetId ? String(targetId) : null, details: details || null }); } catch(e){} }
-function profileOf(id){ return profilesById[id] || {}; }
-function creatorDisplay(cp){ var p = profileOf(cp.creator_id); return cp.channel_name || p.display_name || "Unnamed channel"; }
+function verifLabel(s){
+  s = String(s || "not_submitted").toLowerCase();
+  if(s === "under_review" || s === "pending") return "Under Review";
+  if(s === "verified") return "Verified";
+  if(s === "rejected") return "Rejected";
+  return "Not Submitted";
+}
+function verifPill(s){
+  s = String(s || "not_submitted").toLowerCase();
+  if(s === "verified") return '<span class="pill teal">Verified</span>';
+  if(s === "under_review" || s === "pending") return '<span class="pill yellow">Under Review</span>';
+  if(s === "rejected") return '<span class="pill red">Rejected</span>';
+  return '<span class="pill grey">Not Submitted</span>';
+}
+async function logAction(action, targetId, details){
+  if(!sb || !adminUser) return;
+  try {
+    await sb.from("admin_logs").insert({ admin_id: adminUser.id, action: action, target_id: targetId ? String(targetId) : null, details: details || null });
+  } catch(e){}
+}
+function profileOf(id){
+  return profilesById[id] || {};
+}
+function creatorDisplay(cp){
+  var p = profileOf(cp.creator_id);
+  return cp.channel_name || p.display_name || "Unnamed channel";
+}
+
+// ---------- AUTH ----------
 async function checkSession(){
   if(!sb){ document.getElementById("loginMsg").innerHTML = '<span style="color:var(--yellow)">Fill in the Supabase URL and anon key at the top of this file first.</span>'; return; }
   var res = await sb.auth.getSession();
   var session = res.data && res.data.session;
-  if(session && session.user){ await afterLogin(session.user); }
+  if(session && session.user){
+    await afterLogin(session.user);
+  }
 }
 async function afterLogin(user){
   var profRes = await sb.from("profiles").select("*").ilike("email", user.email).limit(1);
@@ -404,7 +486,12 @@ async function afterLogin(user){
   document.getElementById("adminEmailLabel").textContent = user.email || "";
   var initials = (prof.display_name || user.email || "A").split(/[\s@]+/).filter(Boolean).slice(0,2).map(function(x){ return x.charAt(0); }).join("").toUpperCase();
   document.getElementById("adminAvatar").textContent = initials || "A";
-  try { var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if(aal && aal.data && aal.data.currentLevel !== "aal2"){ document.getElementById("mfaWarn").classList.add("show"); } } catch(e){}
+  try {
+    var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(aal && aal.data && aal.data.currentLevel !== "aal2"){
+      document.getElementById("mfaWarn").classList.add("show");
+    }
+  } catch(e){}
   renderSessionInfo(prof);
   await loadAll();
   showPage("overview");
@@ -416,11 +503,17 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   var pass = document.getElementById("adminPass").value;
   document.getElementById("loginMsg").textContent = "Signing in…";
   var res = await sb.auth.signInWithPassword({ email: email, password: pass });
-  if(res.error){ document.getElementById("loginMsg").innerHTML = '<span style="color:var(--red)">' + esc(res.error.message) + "</span>"; return; }
+  if(res.error){
+    document.getElementById("loginMsg").innerHTML = '<span style="color:var(--red)">' + esc(res.error.message) + "</span>";
+    return;
+  }
   document.getElementById("loginMsg").textContent = "";
   await afterLogin(res.data.user);
 });
-async function logOut(){ if(sb) await sb.auth.signOut(); location.reload(); }
+async function logOut(){
+  if(sb) await sb.auth.signOut();
+  location.reload();
+}
 async function enrollMfa(){
   if(!sb){ toast("Supabase is not configured yet"); return; }
   var res = await sb.auth.mfa.enroll({ factorType: "totp" });
@@ -438,8 +531,13 @@ async function enrollMfa(){
 function renderSessionInfo(prof){
   var el = document.getElementById("sessionInfo");
   if(!el) return;
-  el.innerHTML = "<dt>Admin email</dt><dd>" + esc(adminUser.email || "") + "</dd><dt>Role</dt><dd>" + esc(prof.role || "") + "</dd><dt>Admin ID</dt><dd>" + esc(adminUser.id) + "</dd><dt>Session</dt><dd>Supabase secure session. Sign out when you finish. Sessions expire automatically when the token expires.</dd>";
+  el.innerHTML = "<dt>Admin email</dt><dd>" + esc(adminUser.email || "") + "</dd>" +
+    "<dt>Role</dt><dd>" + esc(prof.role || "") + "</dd>" +
+    "<dt>Admin ID</dt><dd>" + esc(adminUser.id) + "</dd>" +
+    "<dt>Session</dt><dd>Supabase secure session. Sign out when you finish. Sessions expire automatically when the token expires.</dd>";
 }
+
+// ---------- NAV ----------
 var pageTitles = {
   overview:["Dashboard Overview","All numbers below are live counts from your Supabase database."],
   users:["Users","Manage registered viewers and accounts."],
@@ -461,7 +559,9 @@ var pageTitles = {
   settings:["Platform Settings","Key and value platform settings."],
   security:["Security & Admin Logs","Session, 2FA and every admin action."]
 };
-document.querySelectorAll("#sideNav a[data-page]").forEach(function(a){ a.addEventListener("click", function(){ showPage(a.getAttribute("data-page")); }); });
+document.querySelectorAll("#sideNav a[data-page]").forEach(function(a){
+  a.addEventListener("click", function(){ showPage(a.getAttribute("data-page")); });
+});
 function showPage(name){
   currentPage = name;
   document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
@@ -492,6 +592,8 @@ function showPage(name){
   if(name === "settings") loadSettingsInto("settingsForm");
   if(name === "security") renderLogs();
 }
+
+// ---------- LOAD ALL ----------
 async function loadAll(){
   if(!sb) return;
   var results = await Promise.all([
@@ -516,10 +618,12 @@ async function loadAll(){
   earnings = results[7].data || [];
   categories = results[8].data || [];
   adjustments = results[9].data || [];
+
   profilesById = {}; plansById = {}; creatorNameById = {};
   profiles.forEach(function(p){ profilesById[p.id] = p; });
   plans.forEach(function(p){ plansById[p.id] = p; });
   creators.forEach(function(c){ creatorNameById[c.creator_id] = c.channel_name || (profileOf(c.creator_id).display_name || "Creator"); });
+
   var tipsRes = await sb.from("creator_tips").select("*").order("created_at", {ascending:false}).limit(500);
   tips = tipsRes.data || [];
   if(tipsRes.error) document.getElementById("tipsEmpty").style.display = "block";
@@ -530,6 +634,8 @@ function subStatusFor(userId){
   var plan = plansById[s.plan_id];
   return statusPill(s.status || "active") + (plan ? ' <span style="color:var(--muted)">' + esc(plan.name || "") + "</span>" : "");
 }
+
+// ---------- OVERVIEW ----------
 async function renderOverview(){
   var verifiedCount = creators.filter(function(c){ return String(c.verification_status || "").toLowerCase() === "verified"; }).length;
   var pendingVerif = creators.filter(function(c){ var s = String(c.verification_status || "").toLowerCase(); return s === "under_review" || s === "pending"; });
@@ -573,7 +679,10 @@ async function renderOverview(){
     ["Pending creator payouts", pendingPayouts.length + " (" + fmtMoneyCents(pendingPayoutCents) + ")", ""],
     ["Active advertising campaigns", activeCamps, ""]
   ];
-  document.getElementById("statsGrid").innerHTML = cards.map(function(c){ return '<div class="stat"><div class="lbl">' + esc(c[0]) + '</div><div class="val ' + c[2] + '">' + esc(c[1]) + "</div></div>"; }).join("");
+  document.getElementById("statsGrid").innerHTML = cards.map(function(c){
+    return '<div class="stat"><div class="lbl">' + esc(c[0]) + '</div><div class="val ' + c[2] + '">' + esc(c[1]) + "</div></div>";
+  }).join("");
+
   var rp = document.getElementById("recentPayments");
   if(payments.length){
     rp.innerHTML = payments.slice(0,5).map(function(p){
@@ -581,11 +690,16 @@ async function renderOverview(){
       return "<p style='margin-bottom:9px;font-size:13.5px;line-height:1.5'>" + fmtMoneyCents(p.amount_cents) + " " + statusPill(p.status) + "<br><span style='color:var(--muted)'>" + esc(u.display_name || u.email || p.user_id || "") + " • " + fmtDate(p.paid_at || p.created_at) + "</span></p>";
     }).join("");
   } else rp.textContent = "No payments yet.";
+
   var pv = document.getElementById("pendingVerifs");
   if(pendingVerif.length){
-    pv.innerHTML = pendingVerif.slice(0,5).map(function(c){ return "<p style='margin-bottom:9px;font-size:13.5px'>" + esc(creatorDisplay(c)) + " " + verifPill(c.verification_status) + "<br><span style='color:var(--muted)'>Submitted " + fmtDate(c.verification_submitted_at || c.updated_at) + "</span></p>"; }).join("") + '<button class="btn small" type="button" onclick="showPage(\'creators\')">Review verifications</button>';
+    pv.innerHTML = pendingVerif.slice(0,5).map(function(c){
+      return "<p style='margin-bottom:9px;font-size:13.5px'>" + esc(creatorDisplay(c)) + " " + verifPill(c.verification_status) + "<br><span style='color:var(--muted)'>Submitted " + fmtDate(c.verification_submitted_at || c.updated_at) + "</span></p>";
+    }).join("") + '<button class="btn small" type="button" onclick="showPage(\'creators\')">Review verifications</button>';
   } else pv.textContent = "No creators are waiting for verification review.";
 }
+
+// ---------- USERS ----------
 function renderUsers(){
   var q = (document.getElementById("userSearch").value || "").toLowerCase().trim();
   var role = document.getElementById("userRoleFilter").value;
@@ -596,8 +710,12 @@ function renderUsers(){
   });
   document.getElementById("usersBody").innerHTML = rows.length ? rows.map(function(p){
     var suspended = !!p.suspended_at;
-    return "<tr><td><strong>" + esc(p.display_name || "No name") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(String(p.id || "").slice(0,8)) + "…</span></td><td>" + esc(p.email || "") + "</td><td>" + esc(p.role || "viewer") + "</td><td>" + fmtDate(p.created_at) + "</td><td>" + subStatusFor(p.id) + "</td><td>" + (suspended ? '<span class="pill red">Suspended</span>' : '<span class="pill teal">Active</span>') + "</td>" +
-      '<td><div class="rowbtns">' + (suspended ? '<button class="btn small" type="button" onclick="toggleSuspendUser(\'' + p.id + '\',false)">Restore</button>' : '<button class="btn small danger" type="button" onclick="toggleSuspendUser(\'' + p.id + '\',true)">Suspend</button>') + "</div></td></tr>";
+    return "<tr><td><strong>" + esc(p.display_name || "No name") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(String(p.id || "").slice(0,8)) + "…</span></td>" +
+      "<td>" + esc(p.email || "") + "</td><td>" + esc(p.role || "viewer") + "</td><td>" + fmtDate(p.created_at) + "</td><td>" + subStatusFor(p.id) + "</td>" +
+      "<td>" + (suspended ? '<span class="pill red">Suspended</span>' : '<span class="pill teal">Active</span>') + "</td>" +
+      '<td><div class="rowbtns">' + (suspended
+        ? '<button class="btn small" type="button" onclick="toggleSuspendUser(\'' + p.id + '\',false)">Restore</button>'
+        : '<button class="btn small danger" type="button" onclick="toggleSuspendUser(\'' + p.id + '\',true)">Suspend</button>') + "</div></td></tr>";
   }).join("") : '<tr><td colspan="7">No users match your search.</td></tr>';
 }
 async function toggleSuspendUser(id, suspend){
@@ -609,6 +727,8 @@ async function toggleSuspendUser(id, suspend){
   toast(suspend ? "User suspended" : "User restored");
   await loadAll(); renderUsers();
 }
+
+// ---------- CREATORS + VERIFICATION ----------
 function renderCreators(){
   var q = (document.getElementById("creatorSearch").value || "").toLowerCase().trim();
   var rows = creators.filter(function(c){
@@ -620,8 +740,10 @@ function renderCreators(){
     var p = profileOf(c.creator_id);
     var vids = videos.filter(function(v){ return (v.creator_id || v.user_id) === c.creator_id; }).length;
     var suspended = !!p.suspended_at;
-    return "<tr><td><strong>" + esc(c.channel_name || "Unnamed") + "</strong></td><td>" + esc(p.display_name || "") + "</td><td>" + esc(p.email || "") + "</td><td>" + (c.is_monetised ? '<span class="pill teal">Yes</span>' : '<span class="pill grey">No</span>') + "</td><td>" + vids + "</td><td>" + verifPill(c.verification_status) + "</td>" +
-      '<td><div class="rowbtns"><button class="btn small ghost" type="button" onclick="toggleMonetised(\'' + c.creator_id + '\',' + (c.is_monetised ? "false" : "true") + ')">' + (c.is_monetised ? "Turn off monetisation" : "Turn on monetisation") + '</button>' + (suspended ? '<button class="btn small" type="button" onclick="toggleSuspendUser(\'' + c.creator_id + '\',false)">Reactivate</button>' : '<button class="btn small danger" type="button" onclick="toggleSuspendUser(\'' + c.creator_id + '\',true)">Suspend</button>') + "</div></td></tr>";
+    return "<tr><td><strong>" + esc(c.channel_name || "Unnamed") + "</strong></td><td>" + esc(p.display_name || "") + "</td><td>" + esc(p.email || "") + "</td>" +
+      "<td>" + (c.is_monetised ? '<span class="pill teal">Yes</span>' : '<span class="pill grey">No</span>') + "</td><td>" + vids + "</td><td>" + verifPill(c.verification_status) + "</td>" +
+      '<td><div class="rowbtns"><button class="btn small ghost" type="button" onclick="toggleMonetised(\'' + c.creator_id + '\',' + (c.is_monetised ? "false" : "true") + ')">' + (c.is_monetised ? "Turn off monetisation" : "Turn on monetisation") + '</button>' +
+      (suspended ? '<button class="btn small" type="button" onclick="toggleSuspendUser(\'' + c.creator_id + '\',false)">Reactivate</button>' : '<button class="btn small danger" type="button" onclick="toggleSuspendUser(\'' + c.creator_id + '\',true)">Suspend</button>') + "</div></td></tr>";
   }).join("") : '<tr><td colspan="7">No creators found.</td></tr>';
   renderVerifications();
 }
@@ -649,12 +771,29 @@ function renderVerifications(){
     var selId = "vsel_" + idx;
     var reasonId = "vreason_" + idx;
     var bankText = [c.bank_name, c.bank_account_last4 ? "••••" + c.bank_account_last4 : "", c.bank_account_type || ""].filter(Boolean).join(" • ");
-    return '<div class="card" style="margin-bottom:12px;padding:16px"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><strong style="font-size:16px">' + esc(c.channel_name || p.display_name || "Creator") + "</strong>" + verifPill(cur) + '<span style="color:var(--muted);font-size:13px">' + esc(p.email || "") + "</span></div>" +
-      '<dl class="kv"><dt>Full name</dt><dd>' + esc([p.display_name, c.bank_account_holder].filter(Boolean).join(" / ") || "Not provided") + "</dd><dt>Submitted</dt><dd>" + fmtDateTime(c.verification_submitted_at || c.updated_at || c.created_at) + "</dd><dt>Bank on file</dt><dd>" + esc(bankText || "No bank details saved yet") + "</dd><dt>Bank holder</dt><dd>" + esc(c.bank_account_holder || "Not provided") + "</dd><dt>Refund agreed</dt><dd>" + (c.refund_agreed_at ? fmtDate(c.refund_agreed_at) : "Not recorded") + "</dd>" + (c.rejection_reason && cur === "rejected" ? "<dt>Rejection reason</dt><dd>" + esc(c.rejection_reason) + "</dd>" : "") + "</dl>" +
-      '<div class="vstatus" style="margin-top:14px"><select id="' + selId + '"><option value="not_submitted"' + (cur === "not_submitted" ? " selected" : "") + ">Not Submitted</option><option value="under_review"' + (cur === "under_review" ? " selected" : "") + ">Under Review</option><option value="verified"' + (cur === "verified" ? " selected" : "") + ">Verified</option><option value="rejected"' + (cur === "rejected" ? " selected" : "") + ">Rejected</option></select>" +
+    return '<div class="card" style="margin-bottom:12px;padding:16px">' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><strong style="font-size:16px">' + esc(c.channel_name || p.display_name || "Creator") + "</strong>" + verifPill(cur) +
+      '<span style="color:var(--muted);font-size:13px">' + esc(p.email || "") + "</span></div>" +
+      '<dl class="kv">' +
+      "<dt>Full name</dt><dd>" + esc([p.display_name, c.bank_account_holder].filter(Boolean).join(" / ") || "Not provided") + "</dd>" +
+      "<dt>Submitted</dt><dd>" + fmtDateTime(c.verification_submitted_at || c.updated_at || c.created_at) + "</dd>" +
+      "<dt>Bank on file</dt><dd>" + esc(bankText || "No bank details saved yet") + "</dd>" +
+      "<dt>Bank holder</dt><dd>" + esc(c.bank_account_holder || "Not provided") + "</dd>" +
+      "<dt>Refund agreed</dt><dd>" + (c.refund_agreed_at ? fmtDate(c.refund_agreed_at) : "Not recorded") + "</dd>" +
+      (c.rejection_reason && cur === "rejected" ? "<dt>Rejection reason</dt><dd>" + esc(c.rejection_reason) + "</dd>" : "") +
+      "</dl>" +
+      '<div class="vstatus" style="margin-top:14px">' +
+      '<select id="' + selId + '">' +
+      '<option value="not_submitted"' + (cur === "not_submitted" ? " selected" : "") + ">Not Submitted</option>" +
+      '<option value="under_review"' + (cur === "under_review" ? " selected" : "") + ">Under Review</option>" +
+      '<option value="verified"' + (cur === "verified" ? " selected" : "") + ">Verified</option>" +
+      '<option value="rejected"' + (cur === "rejected" ? " selected" : "") + ">Rejected</option>" +
+      "</select>" +
       '<input type="text" id="' + reasonId + '" placeholder="Reason (required if Rejected)" value="' + esc(cur === "rejected" ? (c.rejection_reason || "") : "") + '">' +
       '<button class="btn small" type="button" onclick="updateVerification(\'' + c.creator_id + "','" + selId + "','" + reasonId + "')\">Update Status</button>" +
-      '<button class="btn small ghost" type="button" onclick="openDoc(\'' + esc(c.id_document_path || "") + '\')">View ID</button><button class="btn small ghost" type="button" onclick="openDoc(\'' + esc(c.bank_statement_path || "") + '\')">View Bank Statement</button></div></div>';
+      '<button class="btn small ghost" type="button" onclick="openDoc(\'' + esc(c.id_document_path || "") + '\')">View ID</button>' +
+      '<button class="btn small ghost" type="button" onclick="openDoc(\'' + esc(c.bank_statement_path || "") + '\')">View Bank Statement</button>' +
+      "</div></div>";
   }).join("");
 }
 async function openDoc(path){
@@ -668,15 +807,32 @@ async function updateVerification(creatorId, selId, reasonId){
   var reason = document.getElementById(reasonId).value.trim();
   if(status === "rejected" && !reason){ toast("Write a rejection reason first"); document.getElementById(reasonId).focus(); return; }
   if(!confirm("Set this creator verification to " + verifLabel(status) + "?")) return;
-  var payload = { verification_status: status, rejection_reason: status === "rejected" ? reason : "", verified_at: status === "verified" ? new Date().toISOString() : null, verified_by: status === "verified" ? adminUser.id : null, updated_at: new Date().toISOString() };
+  var payload = {
+    verification_status: status,
+    rejection_reason: status === "rejected" ? reason : "",
+    verified_at: status === "verified" ? new Date().toISOString() : null,
+    verified_by: status === "verified" ? adminUser.id : null,
+    updated_at: new Date().toISOString()
+  };
   var res = await sb.from("creator_profiles").update(payload).eq("creator_id", creatorId);
-  if(res.error){ toast("Could not update. Run the SQL block in Supabase first. " + res.error.message); return; }
+  if(res.error){
+    toast("Could not update. Run the SQL block in Supabase first. " + res.error.message);
+    return;
+  }
   await logAction("verification.update", creatorId, { verification_status: status, rejection_reason: reason || null });
   toast("Verification updated to " + verifLabel(status));
   await loadAll(); renderCreators();
 }
-function videoStatusField(v){ if(v && v.moderation_status !== undefined) return "moderation_status"; if(v && v.status !== undefined) return "status"; return "moderation_status"; }
-function videoStatus(v){ return String(v.moderation_status || v.status || "published").toLowerCase(); }
+
+// ---------- VIDEOS ----------
+function videoStatusField(v){
+  if(v && v.moderation_status !== undefined) return "moderation_status";
+  if(v && v.status !== undefined) return "status";
+  return "moderation_status";
+}
+function videoStatus(v){
+  return String(v.moderation_status || v.status || "published").toLowerCase();
+}
 function renderVideos(){
   var q = (document.getElementById("videoSearch").value || "").toLowerCase().trim();
   var f = document.getElementById("videoStatusFilter").value;
@@ -689,8 +845,15 @@ function renderVideos(){
   });
   document.getElementById("videosBody").innerHTML = rows.length ? rows.map(function(v){
     var cid = v.creator_id || v.user_id;
-    return "<tr><td><strong>" + esc(v.title || v.name || "Untitled") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(String(v.id || "").slice(0,8)) + "…</span></td><td>" + esc(creatorNameById[cid] || "Creator") + "</td><td>" + statusPill(videoStatus(v)) + "</td><td>" + Number(v.view_count || v.views || 0).toLocaleString("en-ZA") + "</td><td>" + fmtDate(v.created_at) + "</td>" +
-      '<td><div class="rowbtns">' + (videoStatus(v) === "suspended" ? '<button class="btn small" type="button" onclick="setVideoStatus(\'' + v.id + '\',\'published\')">Restore</button>' : '<button class="btn small danger" type="button" onclick="setVideoStatus(\'' + v.id + '\',\'suspended\')">Suspend</button>') + '<button class="btn small danger" type="button" onclick="deleteVideo(\'' + v.id + '\')">Delete</button></div></td></tr>';
+    return "<tr><td><strong>" + esc(v.title || v.name || "Untitled") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(String(v.id || "").slice(0,8)) + "…</span></td>" +
+      "<td>" + esc(creatorNameById[cid] || "Creator") + "</td><td>" + statusPill(videoStatus(v)) + "</td>" +
+      "<td>" + Number(v.view_count || v.views || 0).toLocaleString("en-ZA") + "</td><td>" + fmtDate(v.created_at) + "</td>" +
+      '<td><div class="rowbtns">' +
+      (videoStatus(v) === "suspended"
+        ? '<button class="btn small" type="button" onclick="setVideoStatus(\'' + v.id + '\',\'published\')">Restore</button>'
+        : '<button class="btn small danger" type="button" onclick="setVideoStatus(\'' + v.id + '\',\'suspended\')">Suspend</button>') +
+      '<button class="btn small danger" type="button" onclick="deleteVideo(\'' + v.id + '\')">Delete</button>' +
+      "</div></td></tr>";
   }).join("") : '<tr><td colspan="6">No videos match your search.</td></tr>';
 }
 async function setVideoStatus(id, val){
@@ -712,8 +875,13 @@ async function deleteVideo(id){
   toast("Video deleted");
   await loadAll(); renderVideos();
 }
+
+// ---------- CATEGORIES ----------
 function renderCategories(){
-  document.getElementById("catsBody").innerHTML = categories.length ? categories.map(function(c){ return "<tr><td><strong>" + esc(c.name || "Unnamed") + "</strong></td><td>" + esc(c.slug || "") + "</td><td>" + fmtDate(c.created_at) + "</td>" + '<td><button class="btn small danger" type="button" onclick="deleteCategory(\'' + c.id + '\')">Delete</button></td></tr>'; }).join("") : '<tr><td colspan="4">No categories yet.</td></tr>';
+  document.getElementById("catsBody").innerHTML = categories.length ? categories.map(function(c){
+    return "<tr><td><strong>" + esc(c.name || "Unnamed") + "</strong></td><td>" + esc(c.slug || "") + "</td><td>" + fmtDate(c.created_at) + "</td>" +
+      '<td><button class="btn small danger" type="button" onclick="deleteCategory(\'' + c.id + '\')">Delete</button></td></tr>';
+  }).join("") : '<tr><td colspan="4">No categories yet.</td></tr>';
 }
 async function addCategory(){
   var name = document.getElementById("catName").value.trim();
@@ -734,21 +902,34 @@ async function deleteCategory(id){
   toast("Category deleted");
   await loadAll(); renderCategories();
 }
+
+// ---------- REPORTS ----------
 function renderReports(){
   var suspended = videos.filter(function(v){ return videoStatus(v) === "suspended"; });
   var html = "<h3 style='font-size:15px;margin-bottom:10px'>Suspended videos (" + suspended.length + ")</h3>";
   html += suspended.length ? suspended.map(function(v){ return "<p style='margin-bottom:8px;font-size:14px'>" + esc(v.title || v.name || "Untitled") + " " + statusPill("suspended") + "</p>"; }).join("") : "<p class='empty' style='margin-bottom:16px'>No suspended videos.</p>";
   html += "<h3 style='font-size:15px;margin:16px 0 10px'>Earning adjustments (" + adjustments.length + ")</h3>";
-  html += adjustments.length ? adjustments.slice(0,20).map(function(a){ return "<p style='margin-bottom:8px;font-size:14px'>" + fmtMoneyCents(a.amount_cents) + " • " + esc(creatorNameById[a.creator_id] || "Creator") + "<br><span style='color:var(--muted)'>" + esc(a.reason || "") + " • " + fmtDate(a.created_at) + "</span></p>"; }).join("") : "<p class='empty'>No earning adjustments recorded.</p>";
+  html += adjustments.length ? adjustments.slice(0,20).map(function(a){
+    return "<p style='margin-bottom:8px;font-size:14px'>" + fmtMoneyCents(a.amount_cents) + " • " + esc(creatorNameById[a.creator_id] || "Creator") + "<br><span style='color:var(--muted)'>" + esc(a.reason || "") + " • " + fmtDate(a.created_at) + "</span></p>";
+  }).join("") : "<p class='empty'>No earning adjustments recorded.</p>";
   document.getElementById("reportsList").innerHTML = html;
 }
+
+// ---------- SUBSCRIPTIONS ----------
 function renderSubscriptions(){
-  document.getElementById("plansBody").innerHTML = plans.length ? plans.map(function(p){ return "<tr><td><strong>" + esc(p.name || p.slug || "Plan") + "</strong></td><td>" + fmtMoneyCents(p.price_monthly_cents) + "</td><td>" + fmtMoneyCents(p.price_yearly_cents) + "</td><td>" + esc(p.screens || "") + "</td><td>" + esc(p.quality || "") + "</td><td>" + (p.has_ads ? "Yes" : "No") + "</td><td>" + (p.is_active ? '<span class="pill teal">Active</span>' : '<span class="pill grey">Inactive</span>') + "</td>" + '<td><button class="btn small ghost" type="button" onclick="togglePlan(\'' + p.id + '\',' + (p.is_active ? "false" : "true") + ')">' + (p.is_active ? "Deactivate" : "Activate") + "</button></td></tr>"; }).join("") : '<tr><td colspan="8">No plans found.</td></tr>';
+  document.getElementById("plansBody").innerHTML = plans.length ? plans.map(function(p){
+    return "<tr><td><strong>" + esc(p.name || p.slug || "Plan") + "</strong></td><td>" + fmtMoneyCents(p.price_monthly_cents) + "</td><td>" + fmtMoneyCents(p.price_yearly_cents) + "</td><td>" + esc(p.screens || "") + "</td><td>" + esc(p.quality || "") + "</td><td>" + (p.has_ads ? "Yes" : "No") + "</td>" +
+      "<td>" + (p.is_active ? '<span class="pill teal">Active</span>' : '<span class="pill grey">Inactive</span>') + "</td>" +
+      '<td><button class="btn small ghost" type="button" onclick="togglePlan(\'' + p.id + '\',' + (p.is_active ? "false" : "true") + ')">' + (p.is_active ? "Deactivate" : "Activate") + "</button></td></tr>";
+  }).join("") : '<tr><td colspan="8">No plans found.</td></tr>';
+
   document.getElementById("subsBody").innerHTML = subscriptions.length ? subscriptions.slice(0,200).map(function(s){
     var u = profileOf(s.user_id);
     var plan = plansById[s.plan_id];
     var end = s.period_end || s.current_period_end || s.ends_at || s.renewal_date;
-    return "<tr><td>" + esc(u.display_name || u.email || String(s.user_id || "").slice(0,8)) + "</td><td>" + esc(plan ? (plan.name || plan.slug || "") : "") + "</td><td>" + esc(s.billing_period || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(s.period_start || s.current_period_start || s.started_at) + " to " + fmtDate(end) + "</span></td><td>" + statusPill(s.status || "active") + "</td><td>" + fmtDate(end) + "</td><td>" + fmtDate(s.created_at || s.started_at) + "</td></tr>";
+    return "<tr><td>" + esc(u.display_name || u.email || String(s.user_id || "").slice(0,8)) + "</td><td>" + esc(plan ? (plan.name || plan.slug || "") : "") + "</td>" +
+      "<td>" + esc(s.billing_period || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(s.period_start || s.current_period_start || s.started_at) + " to " + fmtDate(end) + "</span></td>" +
+      "<td>" + statusPill(s.status || "active") + "</td><td>" + fmtDate(end) + "</td><td>" + fmtDate(s.created_at || s.started_at) + "</td></tr>";
   }).join("") : '<tr><td colspan="6">No subscriptions yet.</td></tr>';
 }
 async function togglePlan(id, val){
@@ -758,6 +939,8 @@ async function togglePlan(id, val){
   toast(val ? "Plan activated" : "Plan deactivated");
   await loadAll(); renderSubscriptions();
 }
+
+// ---------- PAYMENTS ----------
 function renderPayments(){
   var q = (document.getElementById("paySearch").value || "").toLowerCase().trim();
   var f = document.getElementById("payStatusFilter").value.toLowerCase();
@@ -770,9 +953,13 @@ function renderPayments(){
   document.getElementById("paysBody").innerHTML = rows.length ? rows.map(function(p){
     var u = profileOf(p.user_id);
     var plan = plansById[p.plan_id];
-    return "<tr><td>" + fmtDateTime(p.paid_at || p.created_at) + "</td><td>" + esc(u.display_name || u.email || String(p.user_id || "").slice(0,8)) + "</td><td><strong>" + fmtMoneyCents(p.amount_cents) + "</strong> " + esc(p.currency || "ZAR") + "</td><td>" + statusPill(p.status) + "</td><td>" + esc(p.provider || "") + "</td><td style='word-break:break-all'>" + esc(p.provider_ref || "") + "</td><td>" + (plan ? esc(plan.name || "") + " • " : "") + esc(p.billing_period || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(p.period_start) + " to " + fmtDate(p.period_end) + "</span></td></tr>";
+    return "<tr><td>" + fmtDateTime(p.paid_at || p.created_at) + "</td><td>" + esc(u.display_name || u.email || String(p.user_id || "").slice(0,8)) + "</td><td><strong>" + fmtMoneyCents(p.amount_cents) + "</strong> " + esc(p.currency || "ZAR") + "</td>" +
+      "<td>" + statusPill(p.status) + "</td><td>" + esc(p.provider || "") + "</td><td style='word-break:break-all'>" + esc(p.provider_ref || "") + "</td>" +
+      "<td>" + (plan ? esc(plan.name || "") + " • " : "") + esc(p.billing_period || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(p.period_start) + " to " + fmtDate(p.period_end) + "</span></td></tr>";
   }).join("") : '<tr><td colspan="7">No payments match.</td></tr>';
 }
+
+// ---------- TIPS ----------
 function renderTips(){
   var total = tips.reduce(function(a,t){ return a + Number(t.amount_cents || 0); }, 0);
   var now = new Date();
@@ -781,9 +968,19 @@ function renderTips(){
   var paidOut = tips.filter(function(t){ return String(t.status || "").toLowerCase() === "paid"; }).reduce(function(a,t){ return a + Number(t.creator_share_cents || 0); }, 0);
   var byCreator = {};
   tips.forEach(function(t){ byCreator[t.creator_id] = (byCreator[t.creator_id] || 0) + Number(t.creator_share_cents || 0); });
-  document.getElementById("tipStats").innerHTML = [["Total tips received", fmtMoneyCents(total)],["Tips this month", fmtMoneyCents(monthTotal)],["Creator tip balances (75%)", fmtMoneyCents(Object.keys(byCreator).reduce(function(a,k){ return a + byCreator[k]; },0))],["Tips paid out to creators", fmtMoneyCents(paidOut)]].map(function(c){ return '<div class="stat"><div class="lbl">' + esc(c[0]) + '</div><div class="val teal">' + esc(c[1]) + "</div></div>"; }).join("");
-  document.getElementById("tipsBody").innerHTML = tips.length ? tips.slice(0,200).map(function(t){ return "<tr><td>" + fmtDateTime(t.created_at) + "</td><td>" + esc(creatorNameById[t.creator_id] || "Creator") + "</td><td><strong>" + fmtMoneyCents(t.amount_cents) + "</strong></td><td>" + fmtMoneyCents(t.creator_share_cents) + "</td><td>" + fmtMoneyCents(t.moviee_share_cents || 0) + "</td><td style='word-break:break-all'>" + esc(t.payment_ref || t.provider_ref || "") + "</td><td>" + statusPill(t.status || "paid") + "</td></tr>"; }).join("") : '<tr><td colspan="7">No tip records yet.</td></tr>';
+  document.getElementById("tipStats").innerHTML = [
+    ["Total tips received", fmtMoneyCents(total)],
+    ["Tips this month", fmtMoneyCents(monthTotal)],
+    ["Creator tip balances (75%)", fmtMoneyCents(Object.keys(byCreator).reduce(function(a,k){ return a + byCreator[k]; },0))],
+    ["Tips paid out to creators", fmtMoneyCents(paidOut)]
+  ].map(function(c){ return '<div class="stat"><div class="lbl">' + esc(c[0]) + '</div><div class="val teal">' + esc(c[1]) + "</div></div>"; }).join("");
+
+  document.getElementById("tipsBody").innerHTML = tips.length ? tips.slice(0,200).map(function(t){
+    return "<tr><td>" + fmtDateTime(t.created_at) + "</td><td>" + esc(creatorNameById[t.creator_id] || "Creator") + "</td><td><strong>" + fmtMoneyCents(t.amount_cents) + "</strong></td><td>" + fmtMoneyCents(t.creator_share_cents) + "</td><td>" + fmtMoneyCents(t.moviee_share_cents || 0) + "</td><td style='word-break:break-all'>" + esc(t.payment_ref || t.provider_ref || "") + "</td><td>" + statusPill(t.status || "paid") + "</td></tr>";
+  }).join("") : '<tr><td colspan="7">No tip records yet.</td></tr>';
 }
+
+// ---------- PAYOUTS ----------
 function renderPayouts(){
   var f = document.getElementById("payoutFilter").value.toLowerCase();
   var rows = payouts.filter(function(p){ return !f || String(p.status || "").toLowerCase() === f; });
@@ -792,10 +989,20 @@ function renderPayouts(){
     var bankText = [cp.bank_name, cp.bank_account_last4 ? "••••" + cp.bank_account_last4 : "", cp.bank_account_type || ""].filter(Boolean).join(" • ");
     var st = String(p.status || "pending").toLowerCase();
     var actions = "";
-    if(st === "pending" || st === "requested" || st === "approved"){ actions = '<button class="btn small" type="button" onclick="approvePayout(\'' + p.id + '\')">Approve &amp; Mark Paid</button> <button class="btn small danger" type="button" onclick="rejectPayout(\'' + p.id + '\')">Reject</button>'; }
-    return "<tr><td>" + fmtDate(p.created_at) + "</td><td><strong>" + esc(creatorNameById[p.creator_id] || "Creator") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(p.payout_type || "") + "</span></td><td><strong>" + fmtMoneyCents(p.amount_cents) + "</strong></td><td>" + esc(p.payout_type || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(p.period_start) + " to " + fmtDate(p.period_end) + "</span></td><td>" + statusPill(st) + "</td><td>" + esc(bankText || "See creator profile") + "</td><td style='word-break:break-all'>" + esc(p.provider_ref || "") + (p.paid_at ? "<br><span style='color:var(--muted);font-size:12px'>Paid " + fmtDate(p.paid_at) + "</span>" : "") + "</td><td><div class='rowbtns'>" + actions + "</div></td></tr>";
+    if(st === "pending" || st === "requested" || st === "approved"){
+      actions = '<button class="btn small" type="button" onclick="approvePayout(\'' + p.id + '\')">Approve &amp; Mark Paid</button> <button class="btn small danger" type="button" onclick="rejectPayout(\'' + p.id + '\')">Reject</button>';
+    }
+    return "<tr><td>" + fmtDate(p.created_at) + "</td><td><strong>" + esc(creatorNameById[p.creator_id] || "Creator") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(p.payout_type || "") + "</span></td>" +
+      "<td><strong>" + fmtMoneyCents(p.amount_cents) + "</strong></td><td>" + esc(p.payout_type || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(p.period_start) + " to " + fmtDate(p.period_end) + "</span></td>" +
+      "<td>" + statusPill(st) + "</td><td>" + esc(bankText || "See creator profile") + "</td><td style='word-break:break-all'>" + esc(p.provider_ref || "") + (p.paid_at ? "<br><span style='color:var(--muted);font-size:12px'>Paid " + fmtDate(p.paid_at) + "</span>" : "") + "</td>" +
+      "<td><div class='rowbtns'>" + actions + "</div></td></tr>";
   }).join("") : '<tr><td colspan="8">No payout requests match.</td></tr>';
-  document.getElementById("earningsBody").innerHTML = earnings.length ? earnings.slice(0,100).map(function(e){ return "<tr><td>" + esc(creatorNameById[e.creator_id] || "Creator") + "</td><td>" + esc(e.period_type || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(e.period_start) + " to " + fmtDate(e.period_end) + "</span></td><td>" + Number(e.views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(e.watch_hours || 0).toFixed(2) + "</td><td>" + fmtMoneyCents(e.estimated_cents) + "</td><td>" + fmtMoneyCents(e.confirmed_cents) + "</td><td>" + fmtMoneyCents(e.paid_cents) + "</td><td>" + statusPill(e.status) + "</td></tr>"; }).join("") : '<tr><td colspan="8">No earning periods yet.</td></tr>';
+
+  document.getElementById("earningsBody").innerHTML = earnings.length ? earnings.slice(0,100).map(function(e){
+    return "<tr><td>" + esc(creatorNameById[e.creator_id] || "Creator") + "</td><td>" + esc(e.period_type || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(e.period_start) + " to " + fmtDate(e.period_end) + "</span></td>" +
+      "<td>" + Number(e.views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(e.watch_hours || 0).toFixed(2) + "</td>" +
+      "<td>" + fmtMoneyCents(e.estimated_cents) + "</td><td>" + fmtMoneyCents(e.confirmed_cents) + "</td><td>" + fmtMoneyCents(e.paid_cents) + "</td><td>" + statusPill(e.status) + "</td></tr>";
+  }).join("") : '<tr><td colspan="8">No earning periods yet.</td></tr>';
 }
 async function approvePayout(id){
   var row = payouts.find(function(p){ return String(p.id) === String(id); });
@@ -820,14 +1027,23 @@ async function rejectPayout(id){
   toast("Payout rejected");
   await loadAll(); renderPayouts();
 }
+
+// ---------- REFUNDS ----------
 function renderRefunds(){
   var refunded = payments.filter(function(p){ return String(p.status || "").toLowerCase().indexOf("refund") > -1; });
   var html = "<h3 style='font-size:15px;margin-bottom:10px'>Refunded payments (" + refunded.length + ")</h3>";
-  html += refunded.length ? refunded.map(function(p){ var u = profileOf(p.user_id); return "<p style='margin-bottom:9px;font-size:14px;line-height:1.55'>" + fmtMoneyCents(p.amount_cents) + " " + statusPill(p.status) + " • " + esc(u.display_name || u.email || "") + "<br><span style='color:var(--muted)'>Ref: " + esc(p.provider_ref || "") + " • " + fmtDate(p.paid_at || p.created_at) + "</span></p>"; }).join("") : "<p class='empty' style='margin-bottom:16px'>No refunded payments recorded.</p>";
+  html += refunded.length ? refunded.map(function(p){
+    var u = profileOf(p.user_id);
+    return "<p style='margin-bottom:9px;font-size:14px;line-height:1.55'>" + fmtMoneyCents(p.amount_cents) + " " + statusPill(p.status) + " • " + esc(u.display_name || u.email || "") + "<br><span style='color:var(--muted)'>Ref: " + esc(p.provider_ref || "") + " • " + fmtDate(p.paid_at || p.created_at) + "</span></p>";
+  }).join("") : "<p class='empty' style='margin-bottom:16px'>No refunded payments recorded.</p>";
   html += "<h3 style='font-size:15px;margin:16px 0 10px'>Earning adjustments (" + adjustments.length + ")</h3>";
-  html += adjustments.length ? adjustments.slice(0,20).map(function(a){ return "<p style='margin-bottom:9px;font-size:14px;line-height:1.55'>" + fmtMoneyCents(a.amount_cents) + " • " + esc(creatorNameById[a.creator_id] || "Creator") + "<br><span style='color:var(--muted)'>" + esc(a.reason || "") + " • Adjusted by " + esc(String(a.adjusted_by || "").slice(0,8)) + " • " + fmtDate(a.created_at) + "</span></p>"; }).join("") : "<p class='empty'>No earning adjustments recorded.</p>";
+  html += adjustments.length ? adjustments.slice(0,20).map(function(a){
+    return "<p style='margin-bottom:9px;font-size:14px;line-height:1.55'>" + fmtMoneyCents(a.amount_cents) + " • " + esc(creatorNameById[a.creator_id] || "Creator") + "<br><span style='color:var(--muted)'>" + esc(a.reason || "") + " • Adjusted by " + esc(String(a.adjusted_by || "").slice(0,8)) + " • " + fmtDate(a.created_at) + "</span></p>";
+  }).join("") : "<p class='empty'>No earning adjustments recorded.</p>";
   document.getElementById("refundsList").innerHTML = html;
 }
+
+// ---------- ADS ----------
 var advertisersList = [];
 async function renderAdvertisers(){
   var res = await sb.from("ads").select("*").order("created_at", {ascending:false}).limit(500);
@@ -844,7 +1060,8 @@ async function renderAdvertisers(){
   advertisersList = Object.keys(map).map(function(k){ return map[k]; });
   document.getElementById("advEmpty").style.display = advertisersList.length ? "none" : "block";
   body.innerHTML = advertisersList.length ? advertisersList.map(function(a, i){
-    return "<tr><td><strong>" + esc(a.business_name) + "</strong></td><td>" + esc(a.email || "") + "</td><td>" + statusPill(a.active_any ? "active" : "paused") + "</td><td>" + fmtDate(a.created_at) + "</td>" + '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setAdvertiserStatus(' + i + ',\'active\')">Approve</button><button class="btn small danger" type="button" onclick="setAdvertiserStatus(' + i + ',\'rejected\')">Reject</button></div></td></tr>';
+    return "<tr><td><strong>" + esc(a.business_name) + "</strong></td><td>" + esc(a.email || "") + "</td><td>" + statusPill(a.active_any ? "active" : "paused") + "</td><td>" + fmtDate(a.created_at) + "</td>" +
+      '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setAdvertiserStatus(' + i + ',\'active\')">Approve</button><button class="btn small danger" type="button" onclick="setAdvertiserStatus(' + i + ',\'rejected\')">Reject</button></div></td></tr>';
   }).join("") : '<tr><td colspan="5">No advertisers yet.</td></tr>';
 }
 async function setAdvertiserStatus(idx, val){
@@ -865,7 +1082,9 @@ async function renderCampaigns(){
     var spentCents = Number(c.spent_cents || 0) || Math.round(Number(c.billable_views || 0) * Number(c.rate_per_1000 || 70) / 10);
     var budgetCents = (c.budget_cents !== undefined && c.budget_cents !== null) ? Number(c.budget_cents) : Math.round(Number(c.budget || 0) * 100);
     var st = c.active ? "active" : String(c.status || "paused").toLowerCase();
-    return "<tr><td><strong>" + esc(c.campaign || c.title || c.name || "Campaign") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + fmtDate(c.start_date || c.starts_at) + " to " + fmtDate(c.end_date || c.ends_at) + "</span></td><td>" + esc(c.advertiser || c.advertiser_name || "") + "</td><td>" + esc(c.format || c.type || "") + "</td><td>" + fmtMoneyCents(budgetCents) + "</td><td>" + fmtMoneyCents(spentCents) + "</td><td>" + Number(c.billable_views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(c.completed_views || 0).toLocaleString("en-ZA") + "</td><td>" + statusPill(st) + "</td>" + '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'active\')">Approve</button><button class="btn small ghost" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'paused\')">Pause</button><button class="btn small danger" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'rejected\')">Reject</button></div></td></tr>';
+    return "<tr><td><strong>" + esc(c.campaign || c.title || c.name || "Campaign") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + fmtDate(c.start_date || c.starts_at) + " to " + fmtDate(c.end_date || c.ends_at) + "</span></td><td>" + esc(c.advertiser || c.advertiser_name || "") + "</td><td>" + esc(c.format || c.type || "") + "</td>" +
+      "<td>" + fmtMoneyCents(budgetCents) + "</td><td>" + fmtMoneyCents(spentCents) + "</td><td>" + Number(c.billable_views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(c.completed_views || 0).toLocaleString("en-ZA") + "</td><td>" + statusPill(st) + "</td>" +
+      '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'active\')">Approve</button><button class="btn small ghost" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'paused\')">Pause</button><button class="btn small danger" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'rejected\')">Reject</button></div></td></tr>';
   }).join("") : '<tr><td colspan="9">No campaigns yet.</td></tr>';
 }
 async function setCampaignStatus(id, val){
@@ -875,17 +1094,24 @@ async function setCampaignStatus(id, val){
   toast("Campaign " + val);
   renderCampaigns();
 }
+
+// ---------- SETTINGS ----------
 var settingsCache = {};
 async function loadSettingsInto(containerId){
   var wrap = document.getElementById(containerId);
   if(!wrap) return;
   wrap.innerHTML = '<p class="empty">Loading settings…</p>';
   var res = await sb.from("platform_settings").select("*").order("key", {ascending:true});
-  if(res.error){ wrap.innerHTML = '<p class="empty">Platform settings table not found yet. Run the SQL block, then reload this page.</p>'; return; }
+  if(res.error){
+    wrap.innerHTML = '<p class="empty">Platform settings table not found yet. Run the SQL block, then reload this page.</p>';
+    return;
+  }
   settingsCache = {};
   (res.data || []).forEach(function(r){ settingsCache[r.key] = r.value; });
   var keys = ["support_email","support_whatsapp","ad_skippable_price_cents","ad_nonskippable_price_cents","ad_banner_price_cents","payout_minimum_cents","tip_creator_percent"];
-  wrap.innerHTML = keys.map(function(k){ return '<label class="flabel" for="set_' + k + '">' + esc(k) + '</label><input type="text" id="set_' + k + '" value="' + esc(settingsCache[k] || "") + '" placeholder="Not set yet">'; }).join("") + '<button class="btn" type="button" onclick="saveSettings()" style="margin-top:18px">Save Settings</button>';
+  wrap.innerHTML = keys.map(function(k){
+    return '<label class="flabel" for="set_' + k + '">' + esc(k) + '</label><input type="text" id="set_' + k + '" value="' + esc(settingsCache[k] || "") + '" placeholder="Not set yet">';
+  }).join("") + '<button class="btn" type="button" onclick="saveSettings()" style="margin-top:18px">Save Settings</button>';
 }
 async function saveSettings(){
   var keys = ["support_email","support_whatsapp","ad_skippable_price_cents","ad_nonskippable_price_cents","ad_banner_price_cents","payout_minimum_cents","tip_creator_percent"];
@@ -900,15 +1126,23 @@ async function saveSettings(){
   await logAction("settings.update", null, { keys: keys });
   toast("Settings saved");
 }
+
+// ---------- ANALYTICS ----------
 async function renderAnalytics(){
   var out = document.getElementById("analyticsOut");
   var viewsRes = await sb.from("video_views").select("created_at,video_id").order("created_at", {ascending:false}).limit(5000);
   var viewRows = viewsRes.data || [];
   var byDay = {};
-  viewRows.forEach(function(r){ var d = new Date(r.created_at); if(isNaN(d)) return; var key = d.toISOString().slice(0,10); byDay[key] = (byDay[key] || 0) + 1; });
+  viewRows.forEach(function(r){
+    var d = new Date(r.created_at);
+    if(isNaN(d)) return;
+    var key = d.toISOString().slice(0,10);
+    byDay[key] = (byDay[key] || 0) + 1;
+  });
   var days = Object.keys(byDay).sort().slice(-7);
   var watchRes = await sb.from("video_watch_events").select("*", {count:"exact", head:true});
   var watchCount = watchRes && typeof watchRes.count === "number" ? watchRes.count : 0;
+
   var topVideos = videos.slice().sort(function(a,b){ return Number(b.view_count || b.views || 0) - Number(a.view_count || a.views || 0); }).slice(0,5);
   var earnByCreator = {};
   earnings.forEach(function(e){ earnByCreator[e.creator_id] = (earnByCreator[e.creator_id] || 0) + Number(e.confirmed_cents || 0); });
@@ -922,6 +1156,7 @@ async function renderAnalytics(){
     var key = d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2);
     revByMonth[key] = (revByMonth[key] || 0) + Number(p.amount_cents || 0);
   });
+
   var html = "";
   html += "<h3 style='font-size:15px;margin-bottom:10px'>Video views, last 7 days with views</h3>";
   html += days.length ? days.map(function(d){ return "<p style='font-size:14px;margin-bottom:7px'>" + d + " — <strong>" + byDay[d].toLocaleString("en-ZA") + " views</strong></p>"; }).join("") : "<p class='empty'>No video_views records yet.</p>";
@@ -935,6 +1170,8 @@ async function renderAnalytics(){
   html += months.length ? months.map(function(m){ return "<p style='font-size:14px;margin-bottom:7px'>" + m + " — <strong>" + fmtMoneyCents(revByMonth[m]) + "</strong></p>"; }).join("") : "<p class='empty'>No paid payments yet.</p>";
   out.innerHTML = html;
 }
+
+// ---------- NOTIFICATIONS / SUPPORT / LOGS ----------
 async function sendNotification(){
   var title = document.getElementById("notifTitle").value.trim();
   var msg = document.getElementById("notifMsg").value.trim();
@@ -952,30 +1189,15 @@ async function renderNotifications(){
   var el = document.getElementById("notifList");
   var res = await sb.from("platform_notifications").select("*").order("created_at", {ascending:false}).limit(20);
   if(res.error){ el.textContent = "Notifications table not found yet. Run the SQL block."; return; }
-  el.innerHTML = res.data && res.data.length ? res.data.map(function(n){ return "<p style='margin-bottom:10px;font-size:14px;line-height:1.55'><strong>" + esc(n.title) + "</strong> " + statusPill(n.audience || "all") + "<br><span style='color:var(--muted)'>" + esc(n.message || "") + " • " + fmtDateTime(n.created_at) + "</span></p>"; }).join("") : "No notifications sent yet.";
+  el.innerHTML = res.data && res.data.length ? res.data.map(function(n){
+    return "<p style='margin-bottom:10px;font-size:14px;line-height:1.55'><strong>" + esc(n.title) + "</strong> " + statusPill(n.audience || "all") + "<br><span style='color:var(--muted)'>" + esc(n.message || "") + " • " + fmtDateTime(n.created_at) + "</span></p>";
+  }).join("") : "No notifications sent yet.";
 }
 async function renderSupport(){
   var res = await sb.from("support_requests").select("*").order("created_at", {ascending:false}).limit(200);
   var body = document.getElementById("supportBody");
   if(res.error){ body.innerHTML = '<tr><td colspan="6">Support table not found yet. Run the SQL block.</td></tr>'; document.getElementById("supportEmpty").style.display = "block"; return; }
   document.getElementById("supportEmpty").style.display = res.data && res.data.length ? "none" : "block";
-  body.innerHTML = res.data && res.data.length ? res.data.map(function(s){
-    var u = profileOf(s.user_id);
-    return "<tr><td>" + fmtDateTime(s.created_at) + "</td><td>" + esc(u.display_name || u.email || s.email || "") + "</td><td>" + esc(s.subject || "") + "</td><td style='min-width:220px'>" + esc(s.message || "") + "</td><td>" + statusPill(s.status || "open") + "</td>" + '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setSupportStatus(\'' + s.id + '\',\'closed\')">Close</button></div></td></tr>';
-  }).join("") : '<tr><td colspan="6">No support requests yet.</td></tr>';
-}
-async function setSupportStatus(id, val){
-  var res = await sb.from("support_requests").update({ status: val }).eq("id", id);
-  if(res.error){ toast(res.error.message); return; }
-  await logAction("support.status", id, { status: val });
-  toast("Support request closed");
-  renderSupport();
-}
-async function renderLogs(){
-  var res = await sb.from("admin_logs").select("*").order("created_at", {ascending:false}).limit(200);
-  var body = document.getElementById("logsBody");
-  if(res.error){ body.innerHTML = '<tr><td colspan="5">Admin logs table not found yet. Run the SQL block.</td></tr>'; document.getElementById("logsEmpty").style.display = "block"; return; }
-    document.getElementById("supportEmpty").style.display = res.data && res.data.length ? "none" : "block";
   body.innerHTML = res.data && res.data.length ? res.data.map(function(s){
     var u = profileOf(s.user_id);
     return "<tr><td>" + fmtDateTime(s.created_at) + "</td><td>" + esc(u.display_name || u.email || s.email || "") + "</td><td>" + esc(s.subject || "") + "</td><td style='min-width:220px'>" + esc(s.message || "") + "</td><td>" + statusPill(s.status || "open") + "</td>" +
@@ -999,6 +1221,8 @@ async function renderLogs(){
     return "<tr><td>" + fmtDateTime(l.created_at) + "</td><td>" + esc(a.display_name || a.email || String(l.admin_id || "").slice(0,8)) + "</td><td>" + esc(l.action || "") + "</td><td>" + esc(String(l.target_id || "").slice(0,12)) + "</td><td style='word-break:break-word'>" + esc(l.details ? JSON.stringify(l.details) : "") + "</td></tr>";
   }).join("") : '<tr><td colspan="5">No admin actions logged yet.</td></tr>';
 }
+
+// Expose functions used by inline onclick handlers
 window.logOut = logOut;
 window.enrollMfa = enrollMfa;
 window.showPage = showPage;
@@ -1026,6 +1250,7 @@ window.setCampaignStatus = setCampaignStatus;
 window.saveSettings = saveSettings;
 window.sendNotification = sendNotification;
 window.setSupportStatus = setSupportStatus;
+
 checkSession();
 if(sb){
   sb.auth.onAuthStateChange(function(event, session){
