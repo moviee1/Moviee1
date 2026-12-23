@@ -37,6 +37,17 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 #vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
 .spacer{flex:1 1 auto;min-width:4px}
 .shell.hide-ui .topbar-in,.shell.hide-ui .center-ui,.shell.hide-ui .bottom-ui{opacity:0;visibility:hidden;pointer-events:none}
+.ad-overlay{position:absolute;inset:0;z-index:7;background:#000;display:none}
+.ad-overlay.open{display:block}
+#adVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.ad-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:2}
+.ad-badge{background:#FFD60A;color:#000;font-weight:900;font-size:11px;padding:6px 10px;border-radius:14px}
+#skipAdBtn{background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff;border-radius:16px;padding:8px 14px;font-weight:900;cursor:pointer}
+#skipAdBtn:disabled{opacity:.45;cursor:default}
+.ad-house{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px}
+.ad-house.show{display:grid}
+.ad-house b{font-size:26px;color:var(--accent);display:block;margin-bottom:8px}
+.ad-house p{color:var(--muted);font-size:14px;max-width:420px}
 .tip-panel{background:var(--card);border:1px solid #2a415f;border-radius:14px;padding:16px;margin-bottom:15px;display:none;width:100%;max-width:560px}
 .tip-panel.open{display:block}
 .tip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -136,7 +147,6 @@ h1{font-size:28px}
 </style>
 </head>
 <body>
-
 <div class="topbar">
   <a href="home.html" class="logo" aria-label="Home">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo">
@@ -145,24 +155,25 @@ h1{font-size:28px}
   </a>
   <a class="back" href="home.html">← Back to Home</a>
 </div>
-
 <div class="wrap">
   <div class="shell" id="shell">
     <video id="v" playsinline preload="metadata"></video>
-
+    <div class="ad-overlay" id="adOverlay">
+      <video id="adVideo" playsinline preload="auto"></video>
+      <div class="ad-house" id="adHouse"><div><b>Moviee</b><p>Your ad will play here. Add a row in the ads table in Supabase to run real ads.</p></div></div>
+      <div class="ad-top"><span class="ad-badge">Advertisement</span><button type="button" id="skipAdBtn" disabled onclick="finishAd()">Skip in 5</button></div>
+    </div>
     <div class="topbar-in">
       <div class="top-icons">
         <button class="icon-btn" type="button" title="Picture in picture" onclick="togglePiP()">▣</button>
         <button class="icon-btn" type="button" title="Settings" onclick="toggleSettings()">⚙</button>
       </div>
     </div>
-
     <div class="center-ui">
       <button class="circle small" type="button" onclick="skip(-10)">↺<br>10</button>
       <button class="circle big" type="button" id="bigPlay" onclick="togglePlay()">▶</button>
       <button class="circle small" type="button" onclick="skip(10)">↻<br>10</button>
     </div>
-
     <div class="settings" id="settings">
       <h3>⚙ Playback Settings</h3>
       <div class="row"><span>Video Quality</span>
@@ -182,10 +193,8 @@ h1{font-size:28px}
       </div>
       <div class="row"><span>Lock Screen Controls</span><button type="button" onclick="lockUI()">Lock</button></div>
     </div>
-
     <div class="toast" id="toast"></div>
     <button class="unlock" type="button" onclick="unlockUI()">🔓 Unlock</button>
-
     <div class="bottom-ui">
       <input id="seek" type="range" min="0" max="1000" value="0">
       <div class="btn-row">
@@ -204,14 +213,11 @@ h1{font-size:28px}
       </div>
     </div>
   </div>
-
   <h1 id="title">Loading...</h1>
   <p class="meta" id="metaLine"><span id="handleLine">@creator</span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span><span id="postedWrap"> • <span id="postedLine"></span></span></p>
-
   <div class="actions" id="actionsRow">
     <button class="actBtn" type="button" id="bookmarkBtn" onclick="toggleBookmark()"><svg id="bookmarkIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"></path></svg><span id="bookmarkLabel">Save to Watchlist</span></button>
   </div>
-
   <div class="creator" id="creatorBox">
     <div class="avatar" id="avatar">•</div>
     <div class="creator-info">
@@ -224,7 +230,6 @@ h1{font-size:28px}
       <button class="support-btn" type="button" onclick="openTipPanel()"><span class="heart">♥</span> Support Creator</button>
     </div>
   </div>
-
   <div class="tip-panel" id="tipPanel">
     <div class="tip-head">
       <h3>Support Creator</h3>
@@ -246,22 +251,147 @@ h1{font-size:28px}
     <button class="tip-continue" type="button" onclick="continueTip()">Continue to payment</button>
     <p class="tip-secure">🔒 Secure payment · Voluntary support</p>
   </div>
-
   <div class="desc" id="desc">Loading description...</div>
-
   <div id="recBox">
     <h2>Recommended videos</h2>
     <div class="grid" id="grid"></div>
   </div>
 </div>
-
 <script>
 var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
 var TIP_PAYSTACK_PUBLIC_KEY = "";
 var TIP_CREATOR_SUBACCOUNT = "";
 var TIP_CREATOR_PERCENT = 75;
-
+var AD_VIDEO_URL = "";
+var AD_SKIP_AFTER_SEC = 5;
+var viewerPlan = "";
+var adChecked = false;
+var adPlaying = false;
+var adDoneCb = null;
+var adTimer = null;
+var planAdChances = {free:1, mobile:0.70, standard:0.30, premium:0};
+var adSettingsPromise = null;
+var adsList = null;
+var adsPromise = null;
+function normalizePlan(v){
+  var s = String(v || "").toLowerCase();
+  if(s.indexOf("premium") > -1 || s === "105") return "premium";
+  if(s.indexOf("standard") > -1 || s === "75") return "standard";
+  if(s.indexOf("mobile") > -1 || s.indexOf("basic") > -1 || s === "35") return "mobile";
+  return "";
+}
+function detectPlanFromRow(row){
+  if(!row) return "";
+  var fields = [row.plan, row.plan_name, row.plan_type, row.tier, row.package, row.amount, row.price];
+  for(var i = 0; i < fields.length; i++){
+    var p = normalizePlan(fields[i]);
+    if(p) return p;
+  }
+  return "";
+}
+function loadViewerPlan(){
+  var saved = normalizePlan(store.get("moviee_plan"));
+  if(saved) viewerPlan = saved;
+  var viewer = viewerIdNow();
+  if(!isUuid(viewer)) return;
+  getTable("subscriptions", "select=*&user_id=eq." + encodeURIComponent(viewer) + "&order=created_at.desc&limit=5").then(function(rows){
+    (rows || []).forEach(function(r){
+      var p = detectPlanFromRow(r);
+      if(p){ viewerPlan = p; store.set("moviee_plan", p); }
+    });
+  });
+  getTable("profiles", "select=subscription_plan,subscription_until&id=eq." + encodeURIComponent(viewer) + "&limit=1").then(function(rows){
+    var r = (rows || [])[0];
+    if(r){
+      var p2 = normalizePlan(r.subscription_plan);
+      if(p2){ viewerPlan = p2; store.set("moviee_plan", p2); }
+    }
+  });
+}
+function loadAdSettings(){
+  return getTable("ad_settings", "select=plan,ad_chance&limit=20").then(function(rows){
+    (rows || []).forEach(function(r){
+      var p = normalizePlan(r.plan) || String(r.plan || "").toLowerCase();
+      var c = parseFloat(r.ad_chance);
+      if(p && isFinite(c)) planAdChances[p] = Math.min(1, Math.max(0, c));
+    });
+    return planAdChances;
+  }).catch(function(){ return planAdChances; });
+}
+function ensureAdSettings(){
+  if(!adSettingsPromise) adSettingsPromise = loadAdSettings();
+  return adSettingsPromise;
+}
+function ensureAds(){
+  if(adsList) return Promise.resolve(adsList);
+  if(adsPromise) return adsPromise;
+  adsPromise = getTable("ads", "select=id,title,advertiser,video_url&active=eq.true&limit=50").then(function(rows){
+    adsList = (rows || []).filter(function(r){ return r.video_url; });
+    return adsList;
+  }).catch(function(){ adsList = []; return adsList; });
+  return adsPromise;
+}
+function pickAdUrl(){
+  var list = adsList || [];
+  if(list.length) return list[Math.floor(Math.random() * list.length)].video_url;
+  return AD_VIDEO_URL || "";
+}
+function adChanceForPlan(plan){
+  if(plan && typeof planAdChances[plan] !== "undefined") return planAdChances[plan];
+  if(plan === "premium") return 0;
+  if(plan === "standard") return 0.30;
+  if(plan === "mobile") return 0.70;
+  return 1;
+}
+function shouldShowAd(){
+  if(adPlaying || isOwnVideo()) return false;
+  var plan = viewerPlan || normalizePlan(store.get("moviee_plan"));
+  return Math.random() < adChanceForPlan(plan);
+}
+function startAd(cb){
+  adPlaying = true;
+  adDoneCb = cb;
+  document.getElementById("adOverlay").classList.add("open");
+  var skip = document.getElementById("skipAdBtn");
+  var left = AD_SKIP_AFTER_SEC;
+  skip.disabled = true;
+  skip.textContent = "Skip in " + left;
+  clearInterval(adTimer);
+  adTimer = setInterval(function(){
+    left -= 1;
+    if(left <= 0){ clearInterval(adTimer); skip.disabled = false; skip.textContent = "Skip Ad"; }
+    else { skip.textContent = "Skip in " + left; }
+  }, 1000);
+  toast("Advertisement");
+  ensureAds().then(function(){
+    if(!adPlaying) return;
+    var url = pickAdUrl();
+    var av = document.getElementById("adVideo");
+    var house = document.getElementById("adHouse");
+    if(url){
+      house.classList.remove("show");
+      av.style.display = "block";
+      if(av.src !== url) av.src = url;
+      var pr = av.play();
+      if(pr && pr.catch) pr.catch(function(){});
+    } else {
+      av.style.display = "none";
+      house.classList.add("show");
+    }
+  });
+}
+function finishAd(){
+  if(!adPlaying) return;
+  adPlaying = false;
+  clearInterval(adTimer);
+  var av = document.getElementById("adVideo");
+  try { av.pause(); } catch(e){}
+  document.getElementById("adOverlay").classList.remove("open");
+  var cb = adDoneCb;
+  adDoneCb = null;
+  if(cb) cb();
+}
 var store = {
   get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} }
@@ -298,19 +428,16 @@ function fmtTime(s){
 }
 function vidSrc(x){ return x.video_url||x.url||x.src||x.file_url||x.videoUrl||""; }
 function vidId(x){ return String(x.id||x.video_id||x.videoId||""); }
-
 var params=new URLSearchParams(location.search);
 var videoId=params.get("id")||"";
 var paramSrc=params.get("src")||"";
 var paramTitle=params.get("title")||"";
 var v=document.getElementById("v");
 var shell=document.getElementById("shell");
-
 var currentVideo=null, creatorId="", creator="", shownHandle="", subsCount=0, isSubscribed=false;
 var baseViews=0, baseSec=0;
 var storedViews=0, storedSec=0, sessionSec=0, playedSession=0, counted=false, lastCT=null;
 var keyBase="", resumePos=0, postedTs=0;
-
 function myProfile(){
   var p=parseKey("moviee_profile")||{};
   var u=parseKey("moviee_user")||{};
@@ -363,7 +490,6 @@ function getDeviceId(){
 var verifiedSec=0, sessionUuid="", seqNum=0, sessionCreated=false, sessionFailed=false;
 var sessionFinalized=false, viewRecorded=false, isPaying=false, payingChecked=false;
 var lastHeartbeat=0, sessionStartTs=0;
-
 function sbWrite(path,method,body,keepalive){
   var opts={method:method,headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify(body)};
   if(keepalive) opts.keepalive=true;
@@ -475,8 +601,8 @@ function resetRecording(){
   sessionFinalized=false; viewRecorded=false;
   isPaying=false; payingChecked=false;
   lastHeartbeat=0; sessionStartTs=0;
+  adChecked=false; adPlaying=false;
 }
-
 function collectLocalVideos(){
   var out=[], seen={};
   function push(item){
@@ -594,7 +720,6 @@ function paintProfileFallback(){
   if(!shownHandle) shownHandle=me.handle;
   paintCreator();
 }
-
 function applyVideo(vid){
   currentVideo=vid;
   resetRecording();
@@ -606,37 +731,33 @@ function applyVideo(vid){
   shownHandle=cleanHandle(vid.handle||vid.username||params.get("handle")||"");
   postedTs=vid.created_at?new Date(vid.created_at).getTime():(vid.createdAt||vid.ts||0);
   if(params.get("posted")){ var pd=new Date(params.get("posted")); if(!isNaN(pd)) postedTs=pd.getTime(); }
-
   document.getElementById("title").textContent=titleText;
   document.title=titleText+" - Moviee";
   document.getElementById("desc").textContent=vid.description||vid.desc||params.get("desc")||"No description for this video yet.";
-
   if(srcUrl){ v.src=srcUrl; v.load(); }
   else { document.getElementById("timeLabel").textContent="No video file"; }
   var poster=vid.thumbnail_url||vid.thumbnail||"";
   if(poster) v.poster=poster;
-
   var sc=storedCounts(srcUrl);
   keyBase=sc.base; storedViews=sc.views; storedSec=sc.sec;
   if(isOwnVideo()){ storedViews=0; storedSec=0; }
   baseViews=Math.max(0,parseInt(vid.views||vid.view_count||0,10)||0);
   baseSec=Math.max(0,parseFloat(vid.watch_seconds||0)||0);
   if(!baseSec && vid.watch_hours) baseSec=parseFloat(vid.watch_hours)*3600;
-
   var ident=String(vidId(vid)||videoId||srcUrl||"");
   var wl=parseKey("moviee_watchlist"); if(!Array.isArray(wl)) wl=[];
   var saved=wl.some(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x)===ident;});
   renderBookmark(saved);
-
   var mySubs=parseKey("moviee_subscriptions"); if(!Array.isArray(mySubs)) mySubs=[];
   isSubscribed=creatorId ? mySubs.some(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x)===creatorId;}) : false;
-
   resumePos=parseFloat(params.get("t")||0)||historyPos()||0;
   paintProfileFallback();
   renderPosted(); setInterval(renderPosted,20000);
   updateStats(); renderSubs();
   checkPaying();
-
+  loadViewerPlan();
+  ensureAdSettings();
+  ensureAds();
   loadCreatorProfile();
   loadDbCounts();
   loadRecommended();
@@ -794,7 +915,6 @@ function loadVideo(){
   getTable("videos","select=*&order=created_at.desc&limit=24").then(afterDbList);
 }
 loadVideo();
-
 setInterval(function(){
   if(!v.paused && !v.ended && document.visibilityState==="visible"){
     var delta=(lastCT===null)?0:(v.currentTime-lastCT);
@@ -821,7 +941,6 @@ document.addEventListener("visibilitychange",function(){
 });
 window.addEventListener("beforeunload",function(){ saveHistory(); flushSession(true); });
 window.addEventListener("pagehide",function(){ flushSession(true); });
-
 var hideTimer=null;
 function showUI(){
   if(shell.classList.contains("locked")) return;
@@ -883,14 +1002,28 @@ v.addEventListener("ended",function(){
   if(document.getElementById("autoNext").checked) setTimeout(playNext,1200);
 });
 v.addEventListener("error",function(){ if(currentVideo){ toast("Video failed to load. Check your connection or the video file."); document.getElementById("timeLabel").textContent="Failed to load"; } },true);
-
 function togglePlay(){
   if(v.paused){
-    if(v.readyState<1){ toast("Video is still loading, please wait a second"); v.load(); }
-    var p=v.play();
-    if(p && p.catch){ p.catch(function(){ toast("Video could not play. Check your data connection."); }); }
+    if(!adChecked){
+      adChecked = true;
+      ensureAdSettings().then(function(){
+        if(shouldShowAd()){
+          startAd(function(){ playMainVideo(); });
+        } else {
+          playMainVideo();
+        }
+      });
+      return;
+    }
+    playMainVideo();
   } else { v.pause(); }
 }
+function playMainVideo(){
+  if(v.readyState<1){ toast("Video is still loading, please wait a second"); v.load(); }
+  var p=v.play();
+  if(p && p.catch){ p.catch(function(){ toast("Video could not play. Check your data connection."); }); }
+}
+document.getElementById("adVideo").addEventListener("ended", finishAd);
 function skip(sec){
   showUI();
   if(!v.duration){ toast("Video is still loading"); return; }
@@ -990,7 +1123,6 @@ function toggleSub(){
     }
   }
 }
-
 var selectedTip=50;
 function openTipPanel(){
   closeSettings();
@@ -1074,7 +1206,6 @@ function continueTip(){
     }
   });
 }
-
 window.togglePlay=togglePlay; window.skip=skip; window.togglePiP=togglePiP;
 window.toggleSettings=toggleSettings; window.setQuality=setQuality; window.setSpeed=setSpeed;
 window.toggleCC=toggleCC; window.seekStart=seekStart; window.closeSettings=closeSettings;
@@ -1083,6 +1214,7 @@ window.playNext=playNext; window.toggleSub=toggleSub; window.setVol=setVol; wind
 window.openTipPanel=openTipPanel; window.closeTipPanel=closeTipPanel;
 window.selectTipAmount=selectTipAmount; window.customTipChanged=customTipChanged; window.continueTip=continueTip;
 window.toggleBookmark=toggleBookmark;
+window.finishAd=finishAd;
 showUI();
 </script>
 </body>
