@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee — Create Ad</title>
+<title>Moviee - Create Ad</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5;--line:#1e2f4d}
@@ -36,6 +36,7 @@ video{width:100%;border-radius:12px;margin-top:12px;display:none;background:#000
 .chip.active{background:var(--accent);color:#000;border-color:var(--accent)}
 .row{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
 .btn{display:block;width:100%;background:var(--accent);color:#000;font-weight:900;padding:16px;border-radius:12px;border:0;font-size:16px;cursor:pointer;margin-top:14px}
+.btn:disabled{opacity:.5;cursor:default}
 .btn-outline{display:block;width:100%;background:transparent;color:var(--accent);font-weight:800;padding:13px;border-radius:12px;border:1px solid var(--accent);font-size:14px;cursor:pointer;margin-top:10px}
 .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -71,9 +72,6 @@ th{color:var(--muted)}
   <a class="back" href="creator.html">← Creator Dashboard</a>
 </div>
 <div class="wrap">
-<h1>Sponsored Videos for <span>App & Website Promotion</span></h1>
-<p class="sub">Send viewers to your App or Website. Enter your own budget and days. Website calculates estimated views automatically before you pay.</p>
-
 <div class="success" id="successBox">
 <div style="font-size:28px">✅</div>
 <b style="color:#00E5C0;font-size:18px">Submitted for Approval!</b>
@@ -286,6 +284,10 @@ th{color:var(--muted)}
 </div>
 
 <script>
+var SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+var selectedAdFile = null;
+
 let format='skippable', destType='website', cta='Shop Now', payMethod='Capitec Pay', policy='refund';
 function fmt(n){return Number(n).toLocaleString('en-ZA');}
 function getMinBudget(){
@@ -379,10 +381,14 @@ function setDest(d){
 function setPay(el,m){document.querySelectorAll('.pay-opt').forEach(x=>x.classList.remove('active'));el.classList.add('active');payMethod=m;}
 function previewAdFile(e){
   let f=e.target.files[0]; if(!f)return;
+  selectedAdFile=f;
   document.getElementById('videoInfo').textContent='File: '+f.name+' • '+(f.size/1024/1024).toFixed(1)+' MB';
   if(f.type.startsWith('video')){
     let v=document.getElementById('preview'); v.src=URL.createObjectURL(f); v.style.display='block';
     v.onloadedmetadata=()=>{document.getElementById('videoInfo').textContent='Video: '+f.name+' • '+Math.round(v.duration)+' seconds';};
+  } else {
+    document.getElementById('preview').style.display='none';
+    document.getElementById('videoInfo').textContent='Image selected: '+f.name;
   }
 }
 function getInterests(){
@@ -459,6 +465,40 @@ function loadAnalytics(){
     list.innerHTML=ads.map(a=>'<div class="txn"><b>'+a.txnRef+'</b> • R'+fmt(a.budget||a.price||0)+' • '+a.payMethod+'<br><span style="color:#B0B8C5">'+a.campaign+' • '+a.status+' • '+new Date(a.date).toLocaleDateString('en-ZA')+'</span></div>').join('');
   }
 }
+function uploadAdFile(file){
+  return new Promise(function(resolve,reject){
+    var safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    var path='ads/'+Date.now()+'-'+safe;
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST', SUPABASE_URL+'/storage/v1/object/videos/'+path);
+    xhr.setRequestHeader('apikey',SUPABASE_KEY);
+    xhr.setRequestHeader('Authorization','Bearer '+SUPABASE_KEY);
+    xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+    xhr.setRequestHeader('x-upsert','true');
+    xhr.onload=function(){
+      if(xhr.status>=200 && xhr.status<300) resolve(SUPABASE_URL+'/storage/v1/object/public/videos/'+path);
+      else {
+        var msg=xhr.responseText||('Upload failed '+xhr.status);
+        try{var j=JSON.parse(msg); msg=j.message||j.error||msg;}catch(e){}
+        reject(new Error(msg));
+      }
+    };
+    xhr.onerror=function(){reject(new Error('Upload failed. Check your connection.'));};
+    xhr.send(file);
+  });
+}
+function insertAdRow(row){
+  return fetch(SUPABASE_URL+'/rest/v1/ads',{
+    method:'POST',
+    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+    body:JSON.stringify(row)
+  }).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(d){
+      if(!r.ok) throw new Error(d.message||d.error||('Save failed '+r.status));
+      return d;
+    });
+  });
+}
 function submitForApproval(){
   let campaign=document.getElementById('campaign').value.trim();
   let title=document.getElementById('adTitle').value.trim();
@@ -468,6 +508,7 @@ function submitForApproval(){
   if(!campaign){alert('Please enter Campaign Name');return;}
   if(!title){alert('Please enter Ad Title - viewers will see this');return;}
   if(!dest){alert('Please enter your Destination link / WhatsApp number');return;}
+  if(!selectedAdFile){alert('Please upload your ad video or image first. Tap the upload box in STEP 3.');return;}
   if(!v.budget||v.budget<minBudget){alert('Budget is below minimum.\nMinimum budget set by Moviee admin is R'+fmt(minBudget)+'\nPlease enter R'+fmt(minBudget)+' or more.');return;}
   if(!v.days||v.days<1){alert('Please enter number of days for your campaign');return;}
   if(!document.getElementById('approveCharge').checked){alert('Please tick: I approve paying only this exact amount. No extra charge without my approval.');return;}
@@ -475,39 +516,82 @@ function submitForApproval(){
   let len=parseInt(document.getElementById('length').value||30);
   let adId='AD'+Date.now().toString().slice(-6);
   let txnRef='TXN'+Date.now().toString().slice(-8);
-  let ad={
-    id:adId,txnRef:txnRef,campaign:campaign,title:title,
-    adText:document.getElementById('adText').value.trim(),
-    format:format,length:len,
-    destination:dest,destType:destType,
-    province:document.getElementById('province').value,
-    age:document.getElementById('age').value,
-    interests:getInterests(),
-    cta:cta,
-    budget:v.budget,price:v.budget,
-    durationDays:v.days,
-    startDate:v.start.toISOString(),
-    endDate:v.end.toISOString(),
-    ratePer1000:v.rate,
-    estimatedViews:v.est,
-    dailyTarget:v.daily,
-    unfulfilledPolicy:policy,
-    views_total:v.est,
-    payMethod:payMethod,
-    status:'pending_review',
-    spent:0,
-    impressions:0,billable:0,completed:0,skipped:0,clicks:0,
-    date:new Date().toISOString()
-  };
-  let ads=JSON.parse(localStorage.getItem('moviee_ads')||'[]'); ads.push(ad); localStorage.setItem('moviee_ads',JSON.stringify(ads));
-  document.getElementById('adId').textContent=adId;
-  document.getElementById('txnRef').textContent=txnRef;
-  document.getElementById('successText').textContent=campaign+' • '+cta+' • R'+fmt(v.budget)+' for '+v.days+' days • Estimated '+fmt(v.est)+' views • '+fmt(v.daily)+' per day. Moviee will review before publishing.';
-  document.getElementById('successBox').classList.add('show');
-  document.getElementById('payBtn').textContent='✅ Paid R'+fmt(v.budget)+' • Pending Review';
-  loadAnalytics();
-  window.scrollTo({top:0,behavior:'smooth'});
-  alert('Payment Successful!\n\nCampaign: '+campaign+'\nBudget: R'+fmt(v.budget)+'\nDuration: '+v.days+' days\nEstimated Views: '+fmt(v.est)+'\nDaily Target: '+fmt(v.daily)+' views/day\nAd ID: '+adId+'\nRef: '+txnRef+'\nStatus: PENDING REVIEW\n\nCampaign will stop when budget finishes or end date reaches.');
+  let btn=document.getElementById('payBtn');
+  let oldText=btn.textContent;
+  btn.disabled=true;
+  btn.textContent='Uploading ad video...';
+
+  uploadAdFile(selectedAdFile).then(function(videoUrl){
+    btn.textContent='Saving ad to ads table...';
+    let row={
+      title:title,
+      advertiser:campaign,
+      video_url:videoUrl,
+      active:false,
+      campaign:campaign,
+      description:document.getElementById('adText').value.trim(),
+      format:format,
+      length_sec:len,
+      destination:dest,
+      dest_type:destType,
+      cta:cta,
+      budget:v.budget,
+      start_date:v.start.toISOString(),
+      end_date:v.end.toISOString(),
+      province:document.getElementById('province').value,
+      age_range:document.getElementById('age').value,
+      interests:getInterests().join(', '),
+      status:'pending_review',
+      estimated_views:v.est,
+      daily_target:v.daily,
+      rate_per_1000:v.rate,
+      pay_method:payMethod,
+      unfulfilled_policy:policy,
+      txn_ref:txnRef
+    };
+    return insertAdRow(row).catch(function(){
+      return insertAdRow({title:title,advertiser:campaign,video_url:videoUrl,active:false,status:'pending_review',txn_ref:txnRef});
+    }).then(function(){ return videoUrl; });
+  }).then(function(videoUrl){
+    let ad={
+      id:adId,txnRef:txnRef,campaign:campaign,title:title,
+      adText:document.getElementById('adText').value.trim(),
+      video_url:videoUrl,
+      format:format,length:len,
+      destination:dest,destType:destType,
+      province:document.getElementById('province').value,
+      age:document.getElementById('age').value,
+      interests:getInterests(),
+      cta:cta,
+      budget:v.budget,price:v.budget,
+      durationDays:v.days,
+      startDate:v.start.toISOString(),
+      endDate:v.end.toISOString(),
+      ratePer1000:v.rate,
+      estimatedViews:v.est,
+      dailyTarget:v.daily,
+      unfulfilledPolicy:policy,
+      views_total:v.est,
+      payMethod:payMethod,
+      status:'pending_review',
+      spent:0,
+      impressions:0,billable:0,completed:0,skipped:0,clicks:0,
+      date:new Date().toISOString()
+    };
+    let ads=JSON.parse(localStorage.getItem('moviee_ads')||'[]'); ads.push(ad); localStorage.setItem('moviee_ads',JSON.stringify(ads));
+    document.getElementById('adId').textContent=adId;
+    document.getElementById('txnRef').textContent=txnRef;
+    document.getElementById('successText').textContent=campaign+' • '+cta+' • R'+fmt(v.budget)+' for '+v.days+' days • Estimated '+fmt(v.est)+' views • '+fmt(v.daily)+' per day. Saved to ads table as pending. Moviee admin must set active to true in Supabase before player.html can play it.';
+    document.getElementById('successBox').classList.add('show');
+    btn.textContent='✅ Paid R'+fmt(v.budget)+' • Pending Review';
+    loadAnalytics();
+    window.scrollTo({top:0,behavior:'smooth'});
+    alert('Payment Successful!\n\nCampaign: '+campaign+'\nBudget: R'+fmt(v.budget)+'\nDuration: '+v.days+' days\nEstimated Views: '+fmt(v.est)+'\nDaily Target: '+fmt(v.daily)+' views/day\nAd ID: '+adId+'\nRef: '+txnRef+'\nStatus: PENDING REVIEW\n\nSaved to ads table. It will not play in player.html until Moviee sets active = true in Supabase.');
+  }).catch(function(err){
+    btn.disabled=false;
+    btn.textContent=oldText;
+    alert('Ad save failed: '+(err && err.message ? err.message : 'unknown error')+'\n\nPlease screenshot this message and send it to Moviee development. Check that you ran the SQL for the ads table first.');
+  });
 }
 function initDates(){
   let today=new Date();
