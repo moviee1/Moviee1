@@ -76,6 +76,10 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 .note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px}
 .empty{text-align:center;padding:28px 12px;color:var(--muted)}
 .empty b{color:#fff;display:block;font-size:16px;margin:10px 0 6px}
+.adRow{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--panel)}
+.adBar{height:8px;background:#1E2F4D;border-radius:99px;overflow:hidden;margin:8px 0}
+.adBarFill{height:100%;background:var(--accent)}
+.adMeta{color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:900px){
 .layout{flex-direction:column}
 .sidebar{width:100%;display:flex;align-items:center;gap:12px;overflow-x:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
@@ -159,21 +163,21 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 <div class="stats">
 <div class="stat"><label>Qualified Views</label><div class="statValue" id="stViews">0</div><p class="trend flat" id="trViews">No comparison yet</p></div>
 <div class="stat"><label>Watch Hours</label><div class="statValue" id="stHours">0</div><p class="trend flat" id="trHours">No comparison yet</p></div>
-<div class="stat"><label>New Subscribers</label><div class="statValue" id="stSubs">0</div><p class="trend flat" id="trSubs">No comparison yet</p></div>
+<div class="stat"><label>New Followers</label><div class="statValue" id="stSubs">0</div><p class="trend flat" id="trSubs">No comparison yet</p></div>
 <div class="stat"><label>Avg Watch Per View</label><div class="statValue" id="stAvg">0:00</div><p class="trend flat">Minutes : Seconds</p></div>
 <div class="stat"><label>Returning Viewers</label><div class="statValue" id="stReturn">0</div><p class="trend flat">Watched you more than once</p></div>
 <div class="stat"><label>Uploads This Cycle</label><div class="statValue" id="stUploads">0</div><p class="trend flat" id="trUploads">No comparison yet</p></div>
 <div class="stat"><label>Tips This Cycle (Your 75%)</label><div class="statValue" id="stTips">R0</div><p class="trend flat" id="trTips">No comparison yet</p></div>
-<div class="stat"><label>Invalid Activity Blocked</label><div class="statValue" id="stInvalid">0</div><p class="trend" style="color:#FACC15">Flagged, not paid</p></div>
+<div class="stat"><label>Not Qualified Views</label><div class="statValue" id="stInvalid">0</div><p class="trend" style="color:#FACC15">Under 60 seconds, not paid</p></div>
 </div>
 </div>
 
 <div class="panel">
 <h2>Your Performance Points</h2>
 <div class="pointsNum"><span id="myPoints">0</span> <small>points</small></div>
-<p class="note">1 minute watched by a paying subscriber = 1 point. 30 minutes watched = 30 points. Under 1 minute = 0 points.</p>
+<p class="note">1 minute watched by a paying Moviee subscriber (Basic R35, Standard or Premium) = 1 point, whether they follow you or not. Following you does not earn points by itself. Followers only get a notification when you upload. Under 1 minute = 0 points.</p>
 <p style="margin-top:12px">Rate per point: <b id="myRate">Calculated on Day 30</b></p>
-<p style="margin-top:8px">Your estimated subscription money: <b id="myEst" style="color:var(--accent)">R0</b></p>
+<p style="margin-top:8px">Your estimated Creator Pool money from paying subscribers watching you: <b id="myEst" style="color:var(--accent)">R0</b></p>
 <p class="note">Your money = Your points x Rate per point. Rate = Creator Pool divided by total points of all creators. Other creators points and names are never shown here.</p>
 </div>
 </section>
@@ -212,6 +216,18 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 <button class="payBtn" id="payBtn">Payout after Day 30 calculation</button>
 <p class="note" id="payoutHistory">No payouts yet.</p>
 </div>
+</section>
+
+<section class="panel" style="margin-top:14px" id="adsPanel">
+<h2>Advertising Campaigns</h2>
+<p class="note" style="margin-top:0;margin-bottom:12px">Real counts from the ads table. Billable views are the paid views delivered. Spent is estimated from billable views x rate. A campaign stops when its paid views are finished or its end date comes.</p>
+<div class="stats" style="margin-bottom:14px">
+<div class="stat"><label>Ad Impressions</label><div class="statValue" id="adImpTotal">0</div><p class="trend flat">Ads shown</p></div>
+<div class="stat"><label>Billable Views</label><div class="statValue" id="adBillTotal">0</div><p class="trend flat">Paid views delivered</p></div>
+<div class="stat"><label>Ad Clicks</label><div class="statValue" id="adClickTotal">0</div><p class="trend flat" id="adCtrTotal">CTR 0%</p></div>
+<div class="stat"><label>Ad Spend So Far</label><div class="statValue" id="adSpentTotal">R0</div><p class="trend flat">Estimated from billable views</p></div>
+</div>
+<div id="adList"><div class="empty"><b>Loading your ad campaigns...</b>Fetching campaigns linked to your account</div></div>
 </section>
 
 </main>
@@ -307,6 +323,79 @@ function localTipsInRange(start,end,cid){
   }catch(e){}
   return total;
 }
+function dbTipsInRange(rows,start,end){
+  var total=0;
+  (rows||[]).forEach(function(t){
+    var d=new Date(t.created_at||t.paid_at||t.ts||0);
+    if(d>=start && d<end){
+      if(t.creator_share_cents!==undefined && t.creator_share_cents!==null) total+=(parseFloat(t.creator_share_cents)||0)/100;
+      else total+=parseFloat(t.creatorShare||t.amount||0)||0;
+    }
+  });
+  return total;
+}
+function defaultRate(fmt,len){
+  if(fmt==="banner") return 40;
+  if(fmt==="sponsored") return 160;
+  if(fmt==="non_skippable"){ if(len===6) return 120; if(len===15) return 200; return 300; }
+  return 70;
+}
+function adStatus(a){
+  var now=new Date();
+  if(String(a.status||"")==="pending_review" && !a.active) return "Pending Review";
+  if(a.start_date && new Date(a.start_date)>now) return "Scheduled";
+  if(a.end_date && new Date(a.end_date)<now) return "Ended";
+  var est=parseInt(a.estimated_views||0,10)||0;
+  var bill=parseInt(a.billable_views||0,10)||0;
+  if(est>0 && bill>=est) return "Paid Views Finished";
+  if(a.active) return "Active";
+  return "Paused";
+}
+function renderAds(ads){
+  var box=$("adList");
+  ads=ads||[];
+  var tImp=0,tBill=0,tClick=0,tComp=0,tSpent=0;
+  ads.forEach(function(a){
+    tImp+=parseInt(a.impressions||0,10)||0;
+    tBill+=parseInt(a.billable_views||0,10)||0;
+    tClick+=parseInt(a.clicks||0,10)||0;
+    tComp+=parseInt(a.completed_views||0,10)||0;
+    var rate=parseInt(a.rate_per_1000||0,10)||defaultRate(String(a.format||"skippable").toLowerCase(),parseInt(a.length_sec||30,10)||30);
+    tSpent+=(parseInt(a.billable_views||0,10)||0)*rate/1000;
+  });
+  $("adImpTotal").textContent=num(tImp);
+  $("adBillTotal").textContent=num(tBill);
+  $("adClickTotal").textContent=num(tClick);
+  $("adSpentTotal").textContent=money2(tSpent);
+  $("adCtrTotal").textContent="CTR "+(tImp>0?((tClick/tImp)*100).toFixed(2):"0")+"% • Completed "+num(tComp);
+  if(!ads.length){
+    box.innerHTML="<div class='empty'><b>No ad campaigns linked to this account yet</b>Create an ad in create-ads.html while signed in with this same account. After Moviee approves it in Supabase, its real views and clicks will show here.</div>";
+    return;
+  }
+  box.innerHTML="";
+  ads.forEach(function(a){
+    var est=parseInt(a.estimated_views||0,10)||0;
+    var bill=parseInt(a.billable_views||0,10)||0;
+    var imp=parseInt(a.impressions||0,10)||0;
+    var clk=parseInt(a.clicks||0,10)||0;
+    var comp=parseInt(a.completed_views||0,10)||0;
+    var skip=parseInt(a.skipped_views||0,10)||0;
+    var rate=parseInt(a.rate_per_1000||0,10)||defaultRate(String(a.format||"skippable").toLowerCase(),parseInt(a.length_sec||30,10)||30);
+    var spent=bill*rate/1000;
+    var pct=est>0?Math.min(100,Math.round(bill/est*100)):0;
+    var ctr=imp>0?((clk/imp)*100).toFixed(2):"0";
+    var d=document.createElement("div"); d.className="adRow";
+    var start=a.start_date?new Date(a.start_date).toLocaleDateString("en-ZA"):"-";
+    var end=a.end_date?new Date(a.end_date).toLocaleDateString("en-ZA"):"-";
+    d.innerHTML="<div style='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'><b></b><span class='badge bBlue'>"+adStatus(a)+"</span></div>"
+      +"<div class='adBar'><div class='adBarFill' style='width:"+pct+"%'></div></div>"
+      +"<p class='adMeta'>"+num(bill)+" / "+num(est)+" billable views ("+pct+"%) • Impressions "+num(imp)+" • Clicks "+num(clk)+" • CTR "+ctr+"% • Completed "+num(comp)+" • Skipped "+num(skip)+"<br>"
+      +"Format: "+(a.format||"skippable")+" • Rate R"+rate+" per 1,000 • Budget: "+money2(parseFloat(a.budget||0)||0)+" • Spent so far: "+money2(spent)+"<br>"
+      +"Runs "+start+" to "+end+(a.txn_ref?" • Ref "+a.txn_ref:"")+"</p>";
+    d.querySelector("b").textContent=a.campaign||a.title||"Ad campaign";
+    box.appendChild(d);
+  });
+}
 var currentCat="All", myVideos=[], mySessions=[], availableNow=0, myCid=null, currentCycle=null;
 
 function renderVideos(cyc){
@@ -349,6 +438,7 @@ function showSignedOut(){
   $("avatar").textContent="?";
   if($("sharePct")) $("sharePct").textContent="0%";
   $("videoList").innerHTML="<div class='empty'><b>Please sign in as a creator</b>Your own videos and money will load here after sign in. Other creators videos will never load here.</div>";
+  renderAds([]);
 }
 
 function loadLive(){
@@ -368,8 +458,11 @@ function loadLive(){
   var revP=getTable("payments","select=*&order=created_at.desc&limit=1000");
   var catsP=getTable("categories","select=*&limit=100");
   var sessP=getTable("video_playback_sessions","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=started_at.desc&limit=5000");
+  var tipsP=getTable("creator_tips","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
+  var adsP=getTable("ads","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=100");
+  var mySubsP=getTable("creator_subscriptions","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
 
-  Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,sessP]).then(function(r){
+  Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,sessP,tipsP,adsP,mySubsP]).then(function(r){
     myVideos=r[0]||[];
     mySessions=r[7]||[];
     var cyc=cycleFromVideos(myVideos);
@@ -388,6 +481,7 @@ function loadLive(){
 
     finish(r);
     renderVideos(cyc);
+    renderAds(r[9]||[]);
 
     function finish(rr){
       var thisSess=mySessions.filter(function(x){var t=sessDate(x);return t>=cyc.start&&t<cyc.end});
@@ -397,9 +491,10 @@ function loadLive(){
       var secsLast=qLast.reduce(function(a,x){return a+watchSec(x)},0);
       var points=qThis.reduce(function(a,x){return a+pointsOf(x)},0);
 
-      var subsAll=rr[4]||[];
-      var subsThis=subsAll.filter(function(x){var t=new Date(x.created_at);return t>=cyc.start&&t<cyc.end}).length;
-      var subsLast=subsAll.filter(function(x){var t=new Date(x.created_at);return t>=cyc.prev&&t<cyc.start}).length;
+      var mySubs=rr[10]||[];
+      function subDate(x){ return new Date(x.created_at||x.updated_at||0); }
+      var subsThis=mySubs.filter(function(x){var t=subDate(x);return t>=cyc.start&&t<cyc.end}).length;
+      var subsLast=mySubs.filter(function(x){var t=subDate(x);return t>=cyc.prev&&t<cyc.start}).length;
       var uploadsThis=myVideos.filter(function(v){var t=firstUploadDate(v);return t>=cyc.start&&t<cyc.end}).length;
       var uploadsLast=myVideos.filter(function(v){var t=firstUploadDate(v);return t>=cyc.prev&&t<cyc.start}).length;
 
@@ -408,8 +503,9 @@ function loadLive(){
       qThis.forEach(function(x){var k=viewerKey(x); if(k) seen[k]=(seen[k]||0)+1});
       Object.keys(seen).forEach(function(k){if(seen[k]>=2||lastKeys[k]) returning++});
 
-      var tipsThis=localTipsInRange(cyc.start,cyc.end,cid);
-      var tipsLast=localTipsInRange(cyc.prev,cyc.start,cid);
+      var dbTips=rr[8]||[];
+      var tipsThis=dbTips.length ? dbTipsInRange(dbTips,cyc.start,cyc.end) : localTipsInRange(cyc.start,cyc.end,cid);
+      var tipsLast=dbTips.length ? dbTipsInRange(dbTips,cyc.prev,cyc.start) : localTipsInRange(cyc.prev,cyc.start,cid);
 
       var earnAll=rr[2]||[];
       var thisStartStr=cyc.start.toISOString().slice(0,10);
@@ -489,8 +585,8 @@ function loadLive(){
       $("bdTips").textContent=money2(tipsThis);
       $("bdTotal").textContent=money2(estTotal);
       $("bdNote").textContent=rowsCurr.length
-        ? "Day 30 calculation done for this cycle: "+money2(estSubs)+" subscription share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after verification."
-        : "Estimated this cycle: "+money2(estSubs)+" subscription share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after Day 30 calculation and verification.";
+        ? "Day 30 calculation done for this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after verification."
+        : "Estimated this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after Day 30 calculation and verification.";
 
       var wb=$("withdrawBtn"), wn=$("withdrawNote");
       if(availableNow>=MIN_PAYOUT){
