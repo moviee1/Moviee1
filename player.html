@@ -276,6 +276,8 @@ var adPlaying = false;
 var adDoneCb = null;
 var adTimer = null;
 var currentAd = null;
+var adBillableCounted = false;
+var adEnded = false;
 var planAdChances = {free:1, mobile:0.70, standard:0.30, premium:0};
 var adSettingsPromise = null;
 var adsList = null;
@@ -330,6 +332,25 @@ function ensureAdSettings(){
   return adSettingsPromise;
 }
 function isVideoAdUrl(url){ return /\.(mp4|webm|mov)(\?|$)/i.test(String(url || "")); }
+function adEligible(r){
+  var now = new Date();
+  if(r.start_date && new Date(r.start_date) > now) return false;
+  if(r.end_date && new Date(r.end_date) < now) return false;
+  var est = parseInt(r.estimated_views || 0, 10) || 0;
+  var bill = parseInt(r.billable_views || 0, 10) || 0;
+  if(est > 0 && bill >= est) return false;
+  return true;
+}
+function trackAd(ad, kind){
+  if(!ad || !ad.id) return;
+  try{
+    fetch(SUPABASE_URL + "/rest/v1/rpc/ad_increment", {
+      method: "POST",
+      headers: {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},
+      body: JSON.stringify({p_ad_id: ad.id, p_kind: kind})
+    }).catch(function(){});
+  }catch(e){}
+}
 function adLink(ad){
   var d = String((ad && ad.destination) || "").trim();
   if(!d) return "";
@@ -341,23 +362,25 @@ function adLink(ad){
   }
   return /^https?:\/\//i.test(d) ? d : "https://" + d;
 }
-function openAdDest(){ if(currentAd){ var u = adLink(currentAd); if(u) window.open(u,"_blank"); } }
+function openAdDest(){ if(currentAd){ trackAd(currentAd, "click"); var u = adLink(currentAd); if(u) window.open(u,"_blank"); } }
 function ensureAds(){
   if(adsList) return Promise.resolve(adsList);
   if(adsPromise) return adsPromise;
-  adsPromise = getTable("ads", "select=id,title,advertiser,video_url,format,length_sec,destination,dest_type,cta&active=eq.true&order=created_at.desc&limit=50").then(function(rows){
+  adsPromise = getTable("ads", "select=id,title,advertiser,video_url,format,length_sec,destination,dest_type,cta,estimated_views,billable_views,start_date,end_date&active=eq.true&order=created_at.desc&limit=50").then(function(rows){
     adsList = (rows || []).filter(function(r){
       var f = String(r.format || "").toLowerCase();
-      return r.video_url && isVideoAdUrl(r.video_url) && (f === "skippable" || f === "non_skippable" || !f);
+      return r.video_url && isVideoAdUrl(r.video_url) && adEligible(r) && (f === "skippable" || f === "non_skippable" || !f);
     });
     return adsList;
   }).catch(function(){ adsList = []; return adsList; });
   return adsPromise;
 }
 function pickAdObj(){
-  var list = adsList || [];
-  if(list.length) return list[Math.floor(Math.random() * list.length)];
-  return null;
+  var list = (adsList || []).slice();
+  if(!list.length) return null;
+  list.sort(function(a,b){ return (parseInt(a.billable_views||0,10)||0) - (parseInt(b.billable_views||0,10)||0); });
+  var top = list.slice(0, Math.min(3, list.length));
+  return top[Math.floor(Math.random() * top.length)];
 }
 function pickAdUrl(){
   var ad = pickAdObj();
@@ -379,6 +402,8 @@ function startAd(cb){
   adPlaying = true;
   adDoneCb = cb;
   currentAd = null;
+  adBillableCounted = false;
+  adEnded = false;
   document.getElementById("adOverlay").classList.add("open");
   var skip = document.getElementById("skipAdBtn");
   var ctaBtn = document.getElementById("adCta");
@@ -392,7 +417,15 @@ function startAd(cb){
   clearInterval(adTimer);
   adTimer = setInterval(function(){
     left -= 1;
-    if(left <= 0){ clearInterval(adTimer); skip.disabled = false; skip.textContent = "Skip Ad"; }
+    if(left <= 0){
+      clearInterval(adTimer);
+      skip.disabled = false;
+      skip.textContent = "Skip Ad";
+      if(currentAd && !adBillableCounted && String(currentAd.format || "skippable").toLowerCase() !== "non_skippable"){
+        adBillableCounted = true;
+        trackAd(currentAd, "billable");
+      }
+    }
     else { skip.textContent = "Skip in " + left; }
   }, 1000);
   toast("Advertisement");
@@ -409,6 +442,9 @@ function startAd(cb){
       if(String(currentAd.format || "").toLowerCase() === "non_skippable"){
         clearInterval(adTimer);
         skip.style.display = "none";
+        if(!adBillableCounted){ adBillableCounted = true; trackAd(currentAd, "billable"); }
+      } else {
+        trackAd(currentAd, "impression");
       }
     }
     if(url && isVideoAdUrl(url)){
@@ -431,10 +467,20 @@ function finishAd(){
   clearInterval(adTimer);
   var av = document.getElementById("adVideo");
   try { av.pause(); } catch(e){}
+  if(currentAd){
+    if(adEnded){
+      trackAd(currentAd, "completed");
+      if(!adBillableCounted){ adBillableCounted = true; trackAd(currentAd, "billable"); }
+    } else if(String(currentAd.format || "").toLowerCase() !== "non_skippable"){
+      trackAd(currentAd, "skipped");
+    }
+  }
   document.getElementById("adOverlay").classList.remove("open");
   document.getElementById("skipAdBtn").style.display = "";
   document.getElementById("adCta").style.display = "none";
   currentAd = null;
+  adBillableCounted = false;
+  adEnded = false;
   var cb = adDoneCb;
   adDoneCb = null;
   if(cb) cb();
@@ -1070,7 +1116,7 @@ function playMainVideo(){
   var p=v.play();
   if(p && p.catch){ p.catch(function(){ toast("Video could not play. Check your data connection."); }); }
 }
-document.getElementById("adVideo").addEventListener("ended", finishAd);
+document.getElementById("adVideo").addEventListener("ended", function(){ adEnded = true; finishAd(); });
 document.getElementById("adVideo").addEventListener("error", function(){
   if(adPlaying && currentAd && String(currentAd.format||"").toLowerCase()==="non_skippable") finishAd();
 }, true);
