@@ -672,6 +672,31 @@ function renderDrawerUser(){
   $("drawerAvatar").textContent=name.charAt(0).toUpperCase();
 }
 var bannerAds = [], sponsoredAds = [], currentBannerAd = null, bannerTimer = null, bannerIdx = 0;
+var countedAds = {};
+function trackAd(ad, kind){
+  if(!ad || !ad.id) return;
+  if(kind === "billable"){
+    var key = String(ad.id);
+    if(countedAds[key]) return;
+    countedAds[key] = true;
+  }
+  try{
+    fetch(SUPABASE_URL + "/rest/v1/rpc/ad_increment", {
+      method: "POST",
+      headers: {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},
+      body: JSON.stringify({p_ad_id: ad.id, p_kind: kind})
+    }).catch(function(){});
+  }catch(e){}
+}
+function adEligible(a){
+  var now = new Date();
+  if(a.start_date && new Date(a.start_date) > now) return false;
+  if(a.end_date && new Date(a.end_date) < now) return false;
+  var est = parseInt(a.estimated_views||0,10)||0;
+  var bill = parseInt(a.billable_views||0,10)||0;
+  if(est>0 && bill>=est) return false;
+  return true;
+}
 function adLink(ad){
   var d = String((ad && ad.destination) || "").trim();
   if(!d) return "";
@@ -683,7 +708,7 @@ function adLink(ad){
   }
   return /^https?:\/\//i.test(d) ? d : "https://" + d;
 }
-function openAd(ad){ var u = adLink(ad); if(u) window.open(u,"_blank"); }
+function openAd(ad){ trackAd(ad,"click"); var u = adLink(ad); if(u) window.open(u,"_blank"); }
 function adMediaHtml(ad, autoplay){
   var url = ad.video_url || ad.video || "";
   var isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(url);
@@ -701,6 +726,7 @@ function renderBanner(){
   function showBanner(){
     var ad = bannerAds[bannerIdx % bannerAds.length];
     currentBannerAd = ad;
+    trackAd(ad,"billable");
     box.className = "bannerWrap show";
     box.innerHTML = "<div class='bannerCard' onclick='openAd(currentBannerAd)'><span class='sponsoredLabel'>Sponsored</span>"
       + adMediaHtml(ad,true)
@@ -733,7 +759,9 @@ function insertSponsoredCards(){
   else if(grid.children.length >= 1) slots = [1];
   else slots = [0];
   for(var i = slots.length - 1; i >= 0; i--){
-    var card = sponsoredCard(sponsoredAds[i % sponsoredAds.length]);
+    var ad = sponsoredAds[i % sponsoredAds.length];
+    var card = sponsoredCard(ad);
+    trackAd(ad,"billable");
     var ref = grid.children[slots[i]] || null;
     if(ref) grid.insertBefore(card, ref); else grid.appendChild(card);
   }
@@ -756,8 +784,8 @@ function load(){
     subRows=(r[2]||[]).concat(r[3]||[]);
     payRows=(r[4]||[]).concat(r[5]||[]).concat(r[6]||[]);
     var activeAds = r[7] || [];
-    bannerAds = activeAds.filter(function(a){ return String(a.format||"").toLowerCase() === "banner"; });
-    sponsoredAds = activeAds.filter(function(a){ return String(a.format||"").toLowerCase() === "sponsored"; });
+    bannerAds = activeAds.filter(function(a){ return String(a.format||"").toLowerCase() === "banner" && adEligible(a); });
+    sponsoredAds = activeAds.filter(function(a){ return String(a.format||"").toLowerCase() === "sponsored" && adEligible(a); });
     renderBanner();
     renderDrawerUser();
     renderChips();
