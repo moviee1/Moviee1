@@ -975,6 +975,24 @@ async function renderLogs(){
   var res = await sb.from("admin_logs").select("*").order("created_at", {ascending:false}).limit(200);
   var body = document.getElementById("logsBody");
   if(res.error){ body.innerHTML = '<tr><td colspan="5">Admin logs table not found yet. Run the SQL block.</td></tr>'; document.getElementById("logsEmpty").style.display = "block"; return; }
+    document.getElementById("supportEmpty").style.display = res.data && res.data.length ? "none" : "block";
+  body.innerHTML = res.data && res.data.length ? res.data.map(function(s){
+    var u = profileOf(s.user_id);
+    return "<tr><td>" + fmtDateTime(s.created_at) + "</td><td>" + esc(u.display_name || u.email || s.email || "") + "</td><td>" + esc(s.subject || "") + "</td><td style='min-width:220px'>" + esc(s.message || "") + "</td><td>" + statusPill(s.status || "open") + "</td>" +
+      '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setSupportStatus(\'' + s.id + '\',\'closed\')">Close</button></div></td></tr>';
+  }).join("") : '<tr><td colspan="6">No support requests yet.</td></tr>';
+}
+async function setSupportStatus(id, val){
+  var res = await sb.from("support_requests").update({ status: val }).eq("id", id);
+  if(res.error){ toast(res.error.message); return; }
+  await logAction("support.status", id, { status: val });
+  toast("Support request closed");
+  renderSupport();
+}
+async function renderLogs(){
+  var res = await sb.from("admin_logs").select("*").order("created_at", {ascending:false}).limit(200);
+  var body = document.getElementById("logsBody");
+  if(res.error){ body.innerHTML = '<tr><td colspan="5">Admin logs table not found yet. Run the SQL block.</td></tr>'; document.getElementById("logsEmpty").style.display = "block"; return; }
   document.getElementById("logsEmpty").style.display = res.data && res.data.length ? "none" : "block";
   body.innerHTML = res.data && res.data.length ? res.data.map(function(l){
     var a = profileOf(l.admin_id);
