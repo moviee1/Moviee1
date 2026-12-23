@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee — Plans R35 / R75 / R105</title>
+<title>Moviee - Plans R35 / R75 / R105</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
@@ -84,10 +84,10 @@ h1 span{color:var(--accent)}
       <div class="was" id="was-mobile"></div>
       <div class="save" id="save-mobile"></div>
       <ul>
-        <li>1 phone / tablet</li>
-        <li>480p Quality</li>
-        <li>Light Ads</li>
-        <li>1 Download</li>
+        <li>1 device</li>
+        <li>480p quality</li>
+        <li>Light advertisements</li>
+        <li>Unlimited eligible streaming</li>
       </ul>
       <a href="#" class="btn outline" id="cta-mobile" onclick="choosePlan('mobile');return false;">Start R35</a>
     </div>
@@ -100,10 +100,10 @@ h1 span{color:var(--accent)}
       <div class="was" id="was-standard"></div>
       <div class="save" id="save-standard"></div>
       <ul>
-        <li>2 screens</li>
-        <li>1080p Full HD</li>
-        <li>No Ads</li>
-        <li>2 Downloads</li>
+        <li>2 devices</li>
+        <li>720p quality</li>
+        <li>Fewer advertisements</li>
+        <li>Unlimited eligible streaming</li>
       </ul>
       <a href="#" class="btn" id="cta-standard" onclick="choosePlan('standard');return false;">Start R75</a>
     </div>
@@ -115,10 +115,10 @@ h1 span{color:var(--accent)}
       <div class="was" id="was-premium"></div>
       <div class="save" id="save-premium"></div>
       <ul>
-        <li>4 screens</li>
-        <li>1080p / 4K</li>
-        <li>No Ads</li>
-        <li>4 Downloads</li>
+        <li>4 devices</li>
+        <li>1080p quality</li>
+        <li>Ad-free viewing</li>
+        <li>Unlimited eligible streaming</li>
       </ul>
       <a href="#" class="btn outline" id="cta-premium" onclick="choosePlan('premium');return false;">Start R105</a>
     </div>
@@ -149,7 +149,7 @@ function setBilling(type){
   billing = type;
   document.getElementById('btnMonthly').classList.toggle('active', type==='monthly');
   document.getElementById('btnYearly').classList.toggle('active', type==='yearly');
-  document.getElementById('saveNote').textContent = type==='yearly' ? 'You save 16.7% — 2 Months FREE' : 'Switch to Yearly and get 2 Months FREE';
+  document.getElementById('saveNote').textContent = type==='yearly' ? 'You save 16.7% - 2 Months FREE' : 'Switch to Yearly and get 2 Months FREE';
   for(let key in plans){
     let p = plans[key];
     let priceEl = document.getElementById('price-'+key);
@@ -164,7 +164,7 @@ function setBilling(type){
     } else {
       priceEl.innerHTML = 'R'+fmt(p.yearly)+'<small> / year</small>';
       wasEl.innerHTML = '<s>R'+fmt(p.was)+'</s> per year';
-      saveEl.innerHTML = 'Save R'+fmt(p.save)+' — 2 Months FREE';
+      saveEl.innerHTML = 'Save R'+fmt(p.save)+' - 2 Months FREE';
       ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to R'+fmt(p.yearly) : 'Start R'+fmt(p.yearly);
     }
   }
@@ -179,7 +179,6 @@ function choosePlan(plan){
   window.location.href = url;
 }
 
-/* Upgrade / change plan from subscriptions.html?plan=75&billing=yearly */
 var params = new URLSearchParams(location.search);
 var planParam = params.get('plan') || '';
 var billingParam = params.get('billing') || '';
@@ -199,7 +198,7 @@ if(upgradeMode){
   var amt = billing==='yearly' ? 'R'+fmt(p.yearly)+'/year' : 'R'+p.monthly+'/month';
   var note = document.getElementById('upgradeNote');
   note.style.display = 'block';
-  note.innerHTML = '<b>Changing your plan?</b> You chose <b>'+p.name+' — '+amt+'</b>. Your new plan will replace your old plan on the next page. Please pay only on the next page, do not pay twice.';
+  note.innerHTML = '<b>Changing your plan?</b> You chose <b>'+p.name+' - '+amt+'</b>. Your new plan will replace your old plan on the next page. Please pay only on the next page, do not pay twice.';
   setBilling(billing);
 }
 </script>
