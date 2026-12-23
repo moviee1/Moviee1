@@ -48,6 +48,10 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 .ad-house.show{display:grid}
 .ad-house b{font-size:26px;color:var(--accent);display:block;margin-bottom:8px}
 .ad-house p{color:var(--muted);font-size:14px;max-width:420px}
+.ad-bottom{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;gap:10px;align-items:flex-end;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:24px 4px 2px}
+.ad-title{font-weight:900;font-size:16px;line-height:1.35;text-shadow:0 2px 8px #000}
+.ad-adv{color:#DDE6F2;font-size:12px;margin-top:3px;text-shadow:0 2px 8px #000}
+.ad-cta{background:var(--accent);color:#000;border:0;font-weight:900;padding:12px 16px;border-radius:12px;cursor:pointer;white-space:nowrap;font-size:14px}
 .tip-panel{background:var(--card);border:1px solid #2a415f;border-radius:14px;padding:16px;margin-bottom:15px;display:none;width:100%;max-width:560px}
 .tip-panel.open{display:block}
 .tip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -162,6 +166,7 @@ h1{font-size:28px}
       <video id="adVideo" playsinline preload="auto"></video>
       <div class="ad-house" id="adHouse"><div><b>Moviee</b><p>Your ad will play here. Add a row in the ads table in Supabase to run real ads.</p></div></div>
       <div class="ad-top"><span class="ad-badge">Advertisement</span><button type="button" id="skipAdBtn" disabled onclick="finishAd()">Skip in 5</button></div>
+      <div class="ad-bottom"><div class="ad-info"><div class="ad-title" id="adTitle"></div><div class="ad-adv" id="adAdv"></div></div><button type="button" class="ad-cta" id="adCta" style="display:none" onclick="openAdDest()">Learn more</button></div>
     </div>
     <div class="topbar-in">
       <div class="top-icons">
@@ -270,6 +275,7 @@ var adChecked = false;
 var adPlaying = false;
 var adDoneCb = null;
 var adTimer = null;
+var currentAd = null;
 var planAdChances = {free:1, mobile:0.70, standard:0.30, premium:0};
 var adSettingsPromise = null;
 var adsList = null;
@@ -323,19 +329,39 @@ function ensureAdSettings(){
   if(!adSettingsPromise) adSettingsPromise = loadAdSettings();
   return adSettingsPromise;
 }
+function isVideoAdUrl(url){ return /\.(mp4|webm|mov)(\?|$)/i.test(String(url || "")); }
+function adLink(ad){
+  var d = String((ad && ad.destination) || "").trim();
+  if(!d) return "";
+  if(ad.dest_type === "whatsapp"){
+    var num = d.replace(/\D/g,"");
+    if(num.indexOf("0") === 0) num = "27" + num.slice(1);
+    else if(num.length === 9) num = "27" + num;
+    return num ? "https://wa.me/" + num : "";
+  }
+  return /^https?:\/\//i.test(d) ? d : "https://" + d;
+}
+function openAdDest(){ if(currentAd){ var u = adLink(currentAd); if(u) window.open(u,"_blank"); } }
 function ensureAds(){
   if(adsList) return Promise.resolve(adsList);
   if(adsPromise) return adsPromise;
-  adsPromise = getTable("ads", "select=id,title,advertiser,video_url&active=eq.true&limit=50").then(function(rows){
-    adsList = (rows || []).filter(function(r){ return r.video_url; });
+  adsPromise = getTable("ads", "select=id,title,advertiser,video_url,format,length_sec,destination,dest_type,cta&active=eq.true&order=created_at.desc&limit=50").then(function(rows){
+    adsList = (rows || []).filter(function(r){
+      var f = String(r.format || "").toLowerCase();
+      return r.video_url && isVideoAdUrl(r.video_url) && (f === "skippable" || f === "non_skippable" || !f);
+    });
     return adsList;
   }).catch(function(){ adsList = []; return adsList; });
   return adsPromise;
 }
-function pickAdUrl(){
+function pickAdObj(){
   var list = adsList || [];
-  if(list.length) return list[Math.floor(Math.random() * list.length)].video_url;
-  return AD_VIDEO_URL || "";
+  if(list.length) return list[Math.floor(Math.random() * list.length)];
+  return null;
+}
+function pickAdUrl(){
+  var ad = pickAdObj();
+  return ad ? ad.video_url : (AD_VIDEO_URL || "");
 }
 function adChanceForPlan(plan){
   if(plan && typeof planAdChances[plan] !== "undefined") return planAdChances[plan];
@@ -352,8 +378,14 @@ function shouldShowAd(){
 function startAd(cb){
   adPlaying = true;
   adDoneCb = cb;
+  currentAd = null;
   document.getElementById("adOverlay").classList.add("open");
   var skip = document.getElementById("skipAdBtn");
+  var ctaBtn = document.getElementById("adCta");
+  document.getElementById("adTitle").textContent = "";
+  document.getElementById("adAdv").textContent = "";
+  ctaBtn.style.display = "none";
+  skip.style.display = "";
   var left = AD_SKIP_AFTER_SEC;
   skip.disabled = true;
   skip.textContent = "Skip in " + left;
@@ -366,10 +398,20 @@ function startAd(cb){
   toast("Advertisement");
   ensureAds().then(function(){
     if(!adPlaying) return;
-    var url = pickAdUrl();
+    currentAd = pickAdObj();
+    var url = currentAd ? currentAd.video_url : (AD_VIDEO_URL || "");
     var av = document.getElementById("adVideo");
     var house = document.getElementById("adHouse");
-    if(url){
+    if(currentAd){
+      document.getElementById("adTitle").textContent = currentAd.title || "";
+      document.getElementById("adAdv").textContent = currentAd.advertiser || currentAd.campaign || "";
+      if(adLink(currentAd)){ ctaBtn.textContent = currentAd.cta || "Learn more"; ctaBtn.style.display = ""; }
+      if(String(currentAd.format || "").toLowerCase() === "non_skippable"){
+        clearInterval(adTimer);
+        skip.style.display = "none";
+      }
+    }
+    if(url && isVideoAdUrl(url)){
       house.classList.remove("show");
       av.style.display = "block";
       if(av.src !== url) av.src = url;
@@ -378,6 +420,8 @@ function startAd(cb){
     } else {
       av.style.display = "none";
       house.classList.add("show");
+      currentAd = null;
+      skip.style.display = "";
     }
   });
 }
@@ -388,6 +432,9 @@ function finishAd(){
   var av = document.getElementById("adVideo");
   try { av.pause(); } catch(e){}
   document.getElementById("adOverlay").classList.remove("open");
+  document.getElementById("skipAdBtn").style.display = "";
+  document.getElementById("adCta").style.display = "none";
+  currentAd = null;
   var cb = adDoneCb;
   adDoneCb = null;
   if(cb) cb();
@@ -1024,6 +1071,9 @@ function playMainVideo(){
   if(p && p.catch){ p.catch(function(){ toast("Video could not play. Check your data connection."); }); }
 }
 document.getElementById("adVideo").addEventListener("ended", finishAd);
+document.getElementById("adVideo").addEventListener("error", function(){
+  if(adPlaying && currentAd && String(currentAd.format||"").toLowerCase()==="non_skippable") finishAd();
+}, true);
 function skip(sec){
   showUI();
   if(!v.duration){ toast("Video is still loading"); return; }
@@ -1215,6 +1265,7 @@ window.openTipPanel=openTipPanel; window.closeTipPanel=closeTipPanel;
 window.selectTipAmount=selectTipAmount; window.customTipChanged=customTipChanged; window.continueTip=continueTip;
 window.toggleBookmark=toggleBookmark;
 window.finishAd=finishAd;
+window.openAdDest=openAdDest;
 showUI();
 </script>
 </body>
