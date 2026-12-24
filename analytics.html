@@ -244,22 +244,6 @@ function money2(n){return "R"+(Math.round((n||0)*100)/100).toLocaleString("en-ZA
 function num(n){return Math.round(n||0).toLocaleString("en-ZA")}
 function fmtHours(sec){var h=(sec||0)/3600; return (Math.round(h*10)/10).toLocaleString("en-ZA")}
 function fmtMS(sec){sec=Math.max(0,Math.round(sec||0));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s}
-function trendText(id,cur,prev){
-  var el=$(id); if(!el) return;
-  var d=Math.round((cur||0)-(prev||0));
-  if(!prev && !cur){el.textContent="No comparison yet";el.className="trend flat";}
-  else if(d>0){el.textContent="+"+num(d)+" vs last cycle";el.className="trend up";}
-  else if(d<0){el.textContent=num(d)+" vs last cycle";el.className="trend down";}
-  else{el.textContent="Same as last cycle";el.className="trend flat";}
-}
-function trendHours(id,curSec,prevSec){
-  var el=$(id); if(!el) return;
-  var d=Math.round((((curSec||0)-(prevSec||0))/3600)*10)/10;
-  if(!prevSec && !curSec){el.textContent="No comparison yet";el.className="trend flat";}
-  else if(d>0){el.textContent="+"+d+" hours vs last cycle";el.className="trend up";}
-  else if(d<0){el.textContent=d+" hours vs last cycle";el.className="trend down";}
-  else{el.textContent="Same as last cycle";el.className="trend flat";}
-}
 function creatorId(){
   try{
     var p=JSON.parse(localStorage.getItem("moviee_profile")||"{}");
@@ -300,11 +284,6 @@ function cycleFromVideos(vids){
   var dayNum=Math.min(30,Math.floor((now-start)/dayMs)+1);
   return {started:true,first:first,start:start,end:end,prev:prev,day:dayNum,idx:idx};
 }
-function sessDate(x){ return new Date(x.started_at||x.created_at); }
-function watchSec(x){ return parseFloat(x.total_seconds_watched||x.seconds_watched||0)||0; }
-function isQ(x){ return x.is_qualified===true && watchSec(x)>=60; }
-function pointsOf(x){ return isQ(x) ? Math.floor(watchSec(x)/60) : 0; }
-function viewerKey(x){ return String(x.viewer_id||x.session_id||""); }
 function payoutAmt(p){
   if(p.amount_cents!==undefined && p.amount_cents!==null) return (parseFloat(p.amount_cents)||0)/100;
   return parseFloat(p.amount||0)||0;
@@ -396,7 +375,7 @@ function renderAds(ads){
     box.appendChild(d);
   });
 }
-var currentCat="All", myVideos=[], mySessions=[], availableNow=0, myCid=null, currentCycle=null;
+var currentCat="All", myVideos=[], videoStatsMap={}, availableNow=0, myCid=null, currentCycle=null;
 
 function renderVideos(cyc){
   var box=$("videoList");
@@ -406,16 +385,14 @@ function renderVideos(cyc){
   }
   var list=myVideos.filter(function(v){return currentCat==="All"||(v.category||"")===currentCat});
   var rows=list.map(function(v){
-    var ss=mySessions.filter(function(x){return String(x.video_id)===String(v.id)});
-    var inCyc=ss.filter(function(x){var t=sessDate(x);return t>=cyc.start&&t<cyc.end});
-    var q=inCyc.filter(isQ);
-    var secs=q.reduce(function(a,x){return a+watchSec(x)},0);
-    var pts=q.reduce(function(a,x){return a+pointsOf(x)},0);
-    var avg=q.length?secs/q.length:0;
-    var now=Date.now();
-    var w7=inCyc.filter(function(x){return isQ(x)&&now-sessDate(x)<7*86400000}).length;
-    var p7=inCyc.filter(function(x){var t=now-sessDate(x);return isQ(x)&&t>=7*86400000&&t<14*86400000}).length;
-    return {v:v,q:q.length,pts:pts,total:inCyc.length,secs:secs,avg:avg,diff:w7-p7};
+    var vs=videoStatsMap[String(v.id)]||{};
+    var q=parseInt(vs.qualified_views||0,10)||0;
+    var total=parseInt(vs.total_views||0,10)||0;
+    var qsecs=parseFloat(vs.qualified_seconds||0)||0;
+    var secs=parseFloat(vs.total_seconds||0)||0;
+    var pts=(vs.points!==undefined&&vs.points!==null)?parseFloat(vs.points)||0:Math.floor(qsecs/60);
+    var avg=q?qsecs/q:0;
+    return {v:v,q:q,pts:pts,total:total,secs:qsecs,allSecs:secs,avg:avg};
   });
   rows.sort(function(a,b){return b.pts-a.pts});
   if(!rows.length){box.innerHTML="<div class='empty'><b>No videos yet in this category</b>Upload a video and live views will appear here. Only your videos load here.</div>";return}
@@ -424,8 +401,7 @@ function renderVideos(cyc){
     var v=r.v;
     var d=document.createElement("div"); d.className="video";
     var thumb=v.thumbnail_url?("<img src='"+v.thumbnail_url+"' alt=''>"):"▶";
-    var trend=r.diff>0?("<span class='up'>+"+r.diff+" views this week</span>"):(r.diff<0?("<span class='down'>"+r.diff+" views this week</span>"):"<span class='flat'>Same this week</span>");
-    d.innerHTML="<div class='thumb'>"+thumb+"</div><div class='videoMeta'><b></b><p>"+r.pts+" points • "+r.q+" qualified views • "+r.total+" total views • Watched "+fmtHours(r.secs)+" hours • Avg watch "+fmtMS(r.avg)+" • "+(v.category||"")+"</p></div><div class='pts'>"+num(r.pts)+" points<small>"+trend+"</small></div>";
+    d.innerHTML="<div class='thumb'>"+thumb+"</div><div class='videoMeta'><b></b><p>"+r.pts+" points • "+r.q+" qualified views • "+r.total+" total views • Watched "+fmtHours(r.allSecs)+" hours • Avg watch "+fmtMS(r.avg)+" • "+(v.category||"")+"</p></div><div class='pts'>"+num(r.pts)+" points<small><span class='flat'>All time</span></small></div>";
     d.querySelector("b").textContent=v.title||"Untitled video";
     box.appendChild(d);
   });
@@ -444,7 +420,7 @@ function showSignedOut(){
 function loadLive(){
   var cid=creatorId(); myCid=cid;
   if(!cid){
-    myVideos=[]; mySessions=[]; availableNow=0; currentCycle=null; showSignedOut();
+    myVideos=[]; videoStatsMap={}; availableNow=0; currentCycle=null; showSignedOut();
     $("earnMoney").textContent="R0"; $("availMoney").textContent="R0"; $("myPoints").textContent="0";
     var wb0=$("withdrawBtn"); wb0.disabled=true; wb0.textContent="Minimum withdrawals start at R200";
     return;
@@ -457,14 +433,17 @@ function loadLive(){
   var subsP=getTable("subscriptions","select=*&order=created_at.desc&limit=1000");
   var revP=getTable("payments","select=*&order=created_at.desc&limit=1000");
   var catsP=getTable("categories","select=*&limit=100");
-  var sessP=getTable("video_playback_sessions","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=started_at.desc&limit=5000");
+  var statsP=getTable("creator_stats","select=*&creator_id=eq."+encodeURIComponent(cid)+"&limit=1");
+  var vstatsP=getTable("video_stats","select=*&limit=10000");
   var tipsP=getTable("creator_tips","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
   var adsP=getTable("ads","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=100");
   var mySubsP=getTable("creator_subscriptions","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
 
-  Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,sessP,tipsP,adsP,mySubsP]).then(function(r){
+  Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,statsP,vstatsP,tipsP,adsP,mySubsP]).then(function(r){
     myVideos=r[0]||[];
-    mySessions=r[7]||[];
+    var stats=(r[7]||[])[0]||{};
+    videoStatsMap={};
+    (r[8]||[]).forEach(function(x){ videoStatsMap[String(x.video_id||"")]=x; });
     var cyc=cycleFromVideos(myVideos);
     currentCycle=cyc;
 
@@ -474,38 +453,30 @@ function loadLive(){
 
     var prof=(r[1]||[])[0]||{};
     var saved={}; try{saved=JSON.parse(localStorage.getItem("moviee_user")||"{}")}catch(e){}
-    var name=prof.full_name||prof.name||saved.name||saved.full_name||"Creator";
+    var name=prof.full_name||prof.display_name||prof.name||saved.name||saved.full_name||"Creator";
     $("creatorName").textContent=name;
     $("creatorSub").textContent="Content Creator"+((prof.channel_name||saved.channel)?" • "+(prof.channel_name||saved.channel):"")+((prof.category||saved.category)?" • "+(prof.category||saved.category):"");
     $("avatar").textContent=name.split(" ").filter(Boolean).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()||"C";
 
-    finish(r);
+    finish(r,stats);
     renderVideos(cyc);
-    renderAds(r[9]||[]);
+    renderAds(r[10]||[]);
 
-    function finish(rr){
-      var thisSess=mySessions.filter(function(x){var t=sessDate(x);return t>=cyc.start&&t<cyc.end});
-      var lastSess=mySessions.filter(function(x){var t=sessDate(x);return t>=cyc.prev&&t<cyc.start});
-      var qThis=thisSess.filter(isQ), qLast=lastSess.filter(isQ);
-      var secsThis=qThis.reduce(function(a,x){return a+watchSec(x)},0);
-      var secsLast=qLast.reduce(function(a,x){return a+watchSec(x)},0);
-      var points=qThis.reduce(function(a,x){return a+pointsOf(x)},0);
+    function finish(rr,st){
+      var qViews=parseInt(st.qualified_views||0,10)||0;
+      var totalViews=parseInt(st.total_views||0,10)||0;
+      var qSecs=parseFloat(st.qualified_seconds||0)||0;
+      var totalSecs=parseFloat(st.total_seconds||0)||0;
+      var points=(st.points!==undefined&&st.points!==null)?parseFloat(st.points)||0:Math.floor(qSecs/60);
 
-      var mySubs=rr[10]||[];
+      var mySubs=rr[11]||[];
       function subDate(x){ return new Date(x.created_at||x.updated_at||0); }
       var subsThis=mySubs.filter(function(x){var t=subDate(x);return t>=cyc.start&&t<cyc.end}).length;
-      var subsLast=mySubs.filter(function(x){var t=subDate(x);return t>=cyc.prev&&t<cyc.start}).length;
       var uploadsThis=myVideos.filter(function(v){var t=firstUploadDate(v);return t>=cyc.start&&t<cyc.end}).length;
-      var uploadsLast=myVideos.filter(function(v){var t=firstUploadDate(v);return t>=cyc.prev&&t<cyc.start}).length;
+      var returning=parseInt(st.returning_viewers||0,10)||0;
 
-      var seen={}, lastKeys={}, returning=0;
-      lastSess.filter(isQ).forEach(function(x){var k=viewerKey(x); if(k) lastKeys[k]=true});
-      qThis.forEach(function(x){var k=viewerKey(x); if(k) seen[k]=(seen[k]||0)+1});
-      Object.keys(seen).forEach(function(k){if(seen[k]>=2||lastKeys[k]) returning++});
-
-      var dbTips=rr[8]||[];
+      var dbTips=rr[9]||[];
       var tipsThis=dbTips.length ? dbTipsInRange(dbTips,cyc.start,cyc.end) : localTipsInRange(cyc.start,cyc.end,cid);
-      var tipsLast=dbTips.length ? dbTipsInRange(dbTips,cyc.prev,cyc.start) : localTipsInRange(cyc.prev,cyc.start,cid);
 
       var earnAll=rr[2]||[];
       var thisStartStr=cyc.start.toISOString().slice(0,10);
@@ -544,8 +515,8 @@ function loadLive(){
 
       var payouts=rr[3]||[];
       var requestedPending=payouts.filter(function(p){
-        var st=String(p.status||"").toLowerCase();
-        return st==="requested"||st==="pending"||st==="processing";
+        var st2=String(p.status||"").toLowerCase();
+        return st2==="requested"||st2==="pending"||st2==="processing";
       }).reduce(function(a,p){return a+payoutAmt(p)},0);
       availableNow=Math.max(0,confirmedGross-paidCentsSum-requestedPending);
 
@@ -559,19 +530,17 @@ function loadLive(){
       $("myEst").textContent=money2(estSubs);
       $("ringFg").style.strokeDashoffset=251-(251*sharePct/100);
 
-      $("stViews").textContent=num(qThis.length);
-      $("stHours").textContent=fmtHours(secsThis);
+      $("stViews").textContent=num(qViews);
+      $("stHours").textContent=fmtHours(totalSecs);
       $("stSubs").textContent=num(subsThis);
-      $("stAvg").textContent=fmtMS(qThis.length?secsThis/qThis.length:0);
+      $("stAvg").textContent=fmtMS(qViews?qSecs/qViews:0);
       $("stReturn").textContent=num(returning);
       $("stUploads").textContent=num(uploadsThis);
       $("stTips").textContent=money(tipsThis);
-      $("stInvalid").textContent=num(thisSess.length-qThis.length);
-      trendText("trViews",qThis.length,qLast.length);
-      trendHours("trHours",secsThis,secsLast);
-      trendText("trSubs",subsThis,subsLast);
-      trendText("trUploads",uploadsThis,uploadsLast);
-      trendText("trTips",tipsThis,tipsLast);
+      $("stInvalid").textContent=num(Math.max(0,totalViews-qViews));
+      ["trViews","trHours","trSubs","trUploads","trTips"].forEach(function(id){
+        var el=$(id); if(el){el.textContent="All time total";el.className="trend flat";}
+      });
 
       var estTotal=estSubs+tipsThis;
       $("earnMoney").textContent=money2(estTotal);
