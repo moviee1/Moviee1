@@ -374,11 +374,12 @@ if(!cid){renderList([],{});return;}
 var videosP=fetchChecked("videos","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=100",0);
 var viewsP=fetchChecked("video_views","select=video_id,viewer_id,seconds_watched&creator_id=eq."+encodeURIComponent(cid)+"&limit=10000",0);
 Promise.all([videosP,viewsP]).then(function(r){
-if(!r[0].ok||!r[1].ok){
-logErr('loadMyVideos incomplete','videos ok='+!!(r[0]&&r[0].ok)+' views ok='+!!(r[1]&&r[1].ok));
+if(!r[0].ok){
+logErr('loadMyVideos videos failed','status '+(r[0]&&r[0].status));
 if(!loadedOnce)showErrorState();
 return;
 }
+if(!r[1].ok)logErr('loadMyVideos stats failed, using video columns','status '+(r[1]&&r[1].status));
 loadedOnce=true;
 var rows=r[1].rows||[];
 var byId={};
