@@ -311,32 +311,26 @@ renderLocalTipsFallback();
 renderAvailable(0,0,0);
 return;
 }
-var viewsPromise=getTable('video_views','select=video_id,viewer_id,seconds_watched,created_at&creator_id=eq.'+encodeURIComponent(cid)+'&limit=10000');
-var videosPromise=getTable('videos','select=id,title,views,watch_seconds,created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=created_at.desc&limit=100');
-Promise.all([viewsPromise,videosPromise]).then(function(r){
-var rows=r[0]||[];
-var videos=r[1]||[];
-var real=rows.filter(function(x){return String(x.viewer_id||'')!==cid});
-var totalViews=real.length;
-var totalSec=real.reduce(function(a,x){return a+(parseFloat(x.seconds_watched||0)||0)},0);
+var statsPromise=getTable('creator_stats','select=total_views,total_seconds,watch_hours,points&creator_id=eq.'+encodeURIComponent(cid)+'&limit=1');
+var videoStatsPromise=getTable('video_stats','select=video_id,total_views,total_seconds&limit=10000');
+var videosPromise=getTable('videos','select=id,title,views,created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=created_at.desc&limit=100');
+Promise.all([statsPromise,videoStatsPromise,videosPromise]).then(function(r){
+var st=(r[0]||[])[0]||{};
+var videos=r[2]||[];
+var totalViews=parseInt(st.total_views||0,10)||0;
+var totalSec=parseFloat(st.total_seconds||0)||0;
 var earnings=(totalViews/1000)*4;
 document.getElementById('statViews').textContent=totalViews.toLocaleString('en-ZA');
 document.getElementById('statHours').textContent=((Math.round((totalSec/3600)*100))/100)+'h';
 document.getElementById('statEarnings').textContent=money(earnings);
-var cutoff=Date.now()-(7*24*60*60*1000);
-var last7=real.filter(function(x){var t=x.created_at?new Date(x.created_at).getTime():0;return t>=cutoff});
-var last7Sec=last7.reduce(function(a,x){return a+(parseFloat(x.seconds_watched||0)||0)},0);
-if(real.length>0){
-document.getElementById('perfText').textContent=last7.length.toLocaleString('en-ZA')+' views and '+((last7Sec/3600).toFixed(2))+' watch hours in the last 7 days. Total: '+totalViews.toLocaleString('en-ZA')+' views.';
+if(totalViews>0){
+document.getElementById('perfText').textContent=totalViews.toLocaleString('en-ZA')+' views and '+((totalSec/3600).toFixed(2))+' watch hours in total.';
 }else{
 document.getElementById('perfText').textContent='No views from other people yet. When someone watches your video in the player for 5 seconds or more, it will show here.';
 }
 var byVideo={};
-real.forEach(function(x){
-var k=String(x.video_id||'');
-if(!byVideo[k])byVideo[k]={views:0,sec:0};
-byVideo[k].views+=1;
-byVideo[k].sec+=parseFloat(x.seconds_watched||0)||0;
+(r[1]||[]).forEach(function(x){
+byVideo[String(x.video_id||'')]={views:parseInt(x.total_views||0,10)||0,sec:parseFloat(x.total_seconds||0)||0};
 });
 renderContent(videos,byVideo);
 });
