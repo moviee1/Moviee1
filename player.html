@@ -420,7 +420,7 @@ return isUuid(vid)?String(vid):null;
 }
 function canSession(){
 var vid=currentVidUuid(),viewer=viewerIdNow();
-return !!(vid&&isUuid(creatorId)&&isUuid(viewer)&&viewer!==creatorId);
+return !!(vid&&isUuid(creatorId)&&viewer!==creatorId);
 }
 function enqueueOp(op){
 try{
@@ -454,6 +454,8 @@ throw new Error(name+' '+r.status+': '+t);
 if(err&&err.message&&err.message.indexOf('record_video_view')===0)throw err;
 if(err&&err.message&&err.message.indexOf('update_video_watch')===0)throw err;
 if(err&&err.message&&err.message.indexOf('set_follower')===0)throw err;
+if(err&&err.message&&err.message.indexOf('start_playback_session')===0)throw err;
+if(err&&err.message&&err.message.indexOf('record_heartbeat')===0)throw err;
 logErr('RPC '+name+' network error',err);
 if(attempt<2&&!keepalive){
 return wait(600*(attempt+1)).then(function(){return sendRpc(name,body,keepalive,attempt+1)});
@@ -473,34 +475,33 @@ removeOp(op.kind,op.body.p_session_id||op.body.p_view_id||'');
 });
 }
 window.addEventListener('online',flushPendingQueue);
-function sendEvent(evt){
-return fetch(SUPABASE_URL+'/rest/v1/video_watch_events',{method:'POST',headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify(evt)})
-.then(function(r){if(!r.ok)logErr('watch event failed','status '+r.status);return r.ok})
-.catch(function(err){logErr('watch event network error',err);return false});
+function sendHeartbeatRpc(evt){
+return sendRpc('record_heartbeat',{p_session_id:evt.session_id,p_sequence:evt.sequence_number,p_position:evt.playback_position_seconds,p_seconds:evt.seconds,p_finalize:!!evt.finalize},!!evt.finalize)
+.catch(function(err){logErr('heartbeat failed',err&&err.message);return false});
 }
 function flushEventQueue(){
 while(eventQueue.length){
-var evt=eventQueue.shift();
-sendEvent(evt);
+sendHeartbeatRpc(eventQueue.shift());
 }
 }
-function queueEvent(){
+function queueEvent(finalize){
 if(!canSession())return;
 seqNum+=1;
 var evt={
-video_id:currentVidUuid(),
-creator_id:creatorId,
-viewer_id:viewerIdNow(),
-device_id:getDeviceId(),
 session_id:sessionUuid,
 sequence_number:seqNum,
 playback_position_seconds:Math.round(v.currentTime||0),
-event_timestamp:new Date().toISOString()
+seconds:Math.floor(verifiedSec||0),
+finalize:!!finalize
 };
-if(sessionCreated)sendEvent(evt);
-else{
+if(sessionCreated){
+sendHeartbeatRpc(evt);
+}else{
 eventQueue.push(evt);
 if(eventQueue.length>50)eventQueue.shift();
+if(finalize&&sessionCreatePromise){
+sessionCreatePromise.then(function(ok){if(ok)flushEventQueue()});
+}
 }
 }
 function ensureSession(){
@@ -508,34 +509,20 @@ if(sessionCreated)return Promise.resolve(true);
 if(sessionCreatePromise)return sessionCreatePromise;
 if(!canSession())return Promise.resolve(false);
 if(!sessionUuid)sessionUuid=makeUuid();
-var body={
-video_id:currentVidUuid(),
-creator_id:creatorId,
-viewer_id:viewerIdNow(),
-device_id:getDeviceId(),
-session_id:sessionUuid,
-started_at:new Date().toISOString(),
-total_seconds_watched:0,
-max_position_seconds:0,
-is_qualified:false
-};
-function attempt(n){
-return fetch(SUPABASE_URL+'/rest/v1/video_playback_sessions',{method:'POST',headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify(body)})
-.then(function(r){
-if(r.ok){sessionCreated=true;flushEventQueue();return true}
-return r.text().then(function(t){
-logErr('session create failed','status '+r.status+' '+t);
-if((r.status>=500||r.status===429)&&n<2)return wait(700*(n+1)).then(function(){return attempt(n+1)});
+sessionCreatePromise=sendRpc('start_playback_session',{
+p_session_id:sessionUuid,
+p_video_id:currentVidUuid(),
+p_viewer_id:uuidOrNull(viewerIdNow()),
+p_device_id:getDeviceId()
+},false).then(function(){
+sessionCreated=true;
+flushEventQueue();
+return true;
+}).catch(function(err){
+logErr('session create failed',err&&err.message);
+sessionCreatePromise=null;
 return false;
 });
-})
-.catch(function(err){
-logErr('session create network error',err);
-if(n<2)return wait(700*(n+1)).then(function(){return attempt(n+1)});
-return false;
-});
-}
-sessionCreatePromise=attempt(0).then(function(ok){if(!ok)sessionCreatePromise=null;return ok});
 return sessionCreatePromise;
 }
 function recordViewOnce(){
@@ -770,20 +757,19 @@ function loadDbCounts(){
 var vidKey=currentVideo&&(vidId(currentVideo)||videoId);
 var viewer=viewerIdNow();
 var promises=[];
-if(vidKey)promises.push(getTable("video_views","select=seconds_watched,viewer_id&video_id=eq."+encodeURIComponent(vidKey)+"&limit=10000"));
+if(vidKey)promises.push(getTable("video_stats","select=total_views,total_seconds,watch_hours&video_id=eq."+encodeURIComponent(vidKey)+"&limit=1"));
 else promises.push(Promise.resolve([]));
 if(creatorId)promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000"));
 else promises.push(Promise.resolve([]));
 if(creatorId&&isUuid(viewer))promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&viewer_id=eq."+encodeURIComponent(viewer)+"&limit=1"));
 else promises.push(Promise.resolve([]));
 Promise.all(promises).then(function(r){
-var vv=r[0]||[];
-if(vv.length){
-var mine=viewerIdNow();
-var real=vv.filter(function(x){return String(x.viewer_id||"")!==mine&&String(x.viewer_id||"")!==creatorId});
-var allSec=real.reduce(function(a,x){return a+(parseFloat(x.seconds_watched||0)||0)},0);
-if(real.length>baseViews)baseViews=real.length;
-if(allSec>baseSec)baseSec=allSec;
+var st=(r[0]||[])[0];
+if(st){
+var tv=parseInt(st.total_views||0,10)||0;
+var ts=parseFloat(st.total_seconds||0)||0;
+if(tv>baseViews)baseViews=tv;
+if(ts>baseSec)baseSec=ts;
 updateStats();
 }
 if(r[1]&&r[1].length)subsCount=r[1].length;
@@ -917,8 +903,8 @@ document.addEventListener("visibilitychange",function(){
 lastCT=v.currentTime;saveHistory();
 if(document.visibilityState==="hidden"){queueEvent();saveProgress(false);}
 });
-window.addEventListener("beforeunload",function(){saveHistory();saveProgress(true);});
-window.addEventListener("pagehide",function(){saveProgress(true);});
+window.addEventListener("beforeunload",function(){saveHistory();queueEvent(true);saveProgress(true);});
+window.addEventListener("pagehide",function(){queueEvent(true);saveProgress(true);});
 var hideTimer=null;
 function showUI(){
 if(shell.classList.contains("locked"))return;
@@ -978,7 +964,7 @@ shell.classList.remove("playing");
 document.getElementById("bigPlay").textContent="▶";
 document.getElementById("playBtn").textContent="▶";
 shell.classList.remove("hide-ui");saveHistory();
-queueEvent();
+queueEvent(true);
 saveProgress(true);
 if(document.getElementById("autoNext").checked)setTimeout(playNext,1200);
 });
