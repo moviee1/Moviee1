@@ -391,7 +391,7 @@ function renderVideos(cyc){
     var qsecs=parseFloat(vs.qualified_seconds||0)||0;
     var secs=parseFloat(vs.total_seconds||0)||0;
     var pts=(vs.points!==undefined&&vs.points!==null)?parseFloat(vs.points)||0:Math.floor(qsecs/60);
-    var avg=q?qsecs/q:0;
+    var avg=total?secs/total:0;
     return {v:v,q:q,pts:pts,total:total,secs:qsecs,allSecs:secs,avg:avg};
   });
   rows.sort(function(a,b){return b.pts-a.pts});
@@ -401,7 +401,7 @@ function renderVideos(cyc){
     var v=r.v;
     var d=document.createElement("div"); d.className="video";
     var thumb=v.thumbnail_url?("<img src='"+v.thumbnail_url+"' alt=''>"):"▶";
-    d.innerHTML="<div class='thumb'>"+thumb+"</div><div class='videoMeta'><b></b><p>"+r.pts+" points • "+r.q+" qualified views • "+r.total+" total views • Watched "+fmtHours(r.allSecs)+" hours • Avg watch "+fmtMS(r.avg)+" • "+(v.category||"")+"</p></div><div class='pts'>"+num(r.pts)+" points<small><span class='flat'>All time</span></small></div>";
+    d.innerHTML="<div class='thumb'>"+thumb+"</div><div class='videoMeta'><b></b><p>"+r.pts+" points • "+r.q+" qualified views • "+r.total+" total views • Watched "+((r.allSecs||0)/3600).toFixed(2)+" hours • Avg watch "+fmtMS(r.avg)+" • "+(v.category||"")+"</p></div><div class='pts'>"+num(r.pts)+" points<small><span class='flat'>All time</span></small></div>";
     d.querySelector("b").textContent=v.title||"Untitled video";
     box.appendChild(d);
   });
