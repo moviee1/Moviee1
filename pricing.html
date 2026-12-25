@@ -46,7 +46,6 @@ h1 span{color:var(--accent)}
 .visaLogo{color:#1A1F71;font-weight:900;font-style:italic;font-size:21px;letter-spacing:1px;line-height:1}
 .mcLogo{position:relative;width:40px;height:24px;display:block}
 .mcLogo i{position:absolute;top:2px;width:20px;height:20px;border-radius:50%;display:block}
-.mcLogo i:first-child{left:3px;background:#EB001B}
 .mcLogo i:last-child{left:17px;background:#F79E1B;opacity:.92}
 .capitecLogo{color:#00AEEF;font-weight:900;font-size:15px;line-height:1;white-space:nowrap}
 .payBankLogo{color:#0A1428;font-weight:900;font-size:14px;line-height:1;white-space:nowrap}
@@ -137,8 +136,13 @@ h1 span{color:var(--accent)}
 
 <div class="footer">MOVIEE.co.za • Support: WhatsApp 081 263 3193</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let billing = 'monthly';
+const supabaseClient = window.supabase.createClient(
+  "https://rgxljpmgfvhrzqkdcfoo.supabase.co",
+  "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
+);
 const plans = {
   mobile:   {name:'Moviee Mobile', monthly:35, yearly:350, was:420, save:70},
   standard: {name:'Moviee Standard', monthly:75, yearly:750, was:900, save:150},
@@ -169,14 +173,37 @@ function setBilling(type){
     }
   }
 }
-function choosePlan(plan){
-  if(localStorage.getItem('moviee_logged_in') !== 'true'){
+async function choosePlan(plan){
+  const planNames = { mobile:'Moviee Mobile', standard:'Moviee Standard', premium:'Moviee Premium' };
+  const { data } = await supabaseClient.auth.getSession();
+  const session = data.session;
+  if(!session){
     window.location.href = 'signup.html';
     return;
   }
-  let url = 'checkout.html?plan='+plan+'&billing='+billing;
-  if(upgradeMode) url += '&change=1';
-  window.location.href = url;
+  const btn = document.getElementById('cta-' + plan);
+  if(btn) btn.textContent = 'Opening Paystack...';
+  try {
+    const res = await fetch("https://rgxljpmgfvhrzqkdcfoo.supabase.co/functions/v1/paystack-create-payment", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + session.access_token,
+        "apikey": "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
+      },
+      body: JSON.stringify({ planName: planNames[plan], billingPeriod: billing })
+    });
+    const result = await res.json();
+    if(result.authorization_url){
+      window.location.href = result.authorization_url;
+    } else {
+      alert("Paystack error: " + (result.error || "Please try again"));
+      if(btn) btn.textContent = 'Try again';
+    }
+  } catch(e){
+    alert("Error opening Paystack. Please try again.");
+    if(btn) btn.textContent = 'Try again';
+  }
 }
 
 var params = new URLSearchParams(location.search);
