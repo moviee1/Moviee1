@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee - Watch Movies, Podcasts & More</title>
+<title>Moviee - Watch Episodes, Podcasts & More</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
@@ -79,8 +79,8 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <div class="wrap">
   <div class="hero">
     <div class="badge">🇿🇦 MADE FOR SOUTH AFRICA • FROM R35/MONTH</div>
-    <h1>Watch Movies, Podcasts, Vlogs & <span>More</span></h1>
-    <p>Series, Reality Shows, Music Videos, Comedy & Documentaries — all in one app. Cancel anytime.</p>
+    <h1>Watch Episodes, Podcasts, Vlogs & <span>More</span></h1>
+    <p>Episodes, Reality Shows, Music Videos, Comedy & Documentaries, all in one app. Cancel anytime.</p>
     <div class="hero-btns">
       <a class="btn-main" href="signup.html" id="heroJoin">▶ Join Now — From R35</a>
       <a class="btn-ghost" href="pricing.html">See Plans</a>
@@ -97,12 +97,12 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
   <div id="mainSections">
     <div class="chips" id="chips">
-      <span class="chip active" data-cat="all">All</span><span class="chip" data-cat="movies">🎬 Movies</span><span class="chip" data-cat="series">📺 Series</span><span class="chip" data-cat="podcasts">🎙️ Podcasts</span><span class="chip" data-cat="music">🎵 Music Videos</span><span class="chip" data-cat="vlogs">📹 Vlogs</span><span class="chip" data-cat="reality">🎭 Reality Shows</span><span class="chip" data-cat="comedy">😂 Comedy</span><span class="chip" data-cat="documentaries">📚 Documentaries</span>
+      <span class="chip active" data-cat="all">All</span><span class="chip" data-cat="episodes">📺 Episodes</span><span class="chip" data-cat="podcasts">🎙️ Podcasts</span><span class="chip" data-cat="music">🎵 Music Videos</span><span class="chip" data-cat="vlogs">📹 Vlogs</span><span class="chip" data-cat="reality">🎭 Reality Shows</span><span class="chip" data-cat="comedy">😂 Comedy</span><span class="chip" data-cat="documentaries">📚 Documentaries</span>
     </div>
 
     <div class="section-title"><h2>🔥 Trending in SA — By Watch Hours</h2><a onclick="openCat('all')">See All →</a></div>
     <div class="row">
-      <div class="poster" onclick="openCat('movies')"><div class="thumb"><span>🎬</span><div class="play">▶</div></div><b>Action Movie</b><small>120K views • 8,500h watched</small></div>
+      <div class="poster" onclick="openCat('episodes')"><div class="thumb"><span>📺</span><div class="play">▶</div></div><b>Action Episode</b><small>120K views • 8,500h watched</small></div>
       <div class="poster" onclick="openCat('podcasts')"><div class="thumb"><span>🎙️</span><div class="play">▶</div></div><b>Top Podcast Ep 12</b><small>45K views • 32,000h</small></div>
       <div class="poster" onclick="openCat('reality')"><div class="thumb"><span>🎭</span><div class="play">▶</div></div><b>Reality Show SA</b><small>98K views • 18,000h</small></div>
       <div class="poster" onclick="openCat('music')"><div class="thumb"><span>🎵</span><div class="play">▶</div></div><b>Music Video</b><small>200K views • 3 min</small></div>
@@ -118,7 +118,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
     <div class="creator-banner">
       <h3>💰 Are you a Creator?</h3>
-      <p>Upload Movies, Podcasts, Vlogs, Music Videos — Earn by Views & Watch Hours. Get paid Weekly or Monthly.</p>
+      <p>Upload Episodes, Podcasts, Vlogs, Music Videos — Earn by Views & Watch Hours. Get paid Weekly or Monthly.</p>
       <a href="signup.html" onclick="localStorage.setItem('next_role','creator')">Become a Creator →</a>
     </div>
   </div>
@@ -135,8 +135,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
 <script>
 var DATA = {
-  movies:{label:"🎬 Trending Movies",icon:"🎬",items:[["Action Movie","120K views • 8,500h watched",8500],["Movie Night SA","95K views • 7,200h watched",7200],["Drama Film","80K views • 6,100h watched",6100],["Comedy Movie","70K views • 5,400h watched",5400],["Thriller Movie","55K views • 4,800h watched",4800]]},
-  series:{label:"📺 Trending Series",icon:"📺",items:[["Series Ep 1","110K views • 15,000h watched",15000],["Drama Series SA","88K views • 11,200h watched",11200],["New Series Ep 5","76K views • 9,800h watched",9800],["Series Finale","64K views • 8,100h watched",8100]]},
+  episodes:{label:"📺 Trending Episodes",icon:"📺",items:[["Action Episode","120K views • 8,500h watched",8500],["Episode 1","110K views • 15,000h watched",15000],["Drama Episode SA","88K views • 11,200h watched",11200],["New Episode Ep 5","76K views • 9,800h watched",9800],["Episode Finale","64K views • 8,100h watched",8100],["Comedy Episode","70K views • 5,400h watched",5400]]},
   podcasts:{label:"🎙️ Trending Podcasts",icon:"🎙️",items:[["Top Podcast Ep 12","45K views • 32,000h",32000],["Podcast Ep 11","42K views • 28,500h",28500],["SA Chat Podcast","38K views • 24,000h",24000],["Music Talk Podcast","30K views • 19,000h",19000],["Comedy Podcast","26K views • 15,500h",15500]]},
   music:{label:"🎵 Trending Music Videos",icon:"🎵",items:[["Music Video","200K views • 3 min",3000],["New Music Video","150K views • 4 min",2500],["Live Performance","90K views • 12 min",1800]]},
   vlogs:{label:"📹 Trending Vlogs",icon:"📹",items:[["Vlog Daily","60K views • 12 min",9000],["Day In My Life Vlog","52K views • 10 min",7500],["Travel Vlog SA","44K views • 9 min",6200],["Food Vlog","31K views • 8 min",4800]]},
