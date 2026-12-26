@@ -1176,6 +1176,51 @@ window.selectTipAmount=selectTipAmount;window.customTipChanged=customTipChanged;
 window.toggleBookmark=toggleBookmark;
 window.finishAd=finishAd;
 window.openAdDest=openAdDest;
+  function getAccessToken(){
+  try{
+    for(var k in localStorage){
+      if(k.indexOf("auth-token")>-1){
+        var s=JSON.parse(localStorage[k]);
+        var sess=s.currentSession||s;
+        if(sess&&sess.access_token)return sess.access_token;
+      }
+    }
+  }catch(e){}
+  return "";
+}
+function saveTipRecord(amount,creatorIdParam,reference){
+  var totalCents=Math.round(amount*100);
+  var creatorCents=Math.round(totalCents*TIP_CREATOR_PERCENT/100);
+  var viewer=viewerIdNow();
+  var cid=creatorIdParam||creatorId;
+  fetch(SUPABASE_URL+"/rest/v1/creator_tips",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify({viewer_id:isUuid(viewer)?viewer:null,creator_id:isUuid(cid)?cid:null,video_id:isUuid(videoId)?videoId:null,amount_cents:totalCents,creator_share_cents:creatorCents,moviee_share_cents:totalCents-creatorCents,status:"paid",payment_ref:reference||""})}).catch(function(){});
+  toast("Thank you for supporting @"+shownHandle);
+  closeTipPanel();
+}
+function recordTip(amount,reference){saveTipRecord(amount,creatorId,reference);}
+async function continueTip(){
+  if(!selectedTip||selectedTip<10){alert("Minimum tip is R10");return;}
+  if(selectedTip>5000){alert("Maximum tip is R5,000");return;}
+  var token=getAccessToken();
+  if(!token){window.location.href="signup.html";return;}
+  var btn=document.querySelector(".tip-continue");
+  if(btn)btn.textContent="Opening Paystack...";
+  try{
+    var res=await fetch(SUPABASE_URL+"/functions/v1/paystack-create-tip",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({amount:selectedTip,creatorId:creatorId,videoId:videoId})});
+    var result=await res.json();
+    if(result.authorization_url){window.location.href=result.authorization_url;}
+    else{alert("Paystack error: "+(result.error||"Please try again"));if(btn)btn.textContent="Continue to payment";}
+  }catch(e){alert("Error opening Paystack. Please try again.");if(btn)btn.textContent="Continue to payment";}
+}
+window.continueTip=continueTip;
+(function checkTipReturn(){
+  var p=new URLSearchParams(location.search);
+  if(p.get("payment")==="tip-success"){
+    var amt=parseFloat(p.get("amount")||"0");
+    if(amt>0)saveTipRecord(amt,p.get("creator_id")||"",p.get("reference")||"");
+    history.replaceState({},document.title,location.pathname+"?id="+encodeURIComponent(videoId));
+  }
+})();
 showUI();
 </script>
 </body>
