@@ -43,6 +43,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 .poster b{display:block;font-size:13px;margin-top:8px;line-height:1.3}
 .poster small{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);font-size:14px;background:#0A1428;border:1px solid #1e2f4d;border-radius:14px;padding:16px;min-width:260px}
+.empty button{margin-top:10px;background:var(--accent);color:#000;font-weight:900;border:0;padding:9px 16px;border-radius:20px;cursor:pointer}
 .plans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}
 @media(max-width:600px){.plans{grid-template-columns:1fr}}
 .plan-mini{background:var(--card);border:1px solid #1e2f4d;border-radius:14px;padding:16px;text-align:center}
@@ -103,10 +104,10 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
     </div>
 
     <div class="section-title"><h2>🆕 Fresh on Moviee</h2><a onclick="openCat('all')">See All →</a></div>
-    <div class="row" id="freshRow"><div class="empty">Loading real videos...</div></div>
+    <div class="row" id="freshRow"><div class="empty">Loading videos...</div></div>
 
     <div class="section-title"><h2>🔥 Trending 1K+</h2><a onclick="openCat('trending')">See All →</a></div>
-    <div class="row" id="trendingRow"><div class="empty">Loading trending...</div></div>
+    <div class="row" id="trendingRow"><div class="empty">Loading videos...</div></div>
 
     <div class="section-title"><h2>Choose Your Plan</h2><a href="pricing.html">Full Details →</a></div>
     <div class="plans">
@@ -117,15 +118,15 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
     <div class="creator-banner">
       <h3>💰 Are you a Creator?</h3>
-      <p>Upload Episodes, Podcasts, Vlogs, Music Videos - Earn by Views & Watch Hours. Get paid Weekly or Monthly.</p>
+      <p>Upload Episodes, Podcasts, Vlogs, Music Videos. Earn by Views & Watch Hours.</p>
       <a href="signup.html" onclick="localStorage.setItem('next_role','creator')">Become a Creator →</a>
     </div>
   </div>
 
   <div id="catView">
     <button class="back-btn" onclick="closeCat()">← Back to Home</button>
-    <div class="section-title"><h2 id="catTitle">Trending</h2></div>
-    <p class="cat-note" id="catNote">Sorted by watch hours in SA</p>
+    <div class="section-title"><h2 id="catTitle">Fresh</h2></div>
+    <p class="cat-note" id="catNote">Newest real videos</p>
     <div class="grid" id="catGrid"></div>
   </div>
 </div>
@@ -135,21 +136,26 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <script>
 var SUPABASE_URL = 'https://rgxljpmgfvhrzqkdcfoo.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t';
-var TABLE = 'contents';
+var TABLES_TO_TRY = ['contents','videos','titles','video'];
 var ICONS = {episodes:'📺',podcasts:'🎙️',music:'🎵',vlogs:'📹',reality:'🎭',comedy:'😂',documentaries:'📚'};
 var LABELS = {all:'🆕 Fresh on Moviee',episodes:'📺 Episodes',podcasts:'🎙️ Podcasts',music:'🎵 Music Videos',vlogs:'📹 Vlogs',reality:'🎭 Reality Shows',comedy:'😂 Comedy',documentaries:'📚 Documentaries',trending:'🔥 Trending 1K+'};
 
 function fmt(n){ n = parseInt(n||0); if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return ''+n; }
 function iconFor(cat){ cat = (cat||'').toLowerCase(); return ICONS[cat] || '📺'; }
-function thumbFor(v){ return v.thumbnail_url || v.thumbnail || v.image_url || v.poster_url || ''; }
+function thumbFor(v){ return v.thumbnail_url || v.thumbnail || v.thumbnailUrl || v.image_url || v.image || v.poster_url || v.poster || ''; }
+function titleFor(v){ return v.title || v.name || 'Untitled'; }
+function catFor(v){ return (v.category || v.type || '').toLowerCase(); }
+function viewsFor(v){ var n = v.views ?? v.view_count ?? v.viewCount ?? v.watch_hours ?? v.watchHours ?? 0; return parseInt(n||0); }
+function dateFor(v){ return v.created_at || v.published_at || v.createdAt || v.publishedAt || v.inserted_at || ''; }
+function isPublished(v){ if(v.published === false) return false; if(v.is_published === false) return false; if(v.status && String(v.status).toLowerCase() !== 'published') return false; return true; }
 
 function makeCard(v){
   var d = document.createElement('div'); d.className = 'poster';
   var img = thumbFor(v);
-  d.innerHTML = '<div class="thumb">' + (img ? '<img src="'+img+'" alt="">' : '<span>'+iconFor(v.category)+'</span>') + '<div class="play">▶</div></div><b></b><small>'+fmt(v.views||0)+' views</small>';
-  d.querySelector('b').textContent = v.title || 'Untitled';
+  d.innerHTML = '<div class="thumb">' + (img ? '<img src="'+img+'" alt="">' : '<span>'+iconFor(catFor(v))+'</span>') + '<div class="play">▶</div></div><b></b><small>'+fmt(viewsFor(v))+' views</small>';
+  d.querySelector('b').textContent = titleFor(v);
   d.onclick = function(){
-    localStorage.setItem('selected_title', v.title || '');
+    localStorage.setItem('selected_title', titleFor(v));
     if(v.id) localStorage.setItem('selected_id', v.id);
     var logged = localStorage.getItem('moviee_logged_in')==='true';
     location.href = logged ? ('player.html?id='+(v.id||'')) : 'signup.html';
@@ -157,55 +163,95 @@ function makeCard(v){
   return d;
 }
 
-async function fetchRows(url){
+function showLoading(id){ document.getElementById(id).innerHTML = '<div class="empty">Loading videos...</div>'; }
+function showEmpty(id, msg){
+  var el = document.getElementById(id);
+  el.innerHTML = '';
+  var box = document.createElement('div'); box.className = 'empty'; box.textContent = msg;
+  el.appendChild(box);
+}
+function showError(id, retryFn){
+  var el = document.getElementById(id);
+  el.innerHTML = '';
+  var box = document.createElement('div'); box.className = 'empty';
+  box.innerHTML = 'Couldn\'t load videos. Please try again.<br>';
+  var b = document.createElement('button'); b.textContent = 'Try Again'; b.onclick = retryFn;
+  box.appendChild(b);
+  el.appendChild(box);
+}
+
+async function fetchTable(table){
+  var url = SUPABASE_URL + '/rest/v1/' + table + '?select=*&limit=100';
   var r = await fetch(url, {headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+SUPABASE_ANON_KEY}});
-  if(!r.ok) throw new Error('fetch failed');
+  if(!r.ok){ var t = await r.text(); throw new Error(table + ' failed ' + r.status + ' ' + t); }
   return await r.json();
 }
 
+async function fetchAllVideos(){
+  var lastErr = null;
+  for(var i=0;i<TABLES_TO_TRY.length;i++){
+    try{
+      var rows = await fetchTable(TABLES_TO_TRY[i]);
+      console.log('Moviee: loaded from table', TABLES_TO_TRY[i], rows.length);
+      if(rows && rows.length) return rows;
+      if(i === TABLES_TO_TRY.length-1) return rows || [];
+    }catch(e){ console.error('Moviee fetch try', TABLES_TO_TRY[i], e); lastErr = e; }
+  }
+  throw lastErr || new Error('No table worked');
+}
+
 async function loadFresh(){
-  var row = document.getElementById('freshRow');
+  showLoading('freshRow');
   try{
-    var url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&order=created_at.desc&limit=20';
-    var rows = await fetchRows(url);
-    row.innerHTML = '';
-    if(!rows || !rows.length){ row.innerHTML = '<div class="empty">No real videos yet. Be the first creator to upload.</div>'; return; }
-    rows.forEach(function(v){ row.appendChild(makeCard(v)); });
-  }catch(e){ row.innerHTML = '<div class="empty">Could not load videos yet. Check Supabase URL and key.</div>'; }
+    var rows = await fetchAllVideos();
+    rows = (rows||[]).filter(isPublished);
+    rows.sort(function(a,b){ var da = dateFor(a), db = dateFor(b); if(da && db) return new Date(db) - new Date(da); return (parseInt(b.id||0) - parseInt(a.id||0)); });
+    var row = document.getElementById('freshRow'); row.innerHTML = '';
+    if(!rows.length){ showEmpty('freshRow','No videos available yet.'); return; }
+    rows.slice(0,20).forEach(function(v){ row.appendChild(makeCard(v)); });
+  }catch(e){ console.error('Moviee Fresh error', e); showError('freshRow', loadFresh); }
 }
 
 async function loadTrending(){
-  var row = document.getElementById('trendingRow');
+  showLoading('trendingRow');
   try{
-    var url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&views=gte.1000&order=views.desc&limit=10';
-    var rows = await fetchRows(url);
-    row.innerHTML = '';
-    if(!rows || !rows.length){ row.innerHTML = '<div class="empty">No video has reached 1,000 views yet. Watch Fresh videos to push one to Trending.</div>'; return; }
-    rows.forEach(function(v){ row.appendChild(makeCard(v)); });
-  }catch(e){ row.innerHTML = '<div class="empty">No video has reached 1,000 views yet.</div>'; }
+    var rows = await fetchAllVideos();
+    rows = (rows||[]).filter(isPublished).filter(function(v){ return viewsFor(v) >= 1000; });
+    rows.sort(function(a,b){ return viewsFor(b) - viewsFor(a); });
+    var row = document.getElementById('trendingRow'); row.innerHTML = '';
+    if(!rows.length){ showEmpty('trendingRow','No videos have reached 1,000 views yet.'); return; }
+    rows.slice(0,10).forEach(function(v){ row.appendChild(makeCard(v)); });
+  }catch(e){ console.error('Moviee Trending error', e); showError('trendingRow', loadTrending); }
 }
 
 async function openCat(cat){
-  var title = LABELS[cat] || '🆕 Fresh on Moviee';
-  document.getElementById('catTitle').textContent = title;
+  document.getElementById('catTitle').textContent = LABELS[cat] || '🆕 Fresh on Moviee';
   var g = document.getElementById('catGrid');
-  g.innerHTML = '<div class="empty">Loading...</div>';
+  g.innerHTML = '<div class="empty">Loading videos...</div>';
   document.getElementById('mainSections').style.display = 'none';
   document.getElementById('catView').style.display = 'block';
   window.scrollTo(0,0);
   try{
-    var url;
-    if(cat === 'trending'){ url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&views=gte.1000&order=views.desc&limit=50'; }
-    else if(cat === 'all'){ url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&order=created_at.desc&limit=50'; }
-    else { url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&category=eq.' + encodeURIComponent(cat) + '&order=created_at.desc&limit=50'; }
-    var rows = await fetchRows(url);
+    var rows = await fetchAllVideos();
+    rows = (rows||[]).filter(isPublished);
+    if(cat === 'trending'){ rows = rows.filter(function(v){ return viewsFor(v) >= 1000; }); rows.sort(function(a,b){ return viewsFor(b)-viewsFor(a); }); }
+    else if(cat !== 'all'){ rows = rows.filter(function(v){ return catFor(v) === cat; }); rows.sort(function(a,b){ var da=dateFor(a), db=dateFor(b); if(da&&db) return new Date(db)-new Date(da); return 0; }); }
+    else { rows.sort(function(a,b){ var da=dateFor(a), db=dateFor(b); if(da&&db) return new Date(db)-new Date(da); return 0; }); }
     g.innerHTML = '';
-    document.getElementById('catNote').textContent = (rows ? rows.length : 0) + ' real videos • Sorted by newest in SA';
-    if(!rows || !rows.length){ g.innerHTML = '<div class="empty">No real videos in this category yet.</div>'; return; }
+    document.getElementById('catNote').textContent = rows.length + ' videos';
+    if(!rows.length){
+      var msg = cat === 'trending' ? 'No videos have reached 1,000 views yet.' : 'No videos available yet.';
+      var box = document.createElement('div'); box.className = 'empty'; box.textContent = msg; g.appendChild(box); return;
+    }
     rows.forEach(function(v){ g.appendChild(makeCard(v)); });
   }catch(e){
-    g.innerHTML = '<div class="empty">Could not load videos yet. Check Supabase URL and key.</div>';
-    document.getElementById('catNote').textContent = 'Sorted by newest in SA';
+    console.error('Moviee openCat error', e);
+    g.innerHTML = '';
+    var box2 = document.createElement('div'); box2.className = 'empty';
+    box2.innerHTML = 'Couldn\'t load videos. Please try again.<br>';
+    var b2 = document.createElement('button'); b2.textContent = 'Try Again'; b2.onclick = function(){ openCat(cat); };
+    box2.appendChild(b2); g.appendChild(box2);
+    document.getElementById('catNote').textContent = 'Newest real videos';
   }
   document.querySelectorAll('#chips .chip').forEach(function(c){ c.classList.toggle('active', c.dataset.cat===cat); });
 }
@@ -236,7 +282,7 @@ try{
     document.getElementById('heroJoin').textContent = '▶ Continue Watching';
     document.getElementById('heroJoin').href = user.role==='creator' ? 'creator.html' : 'home.html';
   }
-}catch(e){}
+}catch(e){ console.error(e); }
 </script>
 </body>
 </html>
