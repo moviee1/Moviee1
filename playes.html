@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Player - Moviee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1930;--muted:#B0B8C5}
+body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
+.topbar{background:#0A1428;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none;flex-shrink:0}
+.logo svg{height:38px;width:38px;display:block}
+.back{margin-left:auto;background:var(--accent);color:#000;text-decoration:none;font-weight:900;padding:11px 16px;border-radius:20px;font-size:14px;white-space:nowrap}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 30px;width:100%}
+.shell{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid #1c304a;aspect-ratio:16/9;width:100%}
+.shell:fullscreen{aspect-ratio:auto;border-radius:0}
+.shell video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.topbar-in{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:flex-end;align-items:center;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.top-icons{display:flex;gap:8px}
+.icon-btn{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer;flex-shrink:0}
+.center-ui{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:52px;pointer-events:none}
+.shell.playing .center-ui{opacity:0;visibility:hidden}
+.circle{pointer-events:auto;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.75);border-radius:50%;cursor:pointer;font-weight:900}
+.circle.small{width:58px;height:58px;font-size:12px}
+.circle.big{width:84px;height:84px;font-size:30px}
+.bottom-ui{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:20px 10px 6px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+#seek{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:10px;background:#555;outline:none;cursor:pointer;display:block;margin-bottom:4px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.btn-row{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;width:100%;overflow:hidden}
+.cbtn{background:transparent;color:#fff;border:0;font-size:15px;cursor:pointer;padding:8px 6px;line-height:1;flex-shrink:0;min-width:32px}
+.cbtn.text{font-size:11px;font-weight:900;border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:7px 8px;white-space:nowrap}
+.cbtn.gear-on{border:2px solid var(--accent);border-radius:10px}
+#timeLabel{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;max-width:34vw;margin-left:4px}
+#vol{width:64px;min-width:36px;flex-shrink:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:10px;background:#fff;cursor:pointer}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
+.spacer{flex:1 1 auto;min-width:4px}
+.shell.hide-ui .topbar-in,.shell.hide-ui .center-ui,.shell.hide-ui .bottom-ui{opacity:0;visibility:hidden;pointer-events:none}
+.ad-overlay{position:absolute;inset:0;z-index:7;background:#000;display:none}
+.ad-overlay.open{display:block}
+#adVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.ad-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:2}
+.ad-badge{background:#FFD60A;color:#000;font-weight:900;font-size:11px;padding:6px 10px;border-radius:14px}
+#skipAdBtn{background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff;border-radius:16px;padding:8px 14px;font-weight:900;cursor:pointer}
+#skipAdBtn:disabled{opacity:.45;cursor:default}
+.ad-house{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px}
+.ad-house.show{display:grid}
+.ad-house b{font-size:26px;color:var(--accent);display:block;margin-bottom:8px}
+.ad-house p{color:var(--muted);font-size:14px;max-width:420px}
+.ad-bottom{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;gap:10px;align-items:flex-end;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:24px 4px 2px}
+.ad-title{font-weight:900;font-size:16px;line-height:1.35;text-shadow:0 2px 8px #000}
+.ad-adv{color:#DDE6F2;font-size:12px;margin-top:3px;text-shadow:0 2px 8px #000}
+.ad-cta{background:var(--accent);color:#000;border:0;font-weight:900;padding:12px 16px;border-radius:12px;cursor:pointer;white-space:nowrap;font-size:14px}
+.tip-panel{background:var(--card);border:1px solid #2a415f;border-radius:14px;padding:16px;margin-bottom:15px;display:none;width:100%;max-width:560px}
+.tip-panel.open{display:block}
+.tip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tip-head h3{font-size:18px}
+.optional{border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:900;padding:5px 9px;border-radius:14px;white-space:nowrap}
+.tip-close{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1;padding:2px 4px}
+.tip-sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px}
+.tip-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.amt-btn{background:#12233f;color:#fff;border:1px solid #2a415f;border-radius:12px;padding:12px 4px;font-weight:900;font-size:14px;cursor:pointer}
+.amt-btn.sel{background:var(--accent);color:#000;border-color:var(--accent)}
+.custom-wrap{display:flex;align-items:center;background:#071224;border:1px solid #2a415f;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.custom-wrap span{padding:0 4px 0 14px;color:var(--muted);font-weight:900}
+.custom-wrap input{border:0;background:transparent;color:#fff;font-size:16px;padding:13px 10px 13px 2px;width:100%;min-width:0;outline:none}
+.tip-note{color:var(--muted);font-size:12px;line-height:1.5;margin-bottom:12px}
+.tip-continue{width:100%;background:var(--accent);color:#000;border:0;border-radius:24px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}
+.tip-secure{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+.settings{position:absolute;right:10px;bottom:64px;z-index:8;width:min(290px,calc(100vw - 20px));max-width:88vw;background:rgba(10,16,28,.97);border:1px solid #2a415f;border-radius:14px;padding:12px;display:none}
+.settings.open{display:block}
+.settings h3{font-size:16px;padding:4px 4px 10px;border-bottom:1px solid #2a415f;margin-bottom:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 4px;border-bottom:1px solid #1c304a;font-size:14px}
+.row:last-child{border-bottom:0}
+.row select{background:#12233f;color:#fff;border:1px solid #2a415f;border-radius:14px;padding:7px;font-weight:700;max-width:46%}
+.row button{background:#12233f;color:#fff;border:1px solid #2a415f;border-radius:14px;padding:8px 12px;font-weight:700;cursor:pointer}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.track{position:absolute;inset:0;background:#3a4a63;border-radius:20px;cursor:pointer;transition:.2s}
+.track:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked + .track{background:#1f7aff}
+.switch input:checked + .track:before{left:23px}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;z-index:10;background:rgba(0,0,0,.85);border:1px solid var(--accent);color:#fff;padding:10px 14px;border-radius:20px;font-size:13px;display:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.unlock{display:none;position:absolute;z-index:9;top:12px;right:12px;background:var(--accent);color:#000;border:0;font-weight:900;padding:10px 14px;border-radius:18px;cursor:pointer}
+.shell.locked .unlock{display:block}
+.shell.locked .topbar-in,.shell.locked .center-ui,.shell.locked .bottom-ui,.shell.locked .settings{opacity:0;visibility:hidden;pointer-events:none}
+h1{font-size:25px;margin:18px 0 6px;line-height:1.25;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:14px;margin-bottom:12px;line-height:1.5}
+.stats-line{color:var(--accent);font-weight:800}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.actBtn{border:1px solid #2a415f;background:var(--card);color:#fff;font-weight:800;padding:11px 16px;border-radius:99px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.actBtn.on{background:var(--accent);color:#000;border-color:var(--accent)}
+.creator{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #1c304a;padding:14px;border-radius:14px;margin-bottom:15px;flex-wrap:wrap}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-weight:bold;flex-shrink:0;font-size:19px}
+.creator-info{min-width:0}
+.creator-info strong{display:block;overflow-wrap:anywhere}
+.creator-info p{color:var(--muted);font-size:13px;margin-top:3px}
+.creator-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+.subscribe{border:0;border-radius:99px;padding:14px 22px;background:var(--accent);color:#000;font-weight:900;font-size:19px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:58px}
+.subscribe.subscribed{background:#1E2F4D;color:#fff;border:1px solid var(--accent)}
+.support-btn{border:0;border-radius:25px;padding:11px 16px;background:#fff;color:#000;font-weight:900;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.support-btn .heart{color:#e0245e;font-size:15px}
+.desc{background:var(--card);border:1px solid #1c304a;border-radius:14px;padding:16px;color:#d5deea;font-size:14px;line-height:1.6;margin-bottom:25px;white-space:pre-wrap;overflow-wrap:anywhere}
+h2{font-size:19px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid #1c304a;border-radius:12px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;padding:0;width:100%}
+.thumb{height:110px;background:#0E2F3D;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);overflow:hidden}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.card .pad{padding:11px}
+.card strong{font-size:14px;display:block;line-height:1.35}
+.card p{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
+.emptyRec{color:var(--muted);font-size:14px;background:var(--card);border:1px solid #1c304a;border-radius:14px;padding:16px;grid-column:1/-1;line-height:1.55}
+.emptyRec b{color:#fff;display:block;margin-bottom:4px}
+@media(max-width:700px){
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.circle.big{width:64px;height:64px;font-size:26px}
+.circle.small{width:48px;height:48px;font-size:11px}
+.center-ui{gap:30px}
+#vol{display:none}
+.thumb{height:88px}
+h1{font-size:22px}
+.creator-actions{margin-left:0;width:100%}
+.creator-actions button{flex:1;justify-content:center}
+.tip-panel{max-width:none}
+.wrap{padding:12px 12px 28px}
+}
+@media(max-width:480px){
+.topbar{padding:10px 12px;gap:8px}
+.logo svg{height:32px;width:32px}
+.back{padding:9px 12px;font-size:13px}
+.circle.big{width:58px;height:58px;font-size:24px}
+.circle.small{width:44px;height:44px;font-size:10px}
+.center-ui{gap:18px}
+.cbtn{padding:8px 4px;font-size:14px;min-width:29px}
+.cbtn.text{font-size:10px;padding:6px 7px}
+#timeLabel{font-size:11px;max-width:38vw;flex-shrink:0}
+#volBtn{display:none}
+.icon-btn{width:36px;height:36px;font-size:15px}
+.tip-amounts{gap:6px}
+.amt-btn{font-size:13px;padding:11px 2px}
+h1{font-size:20px}
+.actBtn{width:100%;justify-content:center}
+}
+@media(min-width:1024px){.wrap{max-width:1180px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+<a href="home.html" class="logo" aria-label="Home"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></a>
+<a class="back" href="home.html">← Back to Home</a>
+</div>
+<div class="wrap">
+<div class="shell" id="shell">
+<video id="v" playsinline preload="metadata"></video>
+<div class="ad-overlay" id="adOverlay">
+<video id="adVideo" playsinline preload="auto"></video>
+<div class="ad-house" id="adHouse"><div><b>Moviee</b><p>Your ad will play here. Add a row in the ads table in Supabase to run real ads.</p></div></div>
+<div class="ad-top"><span class="ad-badge">Advertisement</span><button type="button" id="skipAdBtn" disabled onclick="finishAd()">Skip in 5</button></div>
+<div class="ad-bottom"><div class="ad-info"><div class="ad-title" id="adTitle"></div><div class="ad-adv" id="adAdv"></div></div><button type="button" class="ad-cta" id="adCta" style="display:none" onclick="openAdDest()">Learn more</button></div>
+</div>
+<div class="topbar-in"><div class="top-icons">
+<button class="icon-btn" type="button" title="Picture in picture" onclick="togglePiP()">▣</button>
+<button class="icon-btn" type="button" title="Settings" onclick="toggleSettings()">⚙</button>
+</div></div>
+<div class="center-ui">
+<button class="circle small" type="button" onclick="skip(-10)">↺<br>10</button>
+<button class="circle big" type="button" id="bigPlay" onclick="togglePlay()">▶</button>
+<button class="circle small" type="button" onclick="skip(10)">↻<br>10</button>
+</div>
+<div class="settings" id="settings">
+<h3>⚙ Playback Settings</h3>
+<div class="row"><span>Video Quality</span><select id="qSet" onchange="setQuality(this.value)"><option value="auto">Auto</option><option value="360">360p</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></div>
+<div class="row"><span>Playback Speed</span><select id="spSet" onchange="setSpeed(this.value)"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div>
+<div class="row"><span>Subtitles</span><button type="button" id="ccSetBtn" onclick="toggleCC()">Off</button></div>
+<div class="row"><span>Picture-in-Picture</span><button type="button" onclick="togglePiP()">Open</button></div>
+<div class="row"><span>Auto-play Next Episode</span><label class="switch"><input type="checkbox" id="autoNext" checked><span class="track"></span></label></div>
+<div class="row"><span>Lock Screen Controls</span><button type="button" onclick="lockUI()">Lock</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<button class="unlock" type="button" onclick="unlockUI()">🔓 Unlock</button>
+<div class="bottom-ui">
+<input id="seek" type="range" min="0" max="1000" value="0">
+<div class="btn-row">
+<button class="cbtn" type="button" id="playBtn" onclick="togglePlay()">▶</button>
+<button class="cbtn" type="button" onclick="skip(-10)" title="Back 10 seconds">↺10</button>
+<button class="cbtn" type="button" onclick="skip(10)" title="Forward 10 seconds">10↻</button>
+<button class="cbtn" type="button" id="volBtn" onclick="toggleMute()">🔊</button>
+<input id="vol" type="range" min="0" max="1" step="0.05" value="1" oninput="setVol(this.value)">
+<span id="timeLabel">Loading...</span>
+<div class="spacer"></div>
+<button class="cbtn text" type="button" id="ccBtn" onclick="toggleCC()">CC</button>
+<button class="cbtn text" type="button" id="gearBtn" onclick="toggleSettings()" title="Settings">⚙</button>
+<button class="cbtn text" type="button" id="qBtn" onclick="toggleSettings()">Auto ▾</button>
+<button class="cbtn text" type="button" onclick="goFullscreen()" title="Fullscreen">⛶</button>
+<button class="cbtn text" type="button" onclick="playNext()" title="Next">⏭</button>
+</div>
+</div>
+</div>
+<h1 id="title">Loading...</h1>
+<p class="meta" id="metaLine"><span id="handleLine">@creator</span> • <span class="stats-line" id="statsLine">0 views • 0.00 watch hours</span><span id="postedWrap"> • <span id="postedLine"></span></span></p>
+<div class="actions" id="actionsRow">
+<button class="actBtn" type="button" id="bookmarkBtn" onclick="toggleBookmark()"><svg id="bookmarkIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"></path></svg><span id="bookmarkLabel">Save to Watchlist</span></button>
+</div>
+<div class="creator" id="creatorBox">
+<div class="avatar" id="avatar">•</div>
+<div class="creator-info"><strong id="creatorName">Creator</strong><p id="creatorSubs">0 followers</p><p id="creatorStats">0 views • 0.00 watch hours</p></div>
+<div class="creator-actions">
+<button class="subscribe" id="subBtn" type="button" onclick="toggleSub()">Follow</button>
+<button class="support-btn" type="button" onclick="openTipPanel()"><span class="heart">♥</span> Support Creator</button>
+</div>
+</div>
+<div class="tip-panel" id="tipPanel">
+<div class="tip-head"><h3>Support Creator</h3><span class="optional">Optional</span><button class="tip-close" type="button" onclick="closeTipPanel()" aria-label="Close">×</button></div>
+<p class="tip-sub">Enjoying this video? Send a tip to <span id="tipCreatorName">the creator</span> to support future content.</p>
+<div class="tip-amounts">
+<button class="amt-btn" type="button" onclick="selectTipAmount(this,25)">R25</button>
+<button class="amt-btn sel" type="button" onclick="selectTipAmount(this,50)">R50</button>
+<button class="amt-btn" type="button" onclick="selectTipAmount(this,75)">R75</button>
+<button class="amt-btn" type="button" onclick="selectTipAmount(this,100)">R100</button>
+</div>
+<div class="custom-wrap"><span>R</span><input id="tipCustom" type="number" min="10" step="1" placeholder="Custom amount" oninput="customTipChanged(this.value)"></div>
+<p class="tip-note">Creator receives 75% of your tip. 25% supports Moviee.</p>
+<button class="tip-continue" type="button" onclick="continueTip()">Continue to payment</button>
+<p class="tip-secure">🔒 Secure payment · Voluntary support</p>
+</div>
+<div class="desc" id="desc">Loading description...</div>
+<div id="recBox"><h2>Recommended videos</h2><div class="grid" id="grid"></div></div>
+</div>
+<script>
+var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+var TIP_PAYSTACK_PUBLIC_KEY="";
+var TIP_CREATOR_SUBACCOUNT="";
+var TIP_CREATOR_PERCENT=75;
+var AD_SKIP_AFTER_SEC=5;
+var viewerPlan="",adChecked=false,adPlaying=false,adDoneCb=null,adTimer=null,currentAd=null,adBillableCounted=false,adEnded=false;
+var planAdChances={free:1,mobile:0.70,standard:0.30,premium:0};
+var adSettingsPromise=null,adsList=null,adsPromise=null;
+var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function parseKey(k){try{return JSON.parse(store.get(k)||"null")}catch(e){return null}}
+function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
+function logErr(tag,info){try{console.warn("[Moviee] "+tag,info)}catch(e){}}
+function getTable(t,q){
+return fetch(SUPABASE_URL+"/rest/v1/"+t+"?"+q,{headers:headers()}).then(function(r){
+if(!r.ok){logErr("load "+t+" failed","status "+r.status);return[]}
+return r.json();
+}).catch(function(err){logErr("load "+t+" network error",err);return[]});
+}
+function cleanHandle(v){return String(v||"").replace("@","").trim().replace(/\s+/g,"")}
+function fmtCount(n){n=Math.max(0,Math.round(parseFloat(n)||0));if(n<1000)return String(n);if(n<1000000){var k=n/1000;return(k>=100?String(Math.round(k)):k.toFixed(1).replace(/\.0$/,""))+"K"}return(n/1000000).toFixed(1).replace(/\.0$/,"")+"M"}
+function timeAgoFromTs(ts){if(!ts)return"";var d=Math.max(0,Date.now()-ts),s=Math.floor(d/1000);if(s<60)return"just now";var m=Math.floor(s/60);if(m<60)return m+" min ago";var h=Math.floor(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");var dd=Math.floor(h/24);if(dd<7)return dd+(dd===1?" day ago":" days ago");if(dd<30){var w=Math.floor(dd/7);return w+(w===1?" week ago":" weeks ago")}if(dd<365){var mo=Math.floor(dd/30);return mo+(mo===1?" month ago":" months ago")}var y=Math.floor(dd/365);return y+(y===1?" year ago":" years ago")}
+function fmtTime(s){if(!isFinite(s)||s<0)return"0:00";s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;var mm=h>0?("0"+m).slice(-2):String(m);return h>0?h+":"+mm+":"+("0"+x).slice(-2):mm+":"+("0"+x).slice(-2)}
+function vidSrc(x){return x.video_url||x.url||x.src||x.file_url||x.videoUrl||""}
+function vidId(x){return String(x.id||x.video_id||x.videoId||"")}
+function normalizePlan(v){var s=String(v||"").toLowerCase();if(s.indexOf("premium")>-1||s==="105")return"premium";if(s.indexOf("standard")>-1||s==="75")return"standard";if(s.indexOf("mobile")>-1||s.indexOf("basic")>-1||s==="35")return"mobile";return""}
+function makeUuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0,vv=c==="x"?r:(r&0x3|0x8);return vv.toString(16)})}
+function isUuid(s){return/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s||""))}
+function uuidOrNull(v){return isUuid(v)?String(v):null}
+function getDeviceId(){var d=store.get("moviee_device_id");if(!d||!isUuid(d)){d=makeUuid();store.set("moviee_device_id",d)}return d}
+function wait(ms){return new Promise(function(res){setTimeout(res,ms)})}
+var params=new URLSearchParams(location.search);
+var videoId=params.get("id")||"",paramSrc=params.get("src")||"",paramTitle=params.get("title")||"";
+var v=document.getElementById("v"),shell=document.getElementById("shell");
+var currentVideo=null,creatorId="",creator="",shownHandle="",subsCount=0,isSubscribed=false;
+var baseViews=0,baseSec=0,storedViews=0,storedSec=0,sessionSec=0,playedSession=0,counted=false,lastCT=null;
+var keyBase="",resumePos=0,postedTs=0,verifiedSec=0;
+function myProfile(){var p=parseKey("moviee_profile")||{},u=parseKey("moviee_user")||{};return{id:String(p.id||u.id||u.creator_id||u.user_id||""),name:p.display_name||p.name||u.channel||u.full_name||u.name||"",handle:cleanHandle(p.handle||u.handle||"")}}
+function viewerIdNow(){
+var id=myProfile().id;if(id)return id;
+try{for(var k in localStorage){if(k.indexOf("auth-token")>-1){var s=JSON.parse(localStorage[k]),user=(s.currentSession||s||{}).user;if(user&&user.id)return String(user.id)}}}catch(e){}
+return"";
+}
+function isOwnVideo(){
+var viewer=viewerIdNow();
+if(viewer&&creatorId&&viewer===creatorId)return true;
+var me=myProfile();
+return !!(me.id&&creatorId&&me.id===creatorId);
+}
+function isCreatorViewer(){
+var p=parseKey("moviee_profile")||{},u=parseKey("moviee_user")||{};
+var vals=[p.role,p.account_type,p.type,u.role,u.account_type,u.type];
+for(var i=0;i<vals.length;i++){var val=String(vals[i]||"").toLowerCase();if(val==="creator"||val==="true")return true}
+var bools=[p.is_creator,p.creator,u.is_creator,u.creator];
+for(var j=0;j<bools.length;j++){if(bools[j]===true||bools[j]===1||bools[j]==="1")return true}
+return !!(u.channel||p.channel||p.channel_name);
+}
+function detectPlanFromRow(row){if(!row)return"";var f=[row.plan,row.plan_name,row.plan_type,row.tier,row.package,row.amount,row.price];for(var i=0;i<f.length;i++){var p=normalizePlan(f[i]);if(p)return p}return""}
+function loadViewerPlan(){
+var saved=normalizePlan(store.get("moviee_plan"));if(saved)viewerPlan=saved;
+var viewer=viewerIdNow();if(!isUuid(viewer))return;
+getTable("subscriptions","select=*&user_id=eq."+encodeURIComponent(viewer)+"&order=created_at.desc&limit=5").then(function(rows){(rows||[]).forEach(function(r){var p=detectPlanFromRow(r);if(p){viewerPlan=p;store.set("moviee_plan",p)}})});
+getTable("profiles","select=subscription_plan,subscription_until&id=eq."+encodeURIComponent(viewer)+"&limit=1").then(function(rows){var r=(rows||[])[0];if(r){var p2=normalizePlan(r.subscription_plan);if(p2){viewerPlan=p2;store.set("moviee_plan",p2)}}});
+}
+var isPaying=false,payingChecked=false;
+function checkPaying(){
+if(payingChecked)return Promise.resolve(isPaying);
+payingChecked=true;
+var viewer=viewerIdNow();if(!isUuid(viewer))return Promise.resolve(false);
+return getTable("subscriptions","select=status,current_period_end&user_id=eq."+encodeURIComponent(viewer)+"&order=created_at.desc&limit=5").then(function(rows){
+var now=Date.now();(rows||[]).forEach(function(s){var st=String(s.status||"").toLowerCase();var ok=!s.current_period_end||new Date(s.current_period_end).getTime()>=now;if(ok&&(st==="active"||st==="trialing"||st==="paid"||st==="succeeded"))isPaying=true});
+return isPaying;
+}).catch(function(err){logErr("subscription check failed",err);return false});
+}
+var subscriptionPromise=null,subscriptionValue=null;
+function checkSubscription(){
+if(subscriptionValue!==null)return Promise.resolve(subscriptionValue);
+if(!subscriptionPromise){
+subscriptionPromise=checkPaying().then(function(val){subscriptionValue=!!val;isPaying=subscriptionValue;return subscriptionValue}).catch(function(){subscriptionValue=false;return false});
+}
+return subscriptionPromise;
+}
+function qualifiedNow(secs){return subscriptionValue!==null?!!(subscriptionValue&&secs>=60):null}
+function loadAdSettings(){
+return getTable("ad_settings","select=plan,ad_chance&limit=20").then(function(rows){
+(rows||[]).forEach(function(r){var p=normalizePlan(r.plan)||String(r.plan||"").toLowerCase();var c=parseFloat(r.ad_chance);if(p&&isFinite(c))planAdChances[p]=Math.min(1,Math.max(0,c))});
+return planAdChances}).catch(function(){return planAdChances});
+}
+function ensureAdSettings(){if(!adSettingsPromise)adSettingsPromise=loadAdSettings();return adSettingsPromise}
+function isVideoAdUrl(u){return/\.(mp4|webm|mov)(\?|$)/i.test(String(u||""))}
+function adEligible(r){
+var now=new Date();
+if(r.start_date&&new Date(r.start_date)>now)return false;
+if(r.end_date&&new Date(r.end_date)<now)return false;
+var est=parseInt(r.estimated_views||0,10)||0,bill=parseInt(r.billable_views||0,10)||0;
+return !(est>0&&bill>=est);
+}
+function trackAd(ad,kind){
+if(!ad||!ad.id)return;
+fetch(SUPABASE_URL+"/rest/v1/rpc/ad_increment",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_ad_id:ad.id,p_kind:kind})})
+.then(function(r){if(!r.ok)logErr("ad_increment "+kind+" failed","status "+r.status)})
+.catch(function(err){logErr("ad_increment "+kind+" network error",err)});
+}
+function adLink(ad){
+var d=String((ad&&ad.destination)||"").trim();if(!d)return"";
+if(ad.dest_type==="whatsapp"){var num=d.replace(/\D/g,"");if(num.indexOf("0")===0)num="27"+num.slice(1);else if(num.length===9)num="27"+num;return num?"https://wa.me/"+num:""}
+return/^https?:\/\//i.test(d)?d:"https://"+d;
+}
+function openAdDest(){if(currentAd){trackAd(currentAd,"click");var u=adLink(currentAd);if(u)window.open(u,"_blank")}}
+function ensureAds(){
+if(adsList)return Promise.resolve(adsList);
+if(adsPromise)return adsPromise;
+adsPromise=getTable("ads","select=id,title,advertiser,campaign,video_url,format,length_sec,destination,dest_type,cta,estimated_views,billable_views,start_date,end_date&active=eq.true&order=created_at.desc&limit=50").then(function(rows){
+adsList=(rows||[]).filter(function(r){var f=String(r.format||"").toLowerCase();return r.video_url&&isVideoAdUrl(r.video_url)&&adEligible(r)&&(f==="skippable"||f==="non_skippable"||!f)});
+return adsList}).catch(function(){adsList=[];return adsList});
+return adsPromise;
+}
+function pickAdObj(){
+var list=(adsList||[]).slice();if(!list.length)return null;
+list.sort(function(a,b){return(parseInt(a.billable_views||0,10)||0)-(parseInt(b.billable_views||0,10)||0)});
+var top=list.slice(0,Math.min(3,list.length));
+return top[Math.floor(Math.random()*top.length)];
+}
+function adChanceForPlan(plan){
+if(plan&&typeof planAdChances[plan]!=="undefined")return planChancesSafe(plan);
+if(plan==="premium")return 0;if(plan==="standard")return 0.30;if(plan==="mobile")return 0.70;return 1;
+}
+function planChancesSafe(plan){return planAdChances[plan]}
+function shouldShowAd(){
+if(adPlaying||isOwnVideo())return false;
+var plan=viewerPlan||normalizePlan(store.get("moviee_plan"));
+return Math.random()<adChanceForPlan(plan);
+}
+function startAd(cb){
+adPlaying=true;adDoneCb=cb;currentAd=null;adBillableCounted=false;adEnded=false;
+document.getElementById("adOverlay").classList.add("open");
+var skipBtn=document.getElementById("skipAdBtn"),ctaBtn=document.getElementById("adCta");
+document.getElementById("adTitle").textContent="";document.getElementById("adAdv").textContent="";
+ctaBtn.style.display="none";skipBtn.style.display="";
+var left=AD_SKIP_AFTER_SEC;skipBtn.disabled=true;skipBtn.textContent="Skip in "+left;
+clearInterval(adTimer);
+adTimer=setInterval(function(){
+left-=1;
+if(left<=0){
+clearInterval(adTimer);skipBtn.disabled=false;skipBtn.textContent="Skip Ad";
+if(currentAd&&!adBillableCounted&&String(currentAd.format||"skippable").toLowerCase()!=="non_skippable"){adBillableCounted=true;trackAd(currentAd,"billable")}
+}else skipBtn.textContent="Skip in "+left;
+},1000);
+toast("Advertisement");
+ensureAds().then(function(){
+if(!adPlaying)return;
+currentAd=pickAdObj();
+var url=currentAd?currentAd.video_url:"";
+var av=document.getElementById("adVideo"),house=document.getElementById("adHouse");
+if(currentAd){
+document.getElementById("adTitle").textContent=currentAd.title||"";
+document.getElementById("adAdv").textContent=currentAd.advertiser||currentAd.campaign||"";
+if(adLink(currentAd)){ctaBtn.textContent=currentAd.cta||"Learn more";ctaBtn.style.display=""}
+if(String(currentAd.format||"").toLowerCase()==="non_skippable"){
+clearInterval(adTimer);skipBtn.style.display="none";
+if(!adBillableCounted){adBillableCounted=true;trackAd(currentAd,"billable")}
+}else trackAd(currentAd,"impression");
+}
+if(url&&isVideoAdUrl(url)){
+house.classList.remove("show");av.style.display="block";
+if(av.src!==url)av.src=url;
+var pr=av.play();if(pr&&pr.catch)pr.catch(function(){});
+}else{av.style.display="none";house.classList.add("show");currentAd=null;skipBtn.style.display=""}
+});
+}
+function finishAd(){
+if(!adPlaying)return;
+adPlaying=false;clearInterval(adTimer);
+var av=document.getElementById("adVideo");try{av.pause()}catch(e){}
+if(currentAd){
+if(adEnded){trackAd(currentAd,"completed");if(!adBillableCounted){adBillableCounted=true;trackAd(currentAd,"billable")}}
+else if(String(currentAd.format||"").toLowerCase()!=="non_skippable")trackAd(currentAd,"skipped");
+}
+document.getElementById("adOverlay").classList.remove("open");
+document.getElementById("skipAdBtn").style.display="";document.getElementById("adCta").style.display="none";
+currentAd=null;adBillableCounted=false;adEnded=false;
+var cb=adDoneCb;adDoneCb=null;if(cb)cb();
+}
+var sessionUuid="",seqNum=0,sessionCreated=false,sessionCreatePromise=null,eventQueue=[];
+var dbViewId=null,dbViewRecorded=false,dbWatchSent=0,lastProgressSave=0,lastHeartbeat=0;
+var watchFinalized=false,pendingRecordBody=null;
+function currentVidUuid(){
+var vid=currentVideo?(vidId(currentVideo)||videoId):videoId;
+return isUuid(vid)?String(vid):null;
+}
+function canSession(){
+var vid=currentVidUuid(),viewer=viewerIdNow();
+return !!(vid&&isUuid(creatorId)&&viewer!==creatorId);
+}
+function enqueueOp(op){
+try{
+var q=JSON.parse(store.get('moviee_watch_queue')||'[]');
+q.push(op);
+store.set('moviee_watch_queue',JSON.stringify(q.slice(-30)));
+}catch(e){logErr("queue save failed",e)}
+}
+function removeOp(kind,key){
+if(!key)return;
+try{
+var q=JSON.parse(store.get('moviee_watch_queue')||'[]');
+q=q.filter(function(o){return !(o.kind===kind&&JSON.stringify(o.body||{}).indexOf(key)>-1)});
+store.set('moviee_watch_queue',JSON.stringify(q));
+}catch(e){}
+}
+function sendRpc(name,body,keepalive,attempt){
+attempt=attempt||0;
+return fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',keepalive:!!keepalive,headers:headers(),body:JSON.stringify(body)})
+.then(function(r){
+if(r.ok)return r.json().catch(function(){return null});
+return r.text().then(function(t){
+logErr('RPC '+name+' failed','status '+r.status+' '+t);
+if((r.status>=500||r.status===429)&&attempt<2&&!keepalive){
+return wait(600*(attempt+1)).then(function(){return sendRpc(name,body,keepalive,attempt+1)});
+}
+throw new Error(name+' '+r.status+': '+t);
+});
+})
+.catch(function(err){
+if(err&&err.message&&err.message.indexOf('record_video_view')===0)throw err;
+if(err&&err.message&&err.message.indexOf('update_video_watch')===0)throw err;
+if(err&&err.message&&err.message.indexOf('set_follower')===0)throw err;
+if(err&&err.message&&err.message.indexOf('start_playback_session')===0)throw err;
+if(err&&err.message&&err.message.indexOf('record_heartbeat')===0)throw err;
+logErr('RPC '+name+' network error',err);
+if(attempt<2&&!keepalive){
+return wait(600*(attempt+1)).then(function(){return sendRpc(name,body,keepalive,attempt+1)});
+}
+throw err;
+});
+}
+function flushPendingQueue(){
+var q=[];
+try{q=JSON.parse(store.get('moviee_watch_queue')||'[]')}catch(e){}
+if(!q.length)return;
+q.forEach(function(op){
+var name=op.kind==='record'?'record_video_view':'update_video_watch';
+sendRpc(name,op.body,false).then(function(){
+removeOp(op.kind,op.body.p_session_id||op.body.p_view_id||'');
+}).catch(function(){});
+});
+}
+window.addEventListener('online',flushPendingQueue);
+function sendHeartbeatRpc(evt){
+return sendRpc('record_heartbeat',{p_session_id:evt.session_id,p_sequence:evt.sequence_number,p_position:evt.playback_position_seconds,p_seconds:evt.seconds,p_finalize:!!evt.finalize},!!evt.finalize)
+.catch(function(err){logErr('heartbeat failed',err&&err.message);return false});
+}
+function flushEventQueue(){
+while(eventQueue.length){
+sendHeartbeatRpc(eventQueue.shift());
+}
+}
+function queueEvent(finalize){
+if(!canSession())return;
+seqNum+=1;
+var evt={
+session_id:sessionUuid,
+sequence_number:seqNum,
+playback_position_seconds:Math.round(v.currentTime||0),
+seconds:Math.floor(verifiedSec||0),
+finalize:!!finalize
+};
+if(sessionCreated){
+sendHeartbeatRpc(evt);
+}else{
+eventQueue.push(evt);
+if(eventQueue.length>50)eventQueue.shift();
+if(finalize&&sessionCreatePromise){
+sessionCreatePromise.then(function(ok){if(ok)flushEventQueue()});
+}
+}
+}
+function ensureSession(){
+if(sessionCreated)return Promise.resolve(true);
+if(sessionCreatePromise)return sessionCreatePromise;
+if(!canSession())return Promise.resolve(false);
+if(!sessionUuid)sessionUuid=makeUuid();
+sessionCreatePromise=sendRpc('start_playback_session',{
+p_session_id:sessionUuid,
+p_video_id:currentVidUuid(),
+p_viewer_id:uuidOrNull(viewerIdNow()),
+p_device_id:getDeviceId()
+},false).then(function(){
+sessionCreated=true;
+flushEventQueue();
+return true;
+}).catch(function(err){
+logErr('session create failed',err&&err.message);
+sessionCreatePromise=null;
+return false;
+});
+return sessionCreatePromise;
+}
+function recordViewOnce(){
+if(dbViewRecorded||isOwnVideo())return;
+dbViewRecorded=true;
+var vid=currentVidUuid();
+if(!vid)return;
+if(!sessionUuid)sessionUuid=makeUuid();
+checkSubscription();
+var body={
+p_video_id:vid,
+p_creator_id:uuidOrNull(creatorId),
+p_viewer_id:uuidOrNull(viewerIdNow()),
+p_device_id:getDeviceId(),
+p_session_id:sessionUuid,
+p_seconds:Math.floor(verifiedSec||5),
+p_qualified:false
+};
+pendingRecordBody=body;
+enqueueOp({kind:'record',body:body,ts:Date.now()});
+sendRpc('record_video_view',body,false).then(function(data){
+if(typeof data==="string")dbViewId=data;
+else if(data&&data.id)dbViewId=data.id;
+else if(Array.isArray(data)&&data[0])dbViewId=(typeof data[0]==="string"?data[0]:data[0].id);
+removeOp('record',sessionUuid);
+if(dbViewId){
+if(storedViews>0)storedViews-=1;
+baseViews+=1;
+dbWatchSent=Math.floor(verifiedSec||5);
+lastProgressSave=Date.now();
+updateStats();
+saveProgress(false);
+}
+}).catch(function(err){logErr('view record queued for retry',err&&err.message)});
+}
+function sendWatchUpdate(secs,qualified,finalize){
+var body={p_view_id:dbViewId,p_seconds:secs,p_qualified:!!qualified};
+enqueueOp({kind:'update',body:body,ts:Date.now()});
+sendRpc('update_video_watch',body,!!finalize).then(function(){
+removeOp('update',dbViewId);
+}).catch(function(err){logErr('watch update queued for retry',err&&err.message)});
+}
+function saveProgress(finalize){
+if(isOwnVideo())return;
+var secs=Math.floor(verifiedSec||0);
+if(finalize){
+if(watchFinalized)return;
+watchFinalized=true;
+}
+if(!dbViewId){
+if(dbViewRecorded&&pendingRecordBody){
+pendingRecordBody.p_seconds=Math.max(parseInt(pendingRecordBody.p_seconds||0,10)||0,secs,5);
+enqueueOp({kind:'record',body:pendingRecordBody,ts:Date.now()});
+}
+return;
+}
+if(secs<dbWatchSent)secs=dbWatchSent;
+var shouldSend=finalize||secs>dbWatchSent;
+if(secs>dbWatchSent)dbWatchSent=secs;
+if(!shouldSend)return;
+var knownQ=qualifiedNow(secs);
+if(knownQ!==null){
+sendWatchUpdate(secs,knownQ,finalize);
+}else{
+sendWatchUpdate(secs,false,finalize);
+checkSubscription().then(function(paying){
+if(paying&&secs>=60)sendWatchUpdate(secs,true,finalize);
+});
+}
+}
+function resetRecording(){
+verifiedSec=0;sessionUuid=makeUuid();seqNum=0;
+sessionCreated=false;sessionCreatePromise=null;eventQueue=[];
+dbViewId=null;dbViewRecorded=false;dbWatchSent=0;lastProgressSave=0;lastHeartbeat=0;
+watchFinalized=false;pendingRecordBody=null;
+isPaying=false;payingChecked=false;subscriptionPromise=null;subscriptionValue=null;
+sessionSec=0;playedSession=0;counted=false;lastCT=null;
+adChecked=false;adPlaying=false;
+}
+function collectLocalVideos(){
+var out=[],seen={};
+function push(item){
+if(!item||typeof item!=="object")return;
+var src=vidSrc(item),title=String(item.title||"").trim();
+if(!title&&!src)return;
+var key=vidId(item)||src||title;
+if(!key||seen[key])return;
+seen[key]=true;out.push(item);
+}
+function scan(val){
+if(Array.isArray(val)){val.forEach(push);return}
+if(val&&typeof val==="object"){if(Array.isArray(val.videos))val.videos.forEach(push);push(val)}
+}
+try{
+for(var i=0;i<localStorage.length;i++){
+var k=localStorage.key(i);if(!k)continue;
+if(k.indexOf("video")<0&&k.indexOf("upload")<0&&k.indexOf("content")<0&&k.indexOf("moviee_")!==0)continue;
+var raw=store.get(k);if(!raw||raw.length>2000000)continue;
+try{scan(JSON.parse(raw))}catch(e){}
+}
+}catch(e){}
+return out;
+}
+function findMatch(list){
+if(!list||!list.length)return null;
+var i,x;
+if(videoId){for(i=0;i<list.length;i++){x=list[i];if(vidId(x)===String(videoId))return x}}
+if(paramSrc){for(i=0;i<list.length;i++){x=list[i];if(vidSrc(x)===paramSrc)return x}}
+if(paramTitle){for(i=0;i<list.length;i++){x=list[i];if(String(x.title||"")===paramTitle)return x}}
+return null;
+}
+function storedCounts(srcUrl,idArg){
+var chosen=null;
+if(isUuid(idArg))chosen=String(idArg);
+else if(isUuid(videoId))chosen=String(videoId);
+var base=chosen?("moviee_"+encodeURIComponent(chosen)):("moviee_"+encodeURIComponent(srcUrl||"video"));
+var views=parseInt(store.get(base+"_views")||"0",10)||0;
+var sec=parseInt(store.get(base+"_sec")||"0",10)||0;
+return{views:views,sec:sec,base:base};
+}
+function historyPos(){
+var hist=parseKey("moviee_watch_history");
+if(Array.isArray(hist)){
+for(var i=hist.length-1;i>=0;i--){
+var h=hist[i],hid=String(h.id||h.video_id||"");
+if(hid&&(hid===String(videoId)||hid===String(paramSrc)))return parseFloat(h.position||h.progress||h.t||0)||0;
+}
+}
+return 0;
+}
+function saveHistory(){
+if(!currentVideo||!v.duration)return;
+var ident=String(vidId(currentVideo)||videoId||vidSrc(currentVideo)||paramSrc||"");if(!ident)return;
+var hist=parseKey("moviee_watch_history");if(!Array.isArray(hist))hist=[];
+var found=false;
+hist.forEach(function(h){if(String(h.id||h.video_id||"")===ident){h.position=v.currentTime;h.duration=v.duration;h.ts=Date.now();found=true}});
+if(!found)hist.push({id:ident,position:v.currentTime,duration:v.duration,ts:Date.now()});
+hist.sort(function(a,b){return(b.ts||0)-(a.ts||0)});
+store.set("moviee_watch_history",JSON.stringify(hist.slice(0,100)));
+}
+function updateStats(){
+var totalViews=baseViews+storedViews;
+var totalHours=(baseSec+storedSec+sessionSec)/3600;
+var text=totalViews.toLocaleString("en-ZA")+" views • "+totalHours.toFixed(2)+" watch hours";
+document.getElementById("statsLine").textContent=text;
+document.getElementById("creatorStats").textContent=text;
+}
+function renderSubs(){
+document.getElementById("creatorSubs").textContent=fmtCount(subsCount)+" follower"+(subsCount===1?"":"s");
+var b=document.getElementById("subBtn");
+var plus='<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1z"></path><path d="M19.5 4v6M16.5 7h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"></path></svg>';
+var check='<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1z"></path><path d="M16 10l2 2 4-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>';
+b.innerHTML=isSubscribed?(check+'<span>Following</span>'):(plus+'<span>Follow</span>');
+b.classList.toggle("subscribed",isSubscribed);
+}
+function renderBookmark(saved){
+var btn=document.getElementById("bookmarkBtn");
+btn.classList.toggle("on",saved);
+var svg=document.getElementById("bookmarkIcon");
+if(svg)svg.setAttribute("fill",saved?"currentColor":"none");
+document.getElementById("bookmarkLabel").textContent=saved?"Saved to Watchlist":"Save to Watchlist";
+}
+function renderPosted(){
+var has=!!postedTs;
+document.getElementById("postedWrap").style.display=has?"":"none";
+document.getElementById("postedLine").textContent=has?("Posted "+timeAgoFromTs(postedTs)):"";
+}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(function(){t.style.display="none"},2500)}
+function normCat(s){return String(s||"").trim().toLowerCase().replace(/s$/,"")}
+function showInfoBlocks(){
+document.getElementById("metaLine").style.display="";
+document.getElementById("actionsRow").style.display="";
+document.getElementById("creatorBox").style.display="";
+document.getElementById("desc").style.display="";
+}
+function paintCreator(){
+document.getElementById("creatorName").textContent=creator||"Creator";
+document.getElementById("handleLine").textContent="@"+(shownHandle||"creator");
+document.getElementById("avatar").textContent=(creator||shownHandle||"C").charAt(0).toUpperCase();
+document.getElementById("tipCreatorName").textContent="@"+(shownHandle||"creator");
+}
+function paintProfileFallback(){
+var me=myProfile();
+if(!creator)creator=me.name;
+if(!shownHandle)shownHandle=me.handle;
+paintCreator();
+}
+function applyVideo(vid){
+currentVideo=vid;resetRecording();showInfoBlocks();
+var srcUrl=vidSrc(vid)||paramSrc||"";
+var titleText=vid.title||paramTitle||"Untitled video";
+creatorId=String(vid.creator_id||vid.creatorId||"");
+creator=vid.creator_name||vid.channel_name||vid.creator||params.get("creator")||"";
+shownHandle=cleanHandle(vid.handle||vid.username||params.get("handle")||"");
+postedTs=vid.created_at?new Date(vid.created_at).getTime():(vid.createdAt||vid.ts||0);
+if(params.get("posted")){var pd=new Date(params.get("posted"));if(!isNaN(pd))postedTs=pd.getTime()}
+document.getElementById("title").textContent=titleText;
+document.title=titleText+" - Moviee";
+document.getElementById("desc").textContent=vid.description||vid.desc||params.get("desc")||"No description for this video yet.";
+if(srcUrl){v.src=srcUrl;v.load()}else{document.getElementById("timeLabel").textContent="No video file"}
+var poster=vid.thumbnail_url||vid.thumbnail||"";
+if(poster)v.poster=poster;
+var sc=storedCounts(srcUrl,vidId(vid)||videoId);
+keyBase=sc.base;storedViews=sc.views;storedSec=sc.sec;
+if(isOwnVideo()){storedViews=0;storedSec=0}
+baseViews=Math.max(0,parseInt(vid.views||vid.view_count||0,10)||0);
+baseSec=Math.max(0,parseFloat(vid.watch_seconds||0)||0);
+if(!baseSec&&vid.watch_hours)baseSec=parseFloat(vid.watch_hours)*3600;
+var ident=String(vidId(vid)||videoId||srcUrl||"");
+var wl=parseKey("moviee_watchlist");if(!Array.isArray(wl))wl=[];
+var saved=wl.some(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x)===ident});
+renderBookmark(saved);
+var mySubs=parseKey("moviee_subscriptions");if(!Array.isArray(mySubs))mySubs=[];
+isSubscribed=creatorId?mySubs.some(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x)===creatorId}):false;
+resumePos=parseFloat(params.get("t")||0)||historyPos()||0;
+paintProfileFallback();renderPosted();setInterval(renderPosted,20000);
+updateStats();renderSubs();
+checkSubscription();loadViewerPlan();ensureAdSettings();ensureAds();loadCreatorProfile();loadDbCounts();loadRecommended();
+}
+function loadCreatorProfile(){
+var me=myProfile();
+if(!creatorId||String(me.id||"")===creatorId)paintProfileFallback();
+if(!creatorId)return;
+getTable("profiles","select=*&id=eq."+encodeURIComponent(creatorId)+"&limit=1").then(function(rows){
+var p=(rows||[])[0];if(!p)return;
+creator=p.display_name||p.channel_name||p.full_name||p.name||creator;
+if(!shownHandle)shownHandle=cleanHandle(p.display_name||"");
+paintCreator();renderSubs();
+});
+}
+function loadDbCounts(){
+var vidKey=currentVideo&&(vidId(currentVideo)||videoId);
+var viewer=viewerIdNow();
+var promises=[];
+if(vidKey)promises.push(getTable("video_stats","select=total_views,total_seconds,watch_hours&video_id=eq."+encodeURIComponent(vidKey)+"&limit=1"));
+else promises.push(Promise.resolve([]));
+if(creatorId)promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000"));
+else promises.push(Promise.resolve([]));
+if(creatorId&&isUuid(viewer))promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&viewer_id=eq."+encodeURIComponent(viewer)+"&limit=1"));
+else promises.push(Promise.resolve([]));
+Promise.all(promises).then(function(r){
+var st=(r[0]||[])[0];
+if(st){
+var tv=parseInt(st.total_views||0,10)||0;
+var ts=parseFloat(st.total_seconds||0)||0;
+if(tv>baseViews)baseViews=tv;
+if(ts>baseSec)baseSec=ts;
+updateStats();
+}
+if(r[1]&&r[1].length)subsCount=r[1].length;
+if(r[2]&&r[2].length)isSubscribed=true;
+renderSubs();
+});
+}
+function loadRecommended(){
+var recBox=document.getElementById("recBox");
+if(isCreatorViewer()){if(recBox)recBox.style.display="none";return}
+var viewer=viewerIdNow();
+if(isUuid(viewer)){
+getTable("videos","select=id&creator_id=eq."+encodeURIComponent(viewer)+"&limit=1").then(function(rows){
+if(rows&&rows.length){if(recBox)recBox.style.display="none";return}
+loadRecommendedNow();
+});
+return;
+}
+loadRecommendedNow();
+}
+function loadRecommendedNow(){
+var rb=document.getElementById("recBox");if(rb)rb.style.display="";
+getTable("videos","select=*&order=created_at.desc&limit=24").then(function(rows){
+var merged=[],seen={};
+function addList(list){(list||[]).forEach(function(x){var k=vidId(x)||vidSrc(x)||String(x.title||"");if(!k||seen[k])return;seen[k]=true;merged.push(x)})}
+addList(rows);addList(collectLocalVideos());renderRecommended(merged);
+});
+}
+function renderRecommended(list){
+var grid=document.getElementById("grid");grid.innerHTML="";
+var curId=String((currentVideo&&vidId(currentVideo))||videoId||"");
+var curSrc=(currentVideo&&vidSrc(currentVideo))||paramSrc||"";
+var curTitle=(currentVideo&&currentVideo.title)||paramTitle||"";
+var curCat=currentVideo?normCat(currentVideo.category):"";
+var filtered=list.filter(function(x){
+if(curId&&vidId(x)===curId)return false;
+var xs=vidSrc(x);
+if(curSrc&&xs===curSrc)return false;
+if(curTitle&&String(x.title||"")===curTitle&&xs===curSrc)return false;
+return true;
+});
+filtered.sort(function(a,b){
+var as=(normCat(a.category)===curCat?1000000:0)+(parseInt(a.views||a.view_count||0,10)||0);
+var bs=(normCat(b.category)===curCat?1000000:0)+(parseInt(b.views||b.view_count||0,10)||0);
+if(bs!==as)return bs-as;
+return new Date(b.created_at||b.createdAt||0)-new Date(a.created_at||a.createdAt||0);
+});
+if(!filtered.length){
+grid.innerHTML="<div class='emptyRec'><b>No recommended videos yet</b>Videos uploaded on Moviee will show here. Tap Back to Home to see all videos.</div>";
+return;
+}
+filtered.slice(0,9).forEach(function(item){
+var b=document.createElement("button");b.className="card";b.type="button";
+var thumb=item.thumbnail_url||item.thumbnail||item.poster||"";
+var vsrc=vidSrc(item);
+var ts=item.created_at?new Date(item.created_at).getTime():(item.createdAt||item.ts||0);
+var views=item.views||item.view_count||0;
+var handleText=cleanHandle(item.handle||item.username||"")||cleanHandle(item.creator_name||item.creator||"creator");
+b.innerHTML="<div class='thumb'></div><div class='pad'><strong></strong><p>@" + handleText + (ts?" • Posted "+timeAgoFromTs(ts):"") + (views?" • "+fmtCount(views)+" views":"") + "</p></div>";
+var th=b.querySelector(".thumb");
+if(thumb){var im=document.createElement("img");im.alt="";im.src=thumb;th.appendChild(im)}
+else if(vsrc){var ve=document.createElement("video");ve.muted=true;ve.playsInline=true;ve.preload="metadata";ve.src=vsrc+"#t=1";th.appendChild(ve)}
+else th.textContent="▶";
+b.querySelector("strong").textContent=item.title||"Untitled video";
+b.onclick=function(){
+var iid=vidId(item);
+location.href="player.html?id="+encodeURIComponent(iid)+(iid?"":"&src="+encodeURIComponent(vidSrc(item))+"&title="+encodeURIComponent(item.title||""));
+};
+grid.appendChild(b);
+});
+}
+function showNoVideo(){
+showInfoBlocks();currentVideo=null;
+document.getElementById("title").textContent=paramTitle||"No video selected yet";
+document.title=(paramTitle||"No video selected yet")+" - Moviee";
+document.getElementById("desc").textContent="Upload a video from Creator Dashboard, then open it from Home. It will play here with its real title, description, creator, views and watch hours.";
+document.getElementById("timeLabel").textContent="";
+postedTs=params.get("posted")?new Date(params.get("posted")).getTime()||0:0;
+baseViews=0;baseSec=0;storedViews=0;storedSec=0;keyBase="";
+subsCount=0;isSubscribed=false;
+paintProfileFallback();renderPosted();updateStats();renderSubs();renderBookmark(false);loadRecommended();
+}
+function loadVideo(){
+paintProfileFallback();
+var locals=collectLocalVideos();
+var localMatch=findMatch(locals);
+function afterDbList(dbList){
+var dbMatch=findMatch(dbList||[]);
+if(dbMatch){applyVideo(dbMatch);return}
+if(localMatch){applyVideo(localMatch);return}
+if(dbList&&dbList.length){applyVideo(dbList[0]);return}
+if(locals.length){applyVideo(locals[0]);return}
+if(paramSrc||paramTitle){applyVideo({title:paramTitle,video_url:paramSrc,creator:params.get("creator")||"",description:params.get("desc")||""});return}
+showNoVideo();
+}
+if(videoId){
+getTable("videos","select=*&id=eq."+encodeURIComponent(videoId)+"&limit=1").then(function(rows){
+var row=(rows||[])[0];
+if(row){applyVideo(row);return}
+getTable("videos","select=*&order=created_at.desc&limit=24").then(afterDbList);
+});
+return;
+}
+if(localMatch){applyVideo(localMatch);loadRecommended();return}
+getTable("videos","select=*&order=created_at.desc&limit=24").then(afterDbList);
+}
+flushPendingQueue();
+loadVideo();
+setInterval(function(){
+if(!v.paused&&!v.ended&&document.visibilityState==="visible"){
+var delta=(lastCT===null)?0:(v.currentTime-lastCT);
+if(delta>0&&delta<=3){
+sessionSec+=delta;playedSession+=delta;verifiedSec+=delta;
+if(playedSession>=5&&!counted&&!isOwnVideo()){
+counted=true;storedViews+=1;recordViewOnce();
+if(keyBase)store.set(keyBase+"_views",String(storedViews));
+}
+if(sessionSec>=5){
+var whole=Math.floor(sessionSec);sessionSec-=whole;
+if(!isOwnVideo()){storedSec+=whole;if(keyBase)store.set(keyBase+"_sec",String(storedSec))}
+}
+updateStats();
+if(dbViewId&&Date.now()-lastProgressSave>=10000){lastProgressSave=Date.now();saveProgress(false);}
+if(sessionCreated&&Date.now()-lastHeartbeat>=10000){lastHeartbeat=Date.now();queueEvent();}
+}
+}
+lastCT=v.currentTime;
+if(!v.paused&&v.duration)saveHistory();
+},1000);
+document.addEventListener("visibilitychange",function(){
+lastCT=v.currentTime;saveHistory();
+if(document.visibilityState==="hidden"){queueEvent();saveProgress(false);}
+});
+window.addEventListener("beforeunload",function(){saveHistory();queueEvent(true);saveProgress(true);});
+window.addEventListener("pagehide",function(){queueEvent(true);saveProgress(true);});
+var hideTimer=null;
+function showUI(){
+if(shell.classList.contains("locked"))return;
+shell.classList.remove("hide-ui");clearTimeout(hideTimer);
+if(!v.paused)hideTimer=setTimeout(hideUI,2500);
+}
+function hideUI(){
+if(v.paused||document.getElementById("settings").classList.contains("open"))return;
+shell.classList.add("hide-ui");clearTimeout(hideTimer);
+}
+shell.addEventListener("mousemove",showUI);
+shell.addEventListener("touchstart",showUI,{passive:true});
+v.addEventListener("click",function(){
+if(v.paused)togglePlay();
+else if(shell.classList.contains("hide-ui"))showUI();
+else hideUI();
+});
+v.addEventListener("play",function(){
+shell.classList.add("playing");
+document.getElementById("bigPlay").textContent="❚❚";
+document.getElementById("playBtn").textContent="❚❚";
+lastCT=v.currentTime;showUI();
+checkSubscription();
+ensureSession();
+});
+v.addEventListener("pause",function(){
+shell.classList.remove("playing");
+document.getElementById("bigPlay").textContent="▶";
+document.getElementById("playBtn").textContent="▶";
+clearTimeout(hideTimer);shell.classList.remove("hide-ui");saveHistory();
+queueEvent();
+saveProgress(false);
+});
+v.addEventListener("loadedmetadata",function(){
+document.getElementById("timeLabel").textContent="0:00 / "+fmtTime(v.duration);
+if(resumePos>5&&v.duration&&resumePos<v.duration-10){
+v.currentTime=resumePos;lastCT=resumePos;
+toast("Resumed from "+fmtTime(resumePos));
+}
+});
+v.addEventListener("timeupdate",function(){
+document.getElementById("timeLabel").textContent=fmtTime(v.currentTime)+" / "+fmtTime(v.duration);
+if(v.duration){
+var pct=(v.currentTime/v.duration)*100;
+var seek=document.getElementById("seek");
+seek.value=Math.round(pct*10);
+seek.style.background="linear-gradient(to right,#00dfbd "+pct+"%,#555 "+pct+"%)";
+}
+});
+document.getElementById("seek").addEventListener("input",function(){
+showUI();
+if(v.duration)v.currentTime=(this.value/1000)*v.duration;
+lastCT=v.currentTime;
+});
+v.addEventListener("ended",function(){
+shell.classList.remove("playing");
+document.getElementById("bigPlay").textContent="▶";
+document.getElementById("playBtn").textContent="▶";
+shell.classList.remove("hide-ui");saveHistory();
+queueEvent(true);
+saveProgress(true);
+if(document.getElementById("autoNext").checked)setTimeout(playNext,1200);
+});
+v.addEventListener("error",function(){if(currentVideo){toast("Video failed to load. Check your connection or the video file.");document.getElementById("timeLabel").textContent="Failed to load"}},true);
+function togglePlay(){
+if(v.paused){
+if(!adChecked){
+adChecked=true;
+ensureAdSettings().then(function(){
+if(shouldShowAd())startAd(function(){playMainVideo()});
+else playMainVideo();
+});
+return;
+}
+playMainVideo();
+}else v.pause();
+}
+function playMainVideo(){
+if(v.readyState<1){toast("Video is still loading, please wait a second");v.load()}
+var p=v.play();
+if(p&&p.catch)p.catch(function(){toast("Video could not play. Check your data connection.")});
+}
+document.getElementById("adVideo").addEventListener("ended",function(){adEnded=true;finishAd()});
+document.getElementById("adVideo").addEventListener("error",function(){
+if(adPlaying&&currentAd&&String(currentAd.format||"").toLowerCase()==="non_skippable")finishAd();
+},true);
+function skip(sec){
+showUI();
+if(!v.duration){toast("Video is still loading");return}
+var target=v.currentTime+sec;
+if(target<0)target=0;
+if(target>v.duration)target=v.duration;
+v.currentTime=target;lastCT=v.currentTime;
+}
+function seekStart(){v.currentTime=0;lastCT=0;showUI()}
+function setVol(val){v.volume=parseFloat(val);v.muted=false;document.getElementById("volBtn").textContent="🔊"}
+function toggleMute(){
+v.muted=!v.muted;
+document.getElementById("volBtn").textContent=v.muted?"🔇":"🔊";
+var vol=document.getElementById("vol");if(vol)vol.value=v.muted?0:v.volume;
+}
+function setSpeed(val){v.playbackRate=parseFloat(val);toast("Speed "+val+"x")}
+function setQuality(val){
+document.getElementById("qSet").value=val;
+document.getElementById("qBtn").textContent=(val==="auto"?"Auto":val+"p")+" ▾";
+toast(val==="auto"?"Quality Auto":val+"p selected. Available when HLS renditions exist.");
+}
+function toggleCC(){
+if(!v.textTracks||v.textTracks.length===0){toast("No subtitles for this video");return}
+var t=v.textTracks[0],show=t.mode!=="showing";
+t.mode=show?"showing":"hidden";
+document.getElementById("ccBtn").style.opacity=show?"1":".55";
+document.getElementById("ccSetBtn").textContent=show?"On":"Off";
+}
+function togglePiP(){
+if(document.pictureInPictureElement)document.exitPictureInPicture();
+else if(v.requestPictureInPicture)v.requestPictureInPicture().catch(function(){toast("Picture in picture not supported here")});
+else toast("Picture in picture not supported here");
+}
+function toggleSettings(){
+closeTipPanel();
+var s=document.getElementById("settings");
+s.classList.toggle("open");
+document.getElementById("gearBtn").classList.toggle("gear-on",s.classList.contains("open"));
+shell.classList.remove("hide-ui");clearTimeout(hideTimer);
+}
+function closeSettings(){
+document.getElementById("settings").classList.remove("open");
+document.getElementById("gearBtn").classList.remove("gear-on");
+showUI();
+}
+function lockUI(){closeSettings();closeTipPanel();shell.classList.add("locked")}
+function unlockUI(){shell.classList.remove("locked");showUI()}
+function goFullscreen(){
+if(shell.requestFullscreen)shell.requestFullscreen();
+else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+}
+function playNext(){
+var first=document.querySelector("#grid .card");
+if(first)first.click();
+else toast("No next video");
+}
+function toggleBookmark(){
+if(!currentVideo){toast("Open a video first, then save it here");return}
+var ident=String(vidId(currentVideo)||videoId||vidSrc(currentVideo)||paramSrc||"");
+if(!ident){toast("This video cannot be saved yet");return}
+var wl=parseKey("moviee_watchlist");if(!Array.isArray(wl))wl=[];
+var ids=wl.map(function(x){return String(typeof x==="object"?(x.id||x.video_id||""):x)});
+var has=ids.indexOf(ident)>-1;
+if(has){ids=ids.filter(function(x){return x!==ident});toast("Removed from Watchlist")}
+else{ids.push(ident);toast("Saved to Watchlist")}
+store.set("moviee_watchlist",JSON.stringify(ids));
+renderBookmark(!has);
+}
+function toggleSub(){
+if(!creatorId){toast("Follow will work when this video has a creator account");return}
+if(isOwnVideo()){toast("You cannot follow yourself");return}
+var mySubs=parseKey("moviee_subscriptions");if(!Array.isArray(mySubs))mySubs=[];
+var ids=mySubs.map(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x)});
+var has=ids.indexOf(creatorId)>-1;
+if(has){
+ids=ids.filter(function(x){return x!==creatorId});
+isSubscribed=false;subsCount=Math.max(0,subsCount-1);
+toast("Unfollowed @"+(shownHandle||"creator"));
+}else{
+ids.push(creatorId);
+isSubscribed=true;subsCount+=1;
+toast("Following @"+(shownHandle||"creator"));
+}
+store.set("moviee_subscriptions",JSON.stringify(ids));
+renderSubs();
+var viewer=viewerIdNow();
+if(viewer&&isUuid(viewer)&&isUuid(creatorId)){
+sendRpc('set_follower',{p_viewer_id:viewer,p_creator_id:creatorId,p_follow:isSubscribed},false).then(function(c){
+if(typeof c==="number"){subsCount=c;renderSubs()}
+}).catch(function(err){logErr('follow save failed, keeping device state',err&&err.message)});
+}
+}
+var selectedTip=50;
+function openTipPanel(){
+closeSettings();
+document.getElementById("tipCreatorName").textContent="@"+(shownHandle||"creator");
+var panel=document.getElementById("tipPanel");
+panel.classList.add("open");
+setTimeout(function(){panel.scrollIntoView({behavior:"smooth",block:"nearest"})},50);
+}
+function closeTipPanel(){document.getElementById("tipPanel").classList.remove("open")}
+function selectTipAmount(btn,amount){
+document.querySelectorAll(".amt-btn").forEach(function(b){b.classList.remove("sel")});
+btn.classList.add("sel");
+document.getElementById("tipCustom").value="";
+selectedTip=amount;
+}
+function customTipChanged(val){
+var n=parseFloat(val);
+if(!isNaN(n)&&n>0){
+document.querySelectorAll(".amt-btn").forEach(function(b){b.classList.remove("sel")});
+selectedTip=n;
+}
+}
+function recordTip(amount,reference){
+var tips=[];try{tips=JSON.parse(store.get("moviee_tips")||"[]")}catch(e){tips=[]}
+var creatorShare=Math.round(amount*TIP_CREATOR_PERCENT)/100;
+var movieeShare=Math.round((amount-creatorShare)*100)/100;
+tips.push({amount:amount,creatorShare:creatorShare,movieeShare:movieeShare,ts:Date.now(),ref:reference||"",creator:creator,handle:shownHandle,creator_id:creatorId,video_id:videoId});
+store.set("moviee_tips",JSON.stringify(tips));
+var viewer=viewerIdNow();
+if(isUuid(creatorId)){
+var totalCents=Math.round(amount*100);
+var creatorCents=Math.round(totalCents*TIP_CREATOR_PERCENT/100);
+fetch(SUPABASE_URL+"/rest/v1/creator_tips",{
+method:"POST",
+headers:Object.assign({"Prefer":"return=minimal"},headers()),
+body:JSON.stringify({
+viewer_id:isUuid(viewer)?viewer:null,
+creator_id:creatorId,
+video_id:isUuid(videoId)?videoId:null,
+amount_cents:totalCents,
+creator_share_cents:creatorCents,
+moviee_share_cents:totalCents-creatorCents,
+status:"paid",
+payment_ref:reference||""
+})
+}).then(function(r){if(!r.ok)logErr('tip save failed','status '+r.status)}).catch(function(err){logErr('tip save network error',err)});
+}
+toast("Thank you for supporting @"+shownHandle);
+closeTipPanel();
+}
+function loadPaystackScript(cb){
+if(window.Paystack||window.PaystackPop){cb();return}
+var s=document.createElement("script");s.src="https://js.paystack.co/v1/inline.js";
+s.onload=cb;s.onerror=function(){toast("Payment could not load. Check your connection.")};
+document.head.appendChild(s);
+}
+function continueTip(){
+if(!selectedTip||selectedTip<10){toast("Minimum tip is R10");return}
+if(selectedTip>5000){toast("Maximum tip is R5,000");return}
+if(!TIP_PAYSTACK_PUBLIC_KEY||!TIP_CREATOR_SUBACCOUNT){toast("Tips are not activated yet. Add Paystack key and subaccount code.");return}
+var email=window.prompt("Enter your email address for your payment receipt:","");
+if(!email||email.indexOf("@")<0){toast("Tip cancelled. Email is needed for checkout.");return}
+loadPaystackScript(function(){
+var recorded=false;
+function handleSuccess(res){if(recorded)return;recorded=true;recordTip(selectedTip,res&&res.reference?res.reference:"")}
+try{
+var pop=new window.Paystack();
+pop.newTransaction({
+key:TIP_PAYSTACK_PUBLIC_KEY,email:email,amount:Math.round(selectedTip*100),currency:"ZAR",
+subaccountCode:TIP_CREATOR_SUBACCOUNT,bearer:"account",
+onSuccess:handleSuccess,callback:handleSuccess,
+onClose:function(){if(!recorded)toast("Tip cancelled")}
+});
+}catch(e){
+var handler=window.PaystackPop.setup({
+key:TIP_PAYSTACK_PUBLIC_KEY,email:email,amount:Math.round(selectedTip*100),currency:"ZAR",
+subaccount:TIP_CREATOR_SUBACCOUNT,bearer:"account",ref:"moviee_tip_"+Date.now(),
+callback:handleSuccess,onClose:function(){if(!recorded)toast("Tip cancelled")}
+});
+handler.openIframe();
+}
+});
+}
+window.togglePlay=togglePlay;window.skip=skip;window.togglePiP=togglePiP;
+window.toggleSettings=toggleSettings;window.setQuality=setQuality;window.setSpeed=setSpeed;
+window.toggleCC=toggleCC;window.seekStart=seekStart;window.closeSettings=closeSettings;
+window.lockUI=lockUI;window.unlockUI=unlockUI;window.goFullscreen=goFullscreen;
+window.playNext=playNext;window.toggleSub=toggleSub;window.setVol=setVol;window.toggleMute=toggleMute;
+window.openTipPanel=openTipPanel;window.closeTipPanel=closeTipPanel;
+window.selectTipAmount=selectTipAmount;window.customTipChanged=customTipChanged;window.continueTip=continueTip;
+window.toggleBookmark=toggleBookmark;
+window.finishAd=finishAd;
+window.openAdDest=openAdDest;
+showUI();
+</script>
+</body>
+</html>
