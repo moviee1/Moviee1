@@ -37,10 +37,12 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 .row::-webkit-scrollbar{display:none}
 .poster{min-width:138px;cursor:pointer}
 .thumb{width:138px;height:190px;border-radius:12px;background:linear-gradient(160deg,#12325E,#0A1428);display:flex;align-items:flex-end;padding:10px;position:relative;overflow:hidden}
-.thumb span{font-size:28px}
-.play{position:absolute;top:10px;right:10px;background:var(--accent);color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb span{font-size:28px;position:relative}
+.play{position:absolute;top:10px;right:10px;background:var(--accent);color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;z-index:2}
 .poster b{display:block;font-size:13px;margin-top:8px;line-height:1.3}
 .poster small{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:14px;background:#0A1428;border:1px solid #1e2f4d;border-radius:14px;padding:16px;min-width:260px}
 .plans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}
 @media(max-width:600px){.plans{grid-template-columns:1fr}}
 .plan-mini{background:var(--card);border:1px solid #1e2f4d;border-radius:14px;padding:16px;text-align:center}
@@ -82,7 +84,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
     <h1>Watch Episodes, Podcasts, Vlogs & <span>More</span></h1>
     <p>Episodes, Reality Shows, Music Videos, Comedy & Documentaries, all in one app. Cancel anytime.</p>
     <div class="hero-btns">
-      <a class="btn-main" href="signup.html" id="heroJoin">▶ Join Now — From R35</a>
+      <a class="btn-main" href="signup.html" id="heroJoin">▶ Join Now - From R35</a>
       <a class="btn-ghost" href="pricing.html">See Plans</a>
     </div>
     <div class="welcome-back" id="welcomeBack">
@@ -100,14 +102,11 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
       <span class="chip active" data-cat="all">All</span><span class="chip" data-cat="episodes">📺 Episodes</span><span class="chip" data-cat="podcasts">🎙️ Podcasts</span><span class="chip" data-cat="music">🎵 Music Videos</span><span class="chip" data-cat="vlogs">📹 Vlogs</span><span class="chip" data-cat="reality">🎭 Reality Shows</span><span class="chip" data-cat="comedy">😂 Comedy</span><span class="chip" data-cat="documentaries">📚 Documentaries</span>
     </div>
 
-    <div class="section-title"><h2>🔥 Trending in SA — By Watch Hours</h2><a onclick="openCat('all')">See All →</a></div>
-    <div class="row">
-      <div class="poster" onclick="openCat('episodes')"><div class="thumb"><span>📺</span><div class="play">▶</div></div><b>Action Episode</b><small>120K views • 8,500h watched</small></div>
-      <div class="poster" onclick="openCat('podcasts')"><div class="thumb"><span>🎙️</span><div class="play">▶</div></div><b>Top Podcast Ep 12</b><small>45K views • 32,000h</small></div>
-      <div class="poster" onclick="openCat('reality')"><div class="thumb"><span>🎭</span><div class="play">▶</div></div><b>Reality Show SA</b><small>98K views • 18,000h</small></div>
-      <div class="poster" onclick="openCat('music')"><div class="thumb"><span>🎵</span><div class="play">▶</div></div><b>Music Video</b><small>200K views • 3 min</small></div>
-      <div class="poster" onclick="openCat('vlogs')"><div class="thumb"><span>📹</span><div class="play">▶</div></div><b>Vlog Daily</b><small>60K views • 12 min</small></div>
-    </div>
+    <div class="section-title"><h2>🆕 Fresh on Moviee</h2><a onclick="openCat('all')">See All →</a></div>
+    <div class="row" id="freshRow"><div class="empty">Loading real videos...</div></div>
+
+    <div class="section-title"><h2>🔥 Trending 1K+</h2><a onclick="openCat('trending')">See All →</a></div>
+    <div class="row" id="trendingRow"><div class="empty">Loading trending...</div></div>
 
     <div class="section-title"><h2>Choose Your Plan</h2><a href="pricing.html">Full Details →</a></div>
     <div class="plans">
@@ -118,7 +117,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
     <div class="creator-banner">
       <h3>💰 Are you a Creator?</h3>
-      <p>Upload Episodes, Podcasts, Vlogs, Music Videos — Earn by Views & Watch Hours. Get paid Weekly or Monthly.</p>
+      <p>Upload Episodes, Podcasts, Vlogs, Music Videos - Earn by Views & Watch Hours. Get paid Weekly or Monthly.</p>
       <a href="signup.html" onclick="localStorage.setItem('next_role','creator')">Become a Creator →</a>
     </div>
   </div>
@@ -134,45 +133,93 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <div class="footer">MOVIEE.co.za • Support: WhatsApp 081 263 3193 • POPIA Protected</div>
 
 <script>
-var DATA = {
-  episodes:{label:"📺 Trending Episodes",icon:"📺",items:[["Action Episode","120K views • 8,500h watched",8500],["Episode 1","110K views • 15,000h watched",15000],["Drama Episode SA","88K views • 11,200h watched",11200],["New Episode Ep 5","76K views • 9,800h watched",9800],["Episode Finale","64K views • 8,100h watched",8100],["Comedy Episode","70K views • 5,400h watched",5400]]},
-  podcasts:{label:"🎙️ Trending Podcasts",icon:"🎙️",items:[["Top Podcast Ep 12","45K views • 32,000h",32000],["Podcast Ep 11","42K views • 28,500h",28500],["SA Chat Podcast","38K views • 24,000h",24000],["Music Talk Podcast","30K views • 19,000h",19000],["Comedy Podcast","26K views • 15,500h",15500]]},
-  music:{label:"🎵 Trending Music Videos",icon:"🎵",items:[["Music Video","200K views • 3 min",3000],["New Music Video","150K views • 4 min",2500],["Live Performance","90K views • 12 min",1800]]},
-  vlogs:{label:"📹 Trending Vlogs",icon:"📹",items:[["Vlog Daily","60K views • 12 min",9000],["Day In My Life Vlog","52K views • 10 min",7500],["Travel Vlog SA","44K views • 9 min",6200],["Food Vlog","31K views • 8 min",4800]]},
-  reality:{label:"🎭 Trending Reality Shows",icon:"🎭",items:[["Reality Show SA","98K views • 18,000h",18000],["Reality Ep 8","84K views • 14,500h",14500],["Reality Finale","71K views • 12,000h",12000]]},
-  comedy:{label:"😂 Trending Comedy",icon:"😂",items:[["Stand Up Comedy SA","92K views • 9,600h watched",9600],["Comedy Skit","77K views • 7,900h watched",7900],["Comedy Show Live","58K views • 6,300h watched",6300]]},
-  documentaries:{label:"📚 Trending Documentaries",icon:"📚",items:[["SA Documentary","66K views • 10,800h watched",10800],["History Documentary","49K views • 8,400h watched",8400],["Nature Documentary","37K views • 6,700h watched",6700]]}
-};
-function allItems(){
-  var a=[];
-  for(var k in DATA){ DATA[k].items.forEach(function(x){ a.push({cat:k,icon:DATA[k].icon,title:x[0],meta:x[1],h:x[2]}); }); }
-  a.sort(function(x,y){return y.h-x.h;});
-  return a;
+var SUPABASE_URL = 'https://rgxljpmgfvhrzqkdcfoo.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t';
+var TABLE = 'contents';
+var ICONS = {episodes:'📺',podcasts:'🎙️',music:'🎵',vlogs:'📹',reality:'🎭',comedy:'😂',documentaries:'📚'};
+var LABELS = {all:'🆕 Fresh on Moviee',episodes:'📺 Episodes',podcasts:'🎙️ Podcasts',music:'🎵 Music Videos',vlogs:'📹 Vlogs',reality:'🎭 Reality Shows',comedy:'😂 Comedy',documentaries:'📚 Documentaries',trending:'🔥 Trending 1K+'};
+
+function fmt(n){ n = parseInt(n||0); if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return ''+n; }
+function iconFor(cat){ cat = (cat||'').toLowerCase(); return ICONS[cat] || '📺'; }
+function thumbFor(v){ return v.thumbnail_url || v.thumbnail || v.image_url || v.poster_url || ''; }
+
+function makeCard(v){
+  var d = document.createElement('div'); d.className = 'poster';
+  var img = thumbFor(v);
+  d.innerHTML = '<div class="thumb">' + (img ? '<img src="'+img+'" alt="">' : '<span>'+iconFor(v.category)+'</span>') + '<div class="play">▶</div></div><b></b><small>'+fmt(v.views||0)+' views</small>';
+  d.querySelector('b').textContent = v.title || 'Untitled';
+  d.onclick = function(){
+    localStorage.setItem('selected_title', v.title || '');
+    if(v.id) localStorage.setItem('selected_id', v.id);
+    var logged = localStorage.getItem('moviee_logged_in')==='true';
+    location.href = logged ? ('player.html?id='+(v.id||'')) : 'signup.html';
+  };
+  return d;
 }
-function openCat(cat){
-  var title, items;
-  if(cat==="all"){ title="🔥 Trending in SA — By Watch Hours"; items=allItems(); }
-  else{ title=DATA[cat].label; items=DATA[cat].items.map(function(x){return {icon:DATA[cat].icon,title:x[0],meta:x[1]};}); }
-  document.getElementById('catTitle').textContent=title;
-  document.getElementById('catNote').textContent=items.length+" trending now • Sorted by watch hours in SA";
-  var g=document.getElementById('catGrid'); g.innerHTML="";
-  items.forEach(function(it){
-    var d=document.createElement('div'); d.className="poster";
-    d.innerHTML='<div class="thumb"><span>'+it.icon+'</span><div class="play">▶</div></div><b>'+it.title+'</b><small>'+it.meta+'</small>';
-    d.onclick=function(){ localStorage.setItem('selected_title',it.title); location.href='signup.html'; };
-    g.appendChild(d);
-  });
+
+async function fetchRows(url){
+  var r = await fetch(url, {headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+  if(!r.ok) throw new Error('fetch failed');
+  return await r.json();
+}
+
+async function loadFresh(){
+  var row = document.getElementById('freshRow');
+  try{
+    var url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&order=created_at.desc&limit=20';
+    var rows = await fetchRows(url);
+    row.innerHTML = '';
+    if(!rows || !rows.length){ row.innerHTML = '<div class="empty">No real videos yet. Be the first creator to upload.</div>'; return; }
+    rows.forEach(function(v){ row.appendChild(makeCard(v)); });
+  }catch(e){ row.innerHTML = '<div class="empty">Could not load videos yet. Check Supabase URL and key.</div>'; }
+}
+
+async function loadTrending(){
+  var row = document.getElementById('trendingRow');
+  try{
+    var url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&views=gte.1000&order=views.desc&limit=10';
+    var rows = await fetchRows(url);
+    row.innerHTML = '';
+    if(!rows || !rows.length){ row.innerHTML = '<div class="empty">No video has reached 1,000 views yet. Watch Fresh videos to push one to Trending.</div>'; return; }
+    rows.forEach(function(v){ row.appendChild(makeCard(v)); });
+  }catch(e){ row.innerHTML = '<div class="empty">No video has reached 1,000 views yet.</div>'; }
+}
+
+async function openCat(cat){
+  var title = LABELS[cat] || '🆕 Fresh on Moviee';
+  document.getElementById('catTitle').textContent = title;
+  var g = document.getElementById('catGrid');
+  g.innerHTML = '<div class="empty">Loading...</div>';
+  document.getElementById('mainSections').style.display = 'none';
+  document.getElementById('catView').style.display = 'block';
+  window.scrollTo(0,0);
+  try{
+    var url;
+    if(cat === 'trending'){ url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&views=gte.1000&order=views.desc&limit=50'; }
+    else if(cat === 'all'){ url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&order=created_at.desc&limit=50'; }
+    else { url = SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&category=eq.' + encodeURIComponent(cat) + '&order=created_at.desc&limit=50'; }
+    var rows = await fetchRows(url);
+    g.innerHTML = '';
+    document.getElementById('catNote').textContent = (rows ? rows.length : 0) + ' real videos • Sorted by newest in SA';
+    if(!rows || !rows.length){ g.innerHTML = '<div class="empty">No real videos in this category yet.</div>'; return; }
+    rows.forEach(function(v){ g.appendChild(makeCard(v)); });
+  }catch(e){
+    g.innerHTML = '<div class="empty">Could not load videos yet. Check Supabase URL and key.</div>';
+    document.getElementById('catNote').textContent = 'Sorted by newest in SA';
+  }
   document.querySelectorAll('#chips .chip').forEach(function(c){ c.classList.toggle('active', c.dataset.cat===cat); });
-  document.getElementById('mainSections').style.display='none';
-  document.getElementById('catView').style.display='block';
-  window.scrollTo(0,0);
 }
+
 function closeCat(){
-  document.getElementById('catView').style.display='none';
-  document.getElementById('mainSections').style.display='block';
+  document.getElementById('catView').style.display = 'none';
+  document.getElementById('mainSections').style.display = 'block';
   window.scrollTo(0,0);
 }
-document.querySelectorAll('#chips .chip').forEach(function(c){ c.onclick=function(){ openCat(c.dataset.cat); }; });
+
+document.querySelectorAll('#chips .chip').forEach(function(c){ c.onclick = function(){ openCat(c.dataset.cat); }; });
+
+loadFresh();
+loadTrending();
 
 try{
   let user = JSON.parse(localStorage.getItem('moviee_user') || 'null');
