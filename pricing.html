@@ -43,7 +43,7 @@ h1 span{color:var(--accent)}
 .payTitle{color:var(--muted);font-size:13px;font-weight:700;margin-top:24px}
 .payMethods{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .payBadge{background:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;justify-content:center;min-height:42px}
-.visaLogo{color:#1A1F71;font-weight:900;font-style:italic;font-size:21px;letter-spacing:1px;line-height:1}
+.visaLogo{color:#1A1F71;font-weight:900;font-style:italic;font-size:21px;line-height:1}
 .mcLogo{position:relative;width:40px;height:24px;display:block}
 .mcLogo i{position:absolute;top:2px;width:20px;height:20px;border-radius:50%;display:block}
 .mcLogo i:last-child{left:17px;background:#F79E1B;opacity:.92}
@@ -51,6 +51,7 @@ h1 span{color:var(--accent)}
 .payBankLogo{color:#0A1428;font-weight:900;font-size:14px;line-height:1;white-space:nowrap}
 .note{color:var(--muted);font-size:12px;margin-top:14px;text-align:center}
 .footer{color:#5a6b84;font-size:12px;text-align:center;padding:18px}
+#subChecking{display:none;background:#12233F;border-bottom:1px solid #1e2f4d;color:var(--accent);font-weight:800;font-size:14px;text-align:center;padding:12px}
 </style>
 </head>
 <body>
@@ -62,6 +63,7 @@ h1 span{color:var(--accent)}
   </a>
   <a class="join" href="signup.html">Join Now</a>
 </div>
+<div id="subChecking">Checking your subscription...</div>
 
 <div class="wrap">
   <h1>Choose Your <span>Moviee</span> Plan</h1>
@@ -228,6 +230,29 @@ if(upgradeMode){
   note.innerHTML = '<b>Changing your plan?</b> You chose <b>'+p.name+' - '+amt+'</b>. Your new plan will replace your old plan on the next page. Please pay only on the next page, do not pay twice.';
   setBilling(billing);
 }
+
+(async function(){
+  var banner = document.getElementById('subChecking');
+  function hideBanner(){ if(banner) banner.style.display = 'none'; }
+  if(upgradeMode){ hideBanner(); return; }
+  const { data } = await supabaseClient.auth.getSession();
+  if(!data.session){ hideBanner(); return; }
+  if(banner) banner.style.display = 'block';
+  const userId = data.session.user.id;
+  for(let i=0; i<6; i++){
+    const { data: sub } = await supabaseClient
+      .from('subscriptions')
+      .select('status,current_period_end')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if(sub && sub.status === 'active' && new Date(sub.current_period_end) > new Date()){
+      window.location.href = 'home.html';
+      return;
+    }
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  hideBanner();
+})();
 </script>
 </body>
 </html>
