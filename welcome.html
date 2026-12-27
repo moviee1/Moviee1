@@ -100,7 +100,7 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 
   <div id="mainSections">
     <div class="chips" id="chips">
-      <span class="chip active" data-cat="all">All</span><span class="chip" data-cat="episodes">📺 Episodes</span><span class="chip" data-cat="podcasts">🎙️ Podcasts</span><span class="chip" data-cat="music">🎵 Music Videos</span><span class="chip" data-cat="vlogs">📹 Vlogs</span><span class="chip" data-cat="reality">🎭 Reality Shows</span><span class="chip" data-cat="comedy">😂 Comedy</span><span class="chip" data-cat="documentaries">📚 Documentaries</span>
+      <span class="chip active" data-cat="all">All</span><span class="chip" data-cat="episode">📺 Episodes</span><span class="chip" data-cat="podcast">🎙️ Podcasts</span><span class="chip" data-cat="music">🎵 Music Videos</span><span class="chip" data-cat="vlog">📹 Vlogs</span><span class="chip" data-cat="reality">🎭 Reality Shows</span><span class="chip" data-cat="comedy">😂 Comedy</span><span class="chip" data-cat="documentary">📚 Documentaries</span>
     </div>
 
     <div class="section-title"><h2>🆕 Fresh on Moviee</h2><a onclick="openCat('all')">See All →</a></div>
@@ -136,23 +136,42 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <script>
 var SUPABASE_URL = 'https://rgxljpmgfvhrzqkdcfoo.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t';
-var TABLES_TO_TRY = ['contents','videos','titles','video'];
-var ICONS = {episodes:'📺',podcasts:'🎙️',music:'🎵',vlogs:'📹',reality:'🎭',comedy:'😂',documentaries:'📚'};
-var LABELS = {all:'🆕 Fresh on Moviee',episodes:'📺 Episodes',podcasts:'🎙️ Podcasts',music:'🎵 Music Videos',vlogs:'📹 Vlogs',reality:'🎭 Reality Shows',comedy:'😂 Comedy',documentaries:'📚 Documentaries',trending:'🔥 Trending 1K+'};
+var TABLE = 'videos';
+var ICONS = {episode:'📺',podcast:'🎙️',music:'🎵',vlog:'📹',reality:'🎭',comedy:'😂',documentary:'📚'};
+var LABELS = {all:'🆕 Fresh on Moviee',episode:'📺 Episodes',podcast:'🎙️ Podcasts',music:'🎵 Music Videos',vlog:'📹 Vlogs',reality:'🎭 Reality Shows',comedy:'😂 Comedy',documentary:'📚 Documentaries',trending:'🔥 Trending 1K+'};
+var viewStats = {};
+var cachedRows = null;
 
 function fmt(n){ n = parseInt(n||0); if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return ''+n; }
-function iconFor(cat){ cat = (cat||'').toLowerCase(); return ICONS[cat] || '📺'; }
+function norm(s){ return String(s||'').toLowerCase().trim(); }
+function catKey(s){
+  var x = norm(s);
+  if(x==='movie'||x==='movies'||x==='series'||x==='serie'||x==='episode'||x==='episodes') return 'episode';
+  if(x==='podcast'||x==='podcasts') return 'podcast';
+  if(x==='music'||x==='music video'||x==='music videos') return 'music';
+  if(x==='vlog'||x==='vlogs') return 'vlog';
+  if(x==='reality'||x==='reality show'||x==='reality shows') return 'reality';
+  if(x==='comedy') return 'comedy';
+  if(x==='documentary'||x==='documentaries') return 'documentary';
+  if(x.slice(-1)==='s') x = x.slice(0,-1);
+  return x;
+}
+function iconFor(cat){ return ICONS[catKey(cat)] || '📺'; }
 function thumbFor(v){ return v.thumbnail_url || v.thumbnail || v.thumbnailUrl || v.image_url || v.image || v.poster_url || v.poster || ''; }
 function titleFor(v){ return v.title || v.name || 'Untitled'; }
-function catFor(v){ return (v.category || v.type || '').toLowerCase(); }
-function viewsFor(v){ var n = v.views ?? v.view_count ?? v.viewCount ?? v.watch_hours ?? v.watchHours ?? 0; return parseInt(n||0); }
+function catFor(v){ return catKey(v.category || v.type || ''); }
+function viewsFor(v){
+  var db = parseInt(v.views ?? v.view_count ?? v.viewCount ?? 0) || 0;
+  var counted = viewStats[v.id] || 0;
+  return db + counted;
+}
 function dateFor(v){ return v.created_at || v.published_at || v.createdAt || v.publishedAt || v.inserted_at || ''; }
-function isPublished(v){ if(v.published === false) return false; if(v.is_published === false) return false; if(v.status && String(v.status).toLowerCase() !== 'published') return false; return true; }
+function isPublished(v){ if(v.published === false) return false; if(v.is_published === false) return false; return true; }
 
 function makeCard(v){
   var d = document.createElement('div'); d.className = 'poster';
   var img = thumbFor(v);
-  d.innerHTML = '<div class="thumb">' + (img ? '<img src="'+img+'" alt="">' : '<span>'+iconFor(catFor(v))+'</span>') + '<div class="play">▶</div></div><b></b><small>'+fmt(viewsFor(v))+' views</small>';
+  d.innerHTML = '<div class="thumb">' + (img ? '<img src="'+img+'" alt="">' : '<span>'+iconFor(v.category)+'</span>') + '<div class="play">▶</div></div><b></b><small>'+fmt(viewsFor(v))+' views</small>';
   d.querySelector('b').textContent = titleFor(v);
   d.onclick = function(){
     localStorage.setItem('selected_title', titleFor(v));
@@ -180,31 +199,32 @@ function showError(id, retryFn){
   el.appendChild(box);
 }
 
-async function fetchTable(table){
-  var url = SUPABASE_URL + '/rest/v1/' + table + '?select=*&limit=100';
+async function fetchTable(table, limit){
+  var url = SUPABASE_URL + '/rest/v1/' + table + '?select=*&limit=' + (limit || 100);
   var r = await fetch(url, {headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+SUPABASE_ANON_KEY}});
   if(!r.ok){ var t = await r.text(); throw new Error(table + ' failed ' + r.status + ' ' + t); }
   return await r.json();
 }
 
 async function fetchAllVideos(){
-  var lastErr = null;
-  for(var i=0;i<TABLES_TO_TRY.length;i++){
-    try{
-      var rows = await fetchTable(TABLES_TO_TRY[i]);
-      console.log('Moviee: loaded from table', TABLES_TO_TRY[i], rows.length);
-      if(rows && rows.length) return rows;
-      if(i === TABLES_TO_TRY.length-1) return rows || [];
-    }catch(e){ console.error('Moviee fetch try', TABLES_TO_TRY[i], e); lastErr = e; }
-  }
-  throw lastErr || new Error('No table worked');
+  if(cachedRows) return cachedRows;
+  var rows = await fetchTable(TABLE, 100);
+  console.log('Moviee: loaded from table', TABLE, rows.length);
+  try{
+    var vv = await fetchTable('video_views', 5000);
+    viewStats = {};
+    (vv||[]).forEach(function(r){ if(r.video_id) viewStats[r.video_id] = (viewStats[r.video_id]||0) + 1; });
+    console.log('Moviee: video_views counted', vv.length);
+  }catch(e){ console.warn('Moviee: video_views not available, using videos.views only', e); viewStats = {}; }
+  cachedRows = rows || [];
+  return cachedRows;
 }
 
 async function loadFresh(){
   showLoading('freshRow');
   try{
     var rows = await fetchAllVideos();
-    rows = (rows||[]).filter(isPublished);
+    rows = (rows||[]).filter(isPublished).slice();
     rows.sort(function(a,b){ var da = dateFor(a), db = dateFor(b); if(da && db) return new Date(db) - new Date(da); return (parseInt(b.id||0) - parseInt(a.id||0)); });
     var row = document.getElementById('freshRow'); row.innerHTML = '';
     if(!rows.length){ showEmpty('freshRow','No videos available yet.'); return; }
@@ -233,9 +253,9 @@ async function openCat(cat){
   window.scrollTo(0,0);
   try{
     var rows = await fetchAllVideos();
-    rows = (rows||[]).filter(isPublished);
+    rows = (rows||[]).filter(isPublished).slice();
     if(cat === 'trending'){ rows = rows.filter(function(v){ return viewsFor(v) >= 1000; }); rows.sort(function(a,b){ return viewsFor(b)-viewsFor(a); }); }
-    else if(cat !== 'all'){ rows = rows.filter(function(v){ return catFor(v) === cat; }); rows.sort(function(a,b){ var da=dateFor(a), db=dateFor(b); if(da&&db) return new Date(db)-new Date(da); return 0; }); }
+    else if(cat !== 'all'){ rows = rows.filter(function(v){ return catFor(v) === catKey(cat); }); rows.sort(function(a,b){ var da=dateFor(a), db=dateFor(b); if(da&&db) return new Date(db)-new Date(da); return 0; }); }
     else { rows.sort(function(a,b){ var da=dateFor(a), db=dateFor(b); if(da&&db) return new Date(db)-new Date(da); return 0; }); }
     g.innerHTML = '';
     document.getElementById('catNote').textContent = rows.length + ' videos';
