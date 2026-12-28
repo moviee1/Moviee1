@@ -1234,6 +1234,35 @@ if(amt>0)saveTipRecord(amt,p.get("creator_id")||"",p.get("reference")||"");
 history.replaceState({},document.title,location.pathname+"?id="+encodeURIComponent(videoId));
 }
 })();
+(function fixBackBtn(){
+var a=null;
+var links=document.querySelectorAll("a");
+for(var i=0;i<links.length;i++){
+if((links[i].textContent||"").indexOf("Back to Home")>-1){a=links[i];break}
+}
+if(!a)return;
+a.id="backBtn";
+function upd(){
+if(isOwnVideo()){
+a.textContent="← Back to Creator";
+a.setAttribute("href","creator.html");
+}else{
+a.textContent="← Back to Home";
+a.setAttribute("href","home.html");
+}
+var logo=document.querySelector("a.logo");
+if(logo){
+if(isOwnVideo())logo.setAttribute("href","creator.html");
+else logo.setAttribute("href","home.html");
+}
+}
+upd();
+var t=setInterval(function(){
+upd();
+if(currentVideo)clearInterval(t);
+},300);
+setTimeout(function(){clearInterval(t)},8000);
+})();
 showUI();
 </script>
 </body>
