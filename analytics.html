@@ -159,7 +159,7 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 
 <section class="grid2">
 <div class="panel">
-<h2>Your Performance This Cycle</h2>
+<h2>Your Performance</h2>
 <div class="stats">
 <div class="stat"><label>Qualified Views</label><div class="statValue" id="stViews">0</div><p class="trend flat" id="trViews">No comparison yet</p></div>
 <div class="stat"><label>Watch Hours</label><div class="statValue" id="stHours">0</div><p class="trend flat" id="trHours">No comparison yet</p></div>
@@ -167,7 +167,7 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 <div class="stat"><label>Avg Watch Per View</label><div class="statValue" id="stAvg">0:00</div><p class="trend flat">Minutes : Seconds</p></div>
 <div class="stat"><label>Returning Viewers</label><div class="statValue" id="stReturn">0</div><p class="trend flat">Watched you more than once</p></div>
 <div class="stat"><label>Uploads This Cycle</label><div class="statValue" id="stUploads">0</div><p class="trend flat" id="trUploads">No comparison yet</p></div>
-<div class="stat"><label>Tips This Cycle (Your 75%)</label><div class="statValue" id="stTips">R0</div><p class="trend flat" id="trTips">No comparison yet</p></div>
+<div class="stat"><label>Tips Total (Your 75%)</label><div class="statValue" id="stTips">R0</div><p class="trend flat" id="trTips">No comparison yet</p></div>
 <div class="stat"><label>Not Qualified Views</label><div class="statValue" id="stInvalid">0</div><p class="trend" style="color:#FACC15">Under 60 seconds, not paid</p></div>
 </div>
 </div>
@@ -185,7 +185,7 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 <section class="grid2b">
 <div class="panel">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<h2>Your Videos This Cycle</h2><a href="my-content.html" style="color:var(--accent);text-decoration:none;font-size:13px;font-weight:800">View all</a>
+<h2>Your Videos</h2><a href="my-content.html" style="color:var(--accent);text-decoration:none;font-size:13px;font-weight:800">View all</a>
 </div>
 <div class="chips" id="catChips">
 <button class="chip active" data-cat="All">All</button>
@@ -195,8 +195,7 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 <button class="chip" data-cat="Music Video">Music Videos</button>
 <button class="chip" data-cat="Vlog">Vlogs</button>
 <button class="chip" data-cat="Reality Show">Reality Shows</button>
-<button class="chip" data-cat="Comedy">Comedy</button>
-<button class="chip" data-cat="Documentary">Documentaries</button>
+<button class="chip" data-cat="Comedy">Documentaries</button>
 </div>
 <div id="videoList"><div class="empty"><b>Loading your videos...</b>Fetching only your videos</div></div>
 </div>
@@ -242,7 +241,6 @@ function $(id){return document.getElementById(id)}
 function money(n){return "R"+Math.round(n||0).toLocaleString("en-ZA")}
 function money2(n){return "R"+(Math.round((n||0)*100)/100).toLocaleString("en-ZA")}
 function num(n){return Math.round(n||0).toLocaleString("en-ZA")}
-function fmtHours(sec){var h=(sec||0)/3600; return (Math.round(h*10)/10).toLocaleString("en-ZA")}
 function fmtMS(sec){sec=Math.max(0,Math.round(sec||0));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s}
 function creatorId(){
   try{
@@ -288,29 +286,14 @@ function payoutAmt(p){
   if(p.amount_cents!==undefined && p.amount_cents!==null) return (parseFloat(p.amount_cents)||0)/100;
   return parseFloat(p.amount||0)||0;
 }
-function localTipsInRange(start,end,cid){
-  var total=0;
-  try{
-    var tips=JSON.parse(localStorage.getItem("moviee_tips")||"[]");
-    if(Array.isArray(tips)){
-      tips.forEach(function(t){
-        if(cid && t.creator_id && String(t.creator_id)!==String(cid)) return;
-        var ts=t.ts||0;
-        if(ts>=start.getTime() && ts<end.getTime()) total+=parseFloat(t.creatorShare||0)||0;
-      });
-    }
-  }catch(e){}
-  return total;
-}
-function dbTipsInRange(rows,start,end){
+function dbTipsTotal(rows){
   var total=0;
   (rows||[]).forEach(function(t){
-    var d=new Date(t.created_at||t.paid_at||t.ts||0);
-    if(d>=start && d<end){
-      if(t.amount_cents!==undefined && t.amount_cents!==null) total+=((parseFloat(t.amount_cents)||0)*0.75)/100;
-      else if(t.creator_share_cents!==undefined && t.creator_share_cents!==null) total+=(parseFloat(t.creator_share_cents)||0)/100;
-      else total+=(parseFloat(t.amount||0)||0)*0.75;
-    }
+    var stt=String(t.status||"paid").toLowerCase();
+    if(stt!=="paid"&&stt!=="succeeded"&&stt!=="completed")return;
+    if(t.creator_share_cents!==undefined && t.creator_share_cents!==null) total+=(parseFloat(t.creator_share_cents)||0)/100;
+    else if(t.amount_cents!==undefined && t.amount_cents!==null) total+=((parseFloat(t.amount_cents)||0)*0.75)/100;
+    else total+=(parseFloat(t.amount||0)||0)*0.75;
   });
   return total;
 }
@@ -389,11 +372,10 @@ function renderVideos(cyc){
     var vs=videoStatsMap[String(v.id)]||{};
     var q=parseInt(vs.qualified_views||0,10)||0;
     var total=parseInt(vs.total_views||0,10)||0;
-    var qsecs=parseFloat(vs.qualified_seconds||0)||0;
     var secs=parseFloat(vs.total_seconds||0)||0;
-    var pts=(vs.points!==undefined&&vs.points!==null)?parseFloat(vs.points)||0:Math.floor(qsecs/60);
-    var avg=total?secs/total:0;
-    return {v:v,q:q,pts:pts,total:total,secs:qsecs,allSecs:secs,avg:avg};
+    var pts=parseFloat(vs.points||0)||0;
+    var avg=(vs.avg_watch_seconds!==undefined&&vs.avg_watch_seconds!==null)?parseFloat(vs.avg_watch_seconds)||0:(total?secs/total:0);
+    return {v:v,q:q,pts:pts,total:total,allSecs:secs,avg:avg};
   });
   rows.sort(function(a,b){return b.pts-a.pts});
   if(!rows.length){box.innerHTML="<div class='empty'><b>No videos yet in this category</b>Upload a video and live views will appear here. Only your videos load here.</div>";return}
@@ -430,19 +412,20 @@ function loadLive(){
   var vidsP=getTable("videos","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=100");
   var profP=getTable("profiles","select=*&id=eq."+encodeURIComponent(cid)+"&limit=1");
   var earnP=getTable("creator_earnings","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=period_start.desc&limit=200");
-  var payP=getTable("creator_payouts","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=20");
+  var payP=getTable("creator_payouts","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=10000");
   var subsP=getTable("subscriptions","select=*&order=created_at.desc&limit=1000");
   var revP=getTable("payments","select=*&order=created_at.desc&limit=1000");
   var catsP=getTable("categories","select=*&limit=100");
-  var statsP=getTable("creator_stats","select=*&limit=10000");
-  var vstatsP=getTable("video_stats","select=*&limit=10000");
-  var tipsP=getTable("creator_tips","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
+  var statsP=getTable("creator_stats","select=*&creator_id=eq."+encodeURIComponent(cid)+"&limit=1");
+  var vstatsP=getTable("video_stats","select=*&creator_id=eq."+encodeURIComponent(cid)+"&limit=10000");
+  var tipsP=getTable("creator_tips","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=10000");
   var adsP=getTable("ads","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=100");
-  var mySubsP=getTable("creator_subscriptions","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
+  var mySubsP=getTable("creator_subscriptions","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=10000");
+  var poolP=getTable("v_creator_pool_cycle","select=*&creator_id=eq."+encodeURIComponent(cid)+"&limit=1");
 
-  Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,statsP,vstatsP,tipsP,adsP,mySubsP]).then(function(r){
+  Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,statsP,vstatsP,tipsP,adsP,mySubsP,poolP]).then(function(r){
     myVideos=r[0]||[];
-    var stats=(r[7]||[]).filter(function(x){return String(x.creator_id)===String(cid)})[0]||{};
+    var stats=(r[7]||[])[0]||{};
     videoStatsMap={};
     (r[8]||[]).forEach(function(x){ videoStatsMap[String(x.video_id||"")]=x; });
     var cyc=cycleFromVideos(myVideos);
@@ -468,41 +451,35 @@ function loadLive(){
       var totalViews=parseInt(st.total_views||0,10)||0;
       var qSecs=parseFloat(st.qualified_seconds||0)||0;
       var totalSecs=parseFloat(st.total_seconds||0)||0;
-      var points=(st.points!==undefined&&st.points!==null)?parseFloat(st.points)||0:Math.floor(qSecs/60);
+      var wh=parseFloat(st.watch_hours);
+      if(isNaN(wh))wh=totalSecs/3600;
 
       var mySubs=rr[11]||[];
       var uploadsThis=myVideos.filter(function(v){var t=firstUploadDate(v);return t>=cyc.start&&t<cyc.end}).length;
       var returning=parseInt(st.returning_viewers||0,10)||0;
 
-      var dbTips=rr[9]||[];
-      var tipsThis=dbTips.length ? dbTipsInRange(dbTips,cyc.start,cyc.end) : localTipsInRange(cyc.start,cyc.end,cid);
+      var tipsAll=dbTipsTotal(rr[9]||[]);
 
-      var badStatus={failed:1,cancelled:1,canceled:1,refunded:1,pending:1,chargeback:1,expired:1};
-      var eligible=(rr[5]||[]).filter(function(x){
-        if(badStatus[String(x.status||"").toLowerCase()]) return false;
-        var t=new Date(x.paid_at||x.created_at); return t>=cyc.start&&t<cyc.end;
-      }).reduce(function(a,x){return a+(parseFloat(x.amount_cents)||0)/100},0);
-      var poolEst=eligible*0.60;
-      var totalPoints=(rr[7]||[]).reduce(function(a,x){return a+((x.points!==undefined&&x.points!==null)?parseFloat(x.points)||0:Math.floor((parseFloat(x.qualified_seconds)||0)/60))},0);
+      var poolRow=(rr[12]||[])[0]||{};
+      var eligible=(parseFloat(poolRow.eligible_revenue_cents||0)||0)/100;
+      var poolEst=(parseFloat(poolRow.creator_pool_cents||0)||0)/100;
+      var cyclePoints=parseInt(poolRow.eligible_points||0,10)||0;
+      var totalPoints=parseInt(poolRow.total_points||0,10)||0;
       var rateUse=totalPoints>0?poolEst/totalPoints:0;
-      var estSubs=points*rateUse;
-
-      var payoutsEarly=rr[3]||[];
-      var paidNow=payoutsEarly.filter(function(p){return String(p.status||"").toLowerCase()==="paid"}).reduce(function(a,p){return a+payoutAmt(p)},0);
-      var requestedEarly=payoutsEarly.filter(function(p){var s=String(p.status||"").toLowerCase();return s==="requested"||s==="pending"||s==="processing"}).reduce(function(a,p){return a+payoutAmt(p)},0);
-      var pendingVerif=requestedEarly;
-      var confirmedGross=estSubs+tipsThis;
-      var paidCentsSum=paidNow;
+      var estSubs=(parseFloat(poolRow.creator_pool_earnings_cents||0)||0)/100;
+      var points=cyclePoints;
 
       var payouts=rr[3]||[];
+      var paidCentsSum=payouts.filter(function(p){var s=String(p.status||"").toLowerCase();return s==="paid"||s==="completed"}).reduce(function(a,p){return a+payoutAmt(p)},0);
       var requestedPending=payouts.filter(function(p){
         var st2=String(p.status||"").toLowerCase();
         return st2==="requested"||st2==="pending"||st2==="processing";
       }).reduce(function(a,p){return a+payoutAmt(p)},0);
+      var pendingVerif=requestedPending;
+      var confirmedGross=estSubs+tipsAll;
       availableNow=Math.max(0,confirmedGross-paidCentsSum-requestedPending);
 
-      var sharePct=0;
-      if(poolEst>0 && estSubs>0) sharePct=Math.min(100,estSubs/poolEst*100);
+      var sharePct=totalPoints>0?Math.min(100,cyclePoints/totalPoints*100):0;
       $("myPoints").textContent=num(points);
       $("pointsLine").textContent=num(points)+" points • "+(Math.round(sharePct*10)/10)+"% share";
       if($("sharePct")) $("sharePct").textContent=Math.round(sharePct)+"%";
@@ -512,29 +489,29 @@ function loadLive(){
       $("ringFg").style.strokeDashoffset=251-(251*sharePct/100);
 
       $("stViews").textContent=num(qViews);
-      $("stHours").textContent=fmtHours(totalSecs);
+      $("stHours").textContent=(Math.round(wh*10)/10).toLocaleString("en-ZA");
       $("stSubs").textContent=num(mySubs.length);
       $("stAvg").textContent=fmtMS(qViews?qSecs/qViews:0);
       $("stReturn").textContent=num(returning);
       $("stUploads").textContent=num(uploadsThis);
-      $("stTips").textContent=money(tipsThis);
+      $("stTips").textContent=money(tipsAll);
       $("stInvalid").textContent=num(Math.max(0,totalViews-qViews));
       ["trViews","trHours","trSubs","trUploads","trTips"].forEach(function(id){
         var el=$(id); if(el){el.textContent="All time total";el.className="trend flat";}
       });
 
-      var estTotal=estSubs+tipsThis;
+      var estTotal=estSubs+tipsAll;
       $("earnMoney").textContent=money2(estTotal);
       $("poolText").textContent="from "+money2(poolEst)+" Creator Pool this cycle";
       $("availMoney").textContent=money2(availableNow);
-      $("availNote").textContent="Pending verification: "+money2(pendingVerif)+" • Confirmed: "+money2(Math.max(0,confirmedGross-paidCentsSum))+" • Paid: "+money2(paidCentsSum);
+      $("availNote").textContent="Pending verification: "+money2(pendingVerif)+" • Confirmed: "+money2(availableNow)+" • Paid: "+money2(paidCentsSum);
       $("bdEligible").textContent=money2(eligible);
       $("bdPool").textContent=money2(poolEst);
       $("bdYour").textContent=money2(estSubs);
       $("bdMoviee").textContent=money2(Math.max(0,eligible-poolEst));
-      $("bdTips").textContent=money2(tipsThis);
+      $("bdTips").textContent=money2(tipsAll);
       $("bdTotal").textContent=money2(estTotal);
-      $("bdNote").textContent="Estimated this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after Day 30 calculation and verification.";
+      $("bdNote").textContent="Estimated this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsAll)+" tips total (your 75% share) = "+money2(estTotal)+". Confirmed only after Day 30 calculation and verification.";
 
       var wb=$("withdrawBtn"), wn=$("withdrawNote");
       if(availableNow>=MIN_PAYOUT){
@@ -561,10 +538,13 @@ function loadLive(){
       }
 
       if(cyc.started){
-        $("progressBar").style.width=(cyc.day/30*100)+"%";
-        $("daysLeft").textContent=(30-cyc.day)+" days remaining • Day "+cyc.day+" of 30";
-        $("payoutLine").textContent="Next calculation: "+cyc.end.toLocaleDateString("en-ZA");
-        $("cycleLine").textContent="Cycle: "+cyc.start.toLocaleDateString("en-ZA")+" to "+cyc.end.toLocaleDateString("en-ZA")+" • Started "+cyc.first.toLocaleDateString("en-ZA");
+        var vStart=poolRow.cycle_start?new Date(poolRow.cycle_start):cyc.start;
+        var vEnd=poolRow.cycle_end?new Date(poolRow.cycle_end):cyc.end;
+        var dayNum=Math.min(30,Math.max(1,Math.floor((Date.now()-vStart.getTime())/86400000)+1));
+        $("progressBar").style.width=(dayNum/30*100)+"%";
+        $("daysLeft").textContent=(30-dayNum)+" days remaining • Day "+dayNum+" of 30";
+        $("payoutLine").textContent="Next calculation: "+vEnd.toLocaleDateString("en-ZA");
+        $("cycleLine").textContent="Cycle: "+vStart.toLocaleDateString("en-ZA")+" to "+vEnd.toLocaleDateString("en-ZA")+" • Started "+cyc.first.toLocaleDateString("en-ZA");
       } else {
         $("progressBar").style.width="0%";
         $("daysLeft").textContent="Upload your first video to start Day 1";
