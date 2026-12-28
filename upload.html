@@ -44,17 +44,8 @@ textarea{min-height:90px;resize:vertical}
 .radio-row{display:flex;gap:10px;margin-top:6px}
 .radio-card{flex:1;border:1px solid #1e2f4d;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:14px;font-weight:800;background:#060D1A}
 .radio-card.active{border:2px solid var(--accent);color:var(--accent)}
-#thumbPreview{display:none;width:100%;border-radius:10px;margin-top:6px;background:#000}
-.thumb-btn{background:none;border:1px solid var(--accent);color:var(--accent);font-weight:800;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:13px;width:100%;margin-top:8px}
-.thumb-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
-.thumb-note span{color:var(--accent);font-weight:700}
 .btn{display:block;width:100%;background:var(--accent);color:#000;font-weight:900;padding:16px;border-radius:12px;border:0;font-size:16px;cursor:pointer}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #16233d;font-size:14px}
-.switch{width:52px;height:28px;border-radius:20px;background:#16233d;border:0;cursor:pointer;position:relative;flex-shrink:0}
-.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
-.switch.on{background:var(--accent)}
-.switch.on:after{left:27px;background:#000}
 .note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
 .hidden{display:none}
 </style>
@@ -77,7 +68,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="upload-box" id="dropZone">
       <div class="icon">⬆️</div>
       <b>Select video to upload</b>
-      <p>MP4, MOV, WebM • Movies, Podcasts, Vlogs, Music Videos<br>On phone this opens your Gallery / Photos</p>
+      <p>MP4, MOV, WebM • Episodes, Podcasts, Vlogs, Music Videos<br>On phone this opens your Gallery / Photos</p>
       <button type="button" class="select-btn" onclick="document.getElementById('videoInput').click()">📁 SELECT VIDEO FROM GALLERY</button>
       <div class="or">or drag &amp; drop video here on laptop</div>
     </div>
@@ -104,32 +95,16 @@ textarea{min-height:90px;resize:vertical}
 
     <label>Category</label>
     <select id="category">
-      <option>Movie</option><option>Podcast</option><option>Vlog</option>
-      <option>Series</option><option>Reality Shows</option><option>Music Video</option>
+      <option>Episodes</option><option>Podcast</option><option>Vlog</option>
+      <option>Reality Shows</option><option>Music Video</option>
       <option>Comedy</option><option>Documentaries</option>
     </select>
-
-    <label><b>Thumbnail picture</b> — optional</label>
-    <button type="button" class="thumb-btn" onclick="document.getElementById('thumbInput').click()">🖼️ Upload Thumbnail Picture (Optional)</button>
-    <input type="file" id="thumbInput" accept="image/*" style="display:none" onchange="selectCustomThumb(event)">
-    <div class="thumb-note" id="thumbNote">No picture? <span>We will use auto picture from your video.</span></div>
-    <button type="button" class="thumb-btn hidden" id="removeThumbBtn" onclick="removeCustomThumb()">Remove My Picture — Use Auto Picture</button>
-    <img id="thumbPreview" alt="Video thumbnail preview">
 
     <label>Who can watch?</label>
     <div class="radio-row">
       <div class="radio-card active" id="visPublic" onclick="setVis('Public')">🌍<br>Public</div>
       <div class="radio-card" id="visPrivate" onclick="setVis('Private')">🔒<br>Private</div>
       <div class="radio-card" id="visUnlisted" onclick="setVis('Unlisted')">🔗<br>Unlisted</div>
-    </div>
-
-    <div class="toggle-row" style="margin-top:14px">
-      <span>💰 Earn from Ads<br><small style="color:#B0B8C5">Show ads to R35 viewers, earn per watch hour</small></span>
-      <button type="button" class="switch on" id="earnSwitch" onclick="this.classList.toggle('on')"></button>
-    </div>
-    <div class="toggle-row">
-      <span>👨‍👩‍👧 Made for Kids?</span>
-      <button type="button" class="switch" id="kidsSwitch" onclick="this.classList.toggle('on')"></button>
     </div>
 
     <div class="progress-wrap" id="progressWrap">
@@ -151,7 +126,7 @@ let visibility = 'Public';
 let videoDuration = 0;
 let thumbnailBlob = null;
 let thumbCaptured = false;
-let customThumbFile = null;
+let thumbTries = 0;
 let thumbContentType = 'image/jpeg';
 let thumbExt = 'jpg';
 
@@ -172,7 +147,6 @@ function creatorIdNow(){
 }
 function captureThumbnail(v){
   if(thumbCaptured) return;
-  if(customThumbFile) return;
   try{
     if(!v.videoWidth || !v.videoHeight) return;
     var canvas = document.createElement('canvas');
@@ -181,48 +155,28 @@ function captureThumbnail(v){
     canvas.width = w; canvas.height = h;
     var ctx = canvas.getContext('2d');
     ctx.drawImage(v, 0, 0, w, h);
+    var dark = false;
+    try{
+      var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      var sum = 0, cnt = 0;
+      for(var i = 0; i < data.length; i += 400){ sum += data[i] + data[i+1] + data[i+2]; cnt++; }
+      if(cnt && (sum / cnt) < 36) dark = true;
+    }catch(e){ dark = false; }
+    if(dark && thumbTries < 3 && videoDuration > 4){
+      thumbTries++;
+      try{ v.currentTime = Math.min(videoDuration - 1, v.currentTime + videoDuration * 0.15); }catch(e){}
+      return;
+    }
     if(canvas.toBlob){
       canvas.toBlob(function(blob){
         if(!blob) return;
-        if(customThumbFile) return;
         thumbnailBlob = blob;
         thumbContentType = 'image/jpeg';
         thumbExt = 'jpg';
         thumbCaptured = true;
-        var img = document.getElementById('thumbPreview');
-        img.src = URL.createObjectURL(blob);
-        img.style.display = 'block';
       }, 'image/jpeg', 0.82);
     }
   }catch(e){}
-}
-function selectCustomThumb(e){
-  var f = e.target.files && e.target.files[0];
-  if(!f) return;
-  if(!f.type || f.type.indexOf('image/') !== 0){ alert('Please pick a picture file.'); return; }
-  customThumbFile = f;
-  thumbnailBlob = f;
-  thumbCaptured = true;
-  thumbContentType = f.type || 'image/jpeg';
-  thumbExt = thumbContentType === 'image/png' ? 'png' : (thumbContentType === 'image/webp' ? 'webp' : 'jpg');
-  var img = document.getElementById('thumbPreview');
-  img.src = URL.createObjectURL(f);
-  img.style.display = 'block';
-  document.getElementById('removeThumbBtn').classList.remove('hidden');
-  document.getElementById('thumbNote').innerHTML = '<span>Your picture will be used.</span> Viewers will see this picture.';
-}
-function removeCustomThumb(){
-  customThumbFile = null;
-  thumbnailBlob = null;
-  thumbCaptured = false;
-  thumbContentType = 'image/jpeg';
-  thumbExt = 'jpg';
-  var ti = document.getElementById('thumbInput'); if(ti) ti.value = '';
-  document.getElementById('removeThumbBtn').classList.add('hidden');
-  document.getElementById('thumbNote').innerHTML = 'No picture? <span>We will use auto picture from your video.</span>';
-  document.getElementById('thumbPreview').style.display = 'none';
-  var v = document.getElementById('preview');
-  if(v && v.src){ try{ v.currentTime = Math.min(1, (videoDuration || 1) * 0.1); }catch(err){} }
 }
 function selectVideo(e){
   let file = e.target.files[0];
@@ -230,13 +184,9 @@ function selectVideo(e){
   selectedFile = file;
   thumbnailBlob = null;
   thumbCaptured = false;
-  customThumbFile = null;
+  thumbTries = 0;
   thumbContentType = 'image/jpeg';
   thumbExt = 'jpg';
-  var ti = document.getElementById('thumbInput'); if(ti) ti.value = '';
-  var rb = document.getElementById('removeThumbBtn'); if(rb) rb.classList.add('hidden');
-  var tn = document.getElementById('thumbNote'); if(tn) tn.innerHTML = 'No picture? <span>We will use auto picture from your video.</span>';
-  document.getElementById('thumbPreview').style.display = 'none';
   let videoURL = URL.createObjectURL(file);
   let v = document.getElementById('preview');
   v.src = videoURL; v.style.display = 'block';
@@ -249,7 +199,7 @@ function selectVideo(e){
     document.getElementById('fileInfo').style.display = 'block';
     document.getElementById('fileInfo').innerHTML = '<b>' + file.name + '</b><br>' + sizeMB + ' MB • ' + mins + ':' + (secs<10?'0':'') + secs + ' • Ready to publish';
     try{
-      var t = Math.min(1, (videoDuration||1) * 0.1);
+      var t = videoDuration > 10 ? Math.min(Math.max(videoDuration * 0.1, 2), videoDuration * 0.3) : videoDuration * 0.4;
       v.currentTime = t;
     }catch(err){}
   };
@@ -326,6 +276,17 @@ async function findCategoryId(name){
   }catch(e){}
   return null;
 }
+async function insertVideoRow(row){
+  var res = await fetch(SUPABASE_URL + '/rest/v1/videos', {
+    method:'POST',
+    headers: sbHeaders({'Content-Type':'application/json','Prefer':'return=representation'}),
+    body: JSON.stringify(row)
+  });
+  var data = await res.json().catch(function(){ return {}; });
+  var msg = '';
+  if(!res.ok) msg = data.message || data.msg || data.error || data.hint || ('Save failed: ' + res.status);
+  return {ok: res.ok, status: res.status, data: data, msg: msg};
+}
 async function publishVideo(){
   let title = document.getElementById('title').value.trim();
   if(!title){ alert('Please write a Title first. Viewers need a name to see.'); return; }
@@ -351,7 +312,7 @@ async function publishVideo(){
 
     var thumbUrl = '';
     if(thumbnailBlob){
-      setProgress(92, customThumbFile ? 'Saving your thumbnail picture...' : 'Saving thumbnail...');
+      setProgress(92, 'Saving thumbnail...');
       var thumbPath = cid + '/' + stamp + '-thumb.' + thumbExt;
       await uploadToStorage(thumbPath, thumbnailBlob, thumbContentType || 'image/jpeg', null, 'thumbnails');
       thumbUrl = SUPABASE_URL + '/storage/v1/object/public/thumbnails/' + thumbPath;
@@ -364,6 +325,7 @@ async function publishVideo(){
       title: title,
       description: document.getElementById('desc').value.trim(),
       video_url: videoUrl,
+      category: catName,
       duration_seconds: Math.round(videoDuration || 0),
       status: visibility === 'Public' ? 'published' : visibility.toLowerCase()
     };
@@ -371,16 +333,17 @@ async function publishVideo(){
     var catId = await findCategoryId(catName);
     if(catId) row.category_id = catId;
 
-    var res = await fetch(SUPABASE_URL + '/rest/v1/videos', {
-      method:'POST',
-      headers: sbHeaders({'Content-Type':'application/json','Prefer':'return=representation'}),
-      body: JSON.stringify(row)
-    });
-    var data = await res.json().catch(function(){ return {}; });
-    if(!res.ok){
-      var msg = data.message || data.msg || data.error || ('Save failed: ' + res.status);
-      throw new Error(msg);
+    var out = await insertVideoRow(row);
+    if(!out.ok && /category/i.test(out.msg)){
+      delete row.category;
+      out = await insertVideoRow(row);
     }
+    if(!out.ok && /category/i.test(out.msg)){
+      delete row.category_id;
+      out = await insertVideoRow(row);
+    }
+    if(!out.ok){ throw new Error(out.msg); }
+    var data = out.data;
     var inserted = (data && data[0]) ? data[0] : row;
     setProgress(100, 'Done 100%');
 
@@ -394,6 +357,7 @@ async function publishVideo(){
         desc: row.description,
         description: row.description,
         category: catName,
+        category_id: catId || '',
         video_url: videoUrl,
         thumbnail_url: thumbUrl,
         creator_id: cid,
