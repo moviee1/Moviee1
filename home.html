@@ -232,7 +232,7 @@ function $(id){return document.getElementById(id)}
 function headers(){return{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
 function getTable(t,q){return fetch(SUPABASE_URL+"/rest/v1/"+t+"?"+q,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
 function norm(s){return String(s||"").trim().toLowerCase()}
-function catKey(s){var x=norm(s);if(x==="movie"||x==="movies"||x==="series"||x==="episode"||x==="episodes")return "episode";if(x.slice(-1)==="s")x=x.slice(0,-1);if(x==="movie"||x==="serie"||x==="episode")return "episode";return x}
+function catKey(s){var x=norm(s);if(x==="movie"||x==="movies"||x==="series"||x==="episode"||x==="episodes")return "episode";if(x.slice(-3)==="ies")x=x.slice(0,-3)+"y";else if(x.slice(-1)==="s")x=x.slice(0,-1);if(x==="movie"||x==="serie"||x==="episode")return "episode";return x}
 function catMatch(a,b){return catKey(a)===catKey(b)}
 function labelFor(v){for(var i=0;i<CATS.length;i++){if(catMatch(v,CATS[i].v))return CATS[i].l}return v||"Video"}
 function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
