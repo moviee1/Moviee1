@@ -100,16 +100,16 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <div class="stat"><b id="statEarnings">R0</b><small>Estimated Earnings</small></div>
 </div>
 <div class="big-card">
-<div class="big-card-head"><h2>Available Balance</h2><span class="pill">Confirmed</span></div>
+<div class="big-card-head"><h2>Available Balance</h2><span class="pill" id="eligPill">Checking</span></div>
 <div class="avail-amount" id="availBalance">R0</div>
-<p class="tip-note">Confirmed money ready for withdrawal. This is not Estimated Earnings. Estimated money becomes Available only after month end validation and admin approval.</p>
+<p class="tip-note">You can withdraw when you reach R200 and 30 days have passed since your first upload.</p>
 <div class="avail-break">
 <div class="stat"><b id="availPending">R0</b><small>Pending</small></div>
-<div class="stat"><b id="availApproved">R0</b><small>Approved</small></div>
+<div class="stat"><b id="availEarned">R0</b><small>Total Earned</small></div>
 <div class="stat"><b id="availPaid">R0</b><small>Paid Out</small></div>
 </div>
-<button class="withdraw-btn" id="withdrawBtn" disabled>No confirmed balance yet</button>
-<p class="tip-note" id="availNote" style="margin-top:10px">No confirmed balance yet. Your button will activate when admin approves your earnings.</p>
+<button class="withdraw-btn" id="withdrawBtn" disabled>Checking</button>
+<p class="tip-note" id="availNote" style="margin-top:10px">Checking your balance and your 30 days.</p>
 </div>
 <div class="big-card">
 <div class="big-card-head"><h2>Tips</h2><span class="pill">Private</span></div>
@@ -141,6 +141,8 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <script>
 var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+var MIN_WITHDRAW=200;
+var WAIT_DAYS=30;
 var store={
 get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
 set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -224,50 +226,69 @@ if(monthCount>0)document.getElementById('tipNote').textContent=monthCount+(month
 }).catch(function(){renderLocalTipsFallback()});
 }
 var availableNow=0;
-function renderAvailable(pending,approved,paid){
-availableNow=approved||0;
+var canWithdrawNow=false;
+function fmtDate(d){
+try{return d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d.toDateString()}
+}
+function renderAvailable(totalEarned,requested,paid,available,firstDateStr){
+availableNow=Math.max(0,available||0);
+canWithdrawNow=false;
 document.getElementById('availBalance').textContent=money(availableNow);
-document.getElementById('availPending').textContent=money(pending||0);
-document.getElementById('availApproved').textContent=money(approved||0);
+document.getElementById('availPending').textContent=money(requested||0);
+document.getElementById('availEarned').textContent=money(totalEarned||0);
 document.getElementById('availPaid').textContent=money(paid||0);
 var btn=document.getElementById('withdrawBtn');
 var note=document.getElementById('availNote');
-if(availableNow>0){
+var pill=document.getElementById('eligPill');
+var firstDate=firstDateStr?new Date(firstDateStr):null;
+if(!firstDate||isNaN(firstDate)){
+btn.disabled=true;
+btn.textContent='Upload a video to start';
+pill.textContent='Not started';
+note.textContent='Your 30 days start on your first upload date. Upload your first video to start counting.';
+return;
+}
+var now=new Date();
+var days=Math.floor((now-firstDate)/86400000);
+var eligibleDate=new Date(firstDate.getTime()+WAIT_DAYS*86400000);
+if(days<WAIT_DAYS){
+var left=WAIT_DAYS-days;
+btn.disabled=true;
+btn.textContent='Withdraw after 30 days';
+pill.textContent=left+(left===1?' day left':' days left');
+note.textContent='First upload: '+fmtDate(firstDate)+'. You can withdraw from '+fmtDate(eligibleDate)+' if your balance is R200 or more. Available now: '+money(availableNow)+'.';
+return;
+}
+if(availableNow<MIN_WITHDRAW){
+var need=MIN_WITHDRAW-availableNow;
+btn.disabled=true;
+btn.textContent='Reach R200 to withdraw';
+pill.textContent='Need '+money(need);
+note.textContent='Your 30 days are done. You need '+money(need)+' more to reach the R200 minimum. Available now: '+money(availableNow)+'.';
+return;
+}
+canWithdrawNow=true;
 btn.disabled=false;
 btn.textContent='Withdraw '+money(availableNow);
-note.textContent='This money is confirmed and approved. Tap Withdraw to request payout to your bank.';
-}else{
-btn.disabled=true;
-btn.textContent='No confirmed balance yet';
-note.textContent='No confirmed balance yet. Your button will activate when admin approves your earnings.';
-}
-}
-function loadAvailable(cid){
-if(!cid){renderAvailable(0,0,0);return}
-getTable('creator_earnings','select=*&creator_id=eq.'+encodeURIComponent(cid)+'&limit=100').then(function(rows){
-var pending=0,approved=0,paid=0;
-(rows||[]).forEach(function(x){
-var amt=parseFloat(x.approved_amount||x.estimated_amount||x.amount||x.earnings||0)||0;
-var st=String(x.status||'pending').toLowerCase();
-if(st==='approved'||st==='confirmed'||st==='available')approved+=amt;
-else if(st==='paid')paid+=amt;
-else pending+=amt;
-});
-renderAvailable(pending,approved,paid);
-});
+pill.textContent='Ready';
+note.textContent='You reached R200 and 30 days have passed since '+fmtDate(firstDate)+'. Tap Withdraw to request payout to your bank.';
 }
 document.getElementById('withdrawBtn').addEventListener('click',function(){
+var btn=this;
+if(!canWithdrawNow)return;
 var amt=availableNow;
-if(amt<=0)return;
-if(!confirm('Withdraw '+money(amt)+'? Moviee will verify first, then pay to your bank after approval.'))return;
+if(amt<MIN_WITHDRAW){alert('Minimum withdrawal is R200.');return}
+if(!confirm('Withdraw '+money(amt)+'? This amount will move to Pending and cannot be withdrawn again.'))return;
+btn.disabled=true;
+btn.textContent='Requesting';
 fetch(SUPABASE_URL+'/rest/v1/creator_payouts',{
 method:'POST',
 headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
 body:JSON.stringify({creator_id:creatorId(),amount:amt,status:'requested',payout_type:'available_balance'})
 }).then(function(r){
-alert(r.ok?'Withdrawal requested. Moviee will verify and approve it.':'Payouts table is not ready yet, request was not saved.');
-loadAvailable(creatorId());
-}).catch(function(){alert('No connection. Try again.')});
+alert(r.ok?'Withdrawal requested. It is now Pending.':'Payouts table is not ready yet, request was not saved.');
+loadDashboard();
+}).catch(function(){alert('No connection. Try again.');loadDashboard()});
 });
 function renderContent(videos,byVideo){
 var box=document.getElementById('contentList');
@@ -308,21 +329,41 @@ document.getElementById('statHours').textContent='0h';
 document.getElementById('statEarnings').textContent='R0';
 document.getElementById('perfText').textContent='Log in as a creator to see your views from the player.';
 renderLocalTipsFallback();
-renderAvailable(0,0,0);
+renderAvailable(0,0,0,0,null);
 return;
 }
 var statsPromise=getTable('creator_stats','select=total_views,total_seconds,watch_hours,points&creator_id=eq.'+encodeURIComponent(cid)+'&limit=1');
 var videoStatsPromise=getTable('video_stats','select=video_id,total_views,total_seconds&limit=10000');
 var videosPromise=getTable('videos','select=id,title,views,created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=created_at.desc&limit=100');
-Promise.all([statsPromise,videoStatsPromise,videosPromise]).then(function(r){
+var firstPromise=getTable('videos','select=created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=created_at.asc&limit=1');
+var ledgerPromise=getTable('creator_earnings','select=status,estimated_amount,approved_amount,amount,earnings&creator_id=eq.'+encodeURIComponent(cid)+'&limit=10000');
+var payoutsPromise=getTable('creator_payouts','select=amount,status&creator_id=eq.'+encodeURIComponent(cid)+'&limit=10000');
+Promise.all([statsPromise,videoStatsPromise,videosPromise,firstPromise,ledgerPromise,payoutsPromise]).then(function(r){
 var st=(r[0]||[])[0]||{};
 var videos=r[2]||[];
+var firstRow=(r[3]||[])[0]||null;
+var firstDateStr=firstRow?firstRow.created_at:null;
 var totalViews=parseInt(st.total_views||0,10)||0;
 var totalSec=parseFloat(st.total_seconds||0)||0;
-var earnings=(totalViews/1000)*4;
+var viewsEarnings=(totalViews/1000)*4;
+var ledgerTotal=0;
+(r[4]||[]).forEach(function(x){
+var amt=parseFloat(x.estimated_amount||x.approved_amount||x.amount||x.earnings||0)||0;
+ledgerTotal+=amt;
+});
+var totalEarned=ledgerTotal>0?ledgerTotal:viewsEarnings;
+var requested=0,paid=0;
+(r[5]||[]).forEach(function(x){
+var amt=parseFloat(x.amount||0)||0;
+var stt=String(x.status||'requested').toLowerCase();
+if(stt==='paid'||stt==='completed')paid+=amt;
+else if(stt==='failed'||stt==='rejected'||stt==='cancelled')return;
+else requested+=amt;
+});
+var available=Math.max(0,totalEarned-paid-requested);
 document.getElementById('statViews').textContent=totalViews.toLocaleString('en-ZA');
 document.getElementById('statHours').textContent=((Math.round((totalSec/3600)*100))/100)+'h';
-document.getElementById('statEarnings').textContent=money(earnings);
+document.getElementById('statEarnings').textContent=money(totalEarned);
 if(totalViews>0){
 document.getElementById('perfText').textContent=totalViews.toLocaleString('en-ZA')+' views and '+((totalSec/3600).toFixed(2))+' watch hours in total.';
 }else{
@@ -333,9 +374,9 @@ var byVideo={};
 byVideo[String(x.video_id||'')]={views:parseInt(x.total_views||0,10)||0,sec:parseFloat(x.total_seconds||0)||0};
 });
 renderContent(videos,byVideo);
+renderAvailable(totalEarned,requested,paid,available,firstDateStr);
 });
 loadTips(cid);
-loadAvailable(cid);
 }
 loadDashboard();
 setInterval(loadDashboard,20000);
