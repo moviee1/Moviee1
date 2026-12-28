@@ -14,8 +14,8 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 .logo svg{height:38px;width:38px;display:block}
 .back{margin-left:auto;background:var(--accent);color:#000;text-decoration:none;font-weight:900;padding:11px 16px;border-radius:20px;font-size:14px;white-space:nowrap}
 .wrap{max-width:1100px;margin:0 auto;padding:14px 16px 30px;width:100%}
-.shell{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid #1c304a;aspect-ratio:16/9;width:100%}
-.shell:fullscreen{aspect-ratio:auto;border-radius:0}
+.shell{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid #1c304a;aspect-ratio:16/9;width:100%;margin:0 auto}
+.shell:fullscreen{width:100% !important;height:100%;max-height:none;border-radius:0}
 .shell video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
 .topbar-in{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:flex-end;align-items:center;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
 .top-icons{display:flex;gap:8px}
@@ -715,7 +715,7 @@ currentVideo=vid;resetRecording();showInfoBlocks();
 var srcUrl=vidSrc(vid)||paramSrc||"";
 var titleText=vid.title||paramTitle||"Untitled video";
 creatorId=String(vid.creator_id||vid.creatorId||"");
-creator=vid.creator_name||vid.channel_name||vid.creator||params.get("creator")||"";
+creator=vid.channel_name||vid.creator||params.get("creator")||"";
 shownHandle=cleanHandle(vid.handle||vid.username||params.get("handle")||"");
 postedTs=vid.created_at?new Date(vid.created_at).getTime():(vid.createdAt||vid.ts||0);
 if(params.get("posted")){var pd=new Date(params.get("posted"));if(!isNaN(pd))postedTs=pd.getTime()}
@@ -756,15 +756,9 @@ paintCreator();renderSubs();
 function loadDbCounts(){
 var vidKey=currentVideo&&(vidId(currentVideo)||videoId);
 var viewer=viewerIdNow();
-var promises=[];
-if(vidKey)promises.push(getTable("video_stats","select=total_views,total_seconds,watch_hours&video_id=eq."+encodeURIComponent(vidKey)+"&limit=1"));
-else promises.push(Promise.resolve([]));
-if(creatorId)promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000"));
-else promises.push(Promise.resolve([]));
-if(creatorId&&isUuid(viewer))promises.push(getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&viewer_id=eq."+encodeURIComponent(viewer)+"&limit=1"));
-else promises.push(Promise.resolve([]));
-Promise.all(promises).then(function(r){
-var st=(r[0]||[])[0];
+var statsPromise=vidKey?getTable("video_stats","select=total_views,total_seconds,watch_hours&video_id=eq."+encodeURIComponent(vidKey)+"&limit=1"):Promise.resolve([]);
+statsPromise.then(function(rows){
+var st=(rows||[])[0];
 if(st){
 var tv=parseInt(st.total_views||0,10)||0;
 var ts=parseFloat(st.total_seconds||0)||0;
@@ -772,10 +766,15 @@ if(tv>baseViews)baseViews=tv;
 if(ts>baseSec)baseSec=ts;
 updateStats();
 }
-if(r[1]&&r[1].length)subsCount=r[1].length;
-if(r[2]&&r[2].length)isSubscribed=true;
-renderSubs();
 });
+if(!creatorId||!isUuid(creatorId))return;
+sendRpc('get_follow_info',{p_creator_id:creatorId,p_viewer_id:uuidOrNull(viewer)},false).then(function(info){
+if(info){
+subsCount=parseInt(info.count||0,10)||0;
+isSubscribed=!!info.is_following;
+renderSubs();
+}
+}).catch(function(err){logErr('get_follow_info failed',err&&err.message)});
 }
 function loadRecommended(){
 var recBox=document.getElementById("recBox");
@@ -939,6 +938,7 @@ queueEvent();
 saveProgress(false);
 });
 v.addEventListener("loadedmetadata",function(){
+fitShell();
 document.getElementById("timeLabel").textContent="0:00 / "+fmtTime(v.duration);
 if(resumePos>5&&v.duration&&resumePos<v.duration-10){
 v.currentTime=resumePos;lastCT=resumePos;
@@ -969,6 +969,14 @@ saveProgress(true);
 if(document.getElementById("autoNext").checked)setTimeout(playNext,1200);
 });
 v.addEventListener("error",function(){if(currentVideo){toast("Video failed to load. Check your connection or the video file.");document.getElementById("timeLabel").textContent="Failed to load"}},true);
+function fitShell(){
+if(!v.videoWidth||!v.videoHeight)return;
+var r=v.videoWidth/v.videoHeight;
+shell.style.aspectRatio=v.videoWidth+" / "+v.videoHeight;
+if(r<1){shell.style.width="min(100%, calc(78vh * "+r+"))"}
+else{shell.style.width="100%"}
+}
+document.addEventListener("fullscreenchange",function(){setTimeout(fitShell,100)});
 function togglePlay(){
 if(v.paused){
 if(!adChecked){
@@ -1062,26 +1070,32 @@ renderBookmark(!has);
 function toggleSub(){
 if(!creatorId){toast("Follow will work when this video has a creator account");return}
 if(isOwnVideo()){toast("You cannot follow yourself");return}
+var viewer=viewerIdNow();
+if(!viewer||!isUuid(viewer)){toast("Log in to follow this creator");window.location.href="signup.html";return}
+if(!isUuid(creatorId)){toast("Creator account is not ready to follow yet");return}
+var willFollow=!isSubscribed;
+if(!willFollow){
+if(!confirm("Unfollow @"+(shownHandle||"creator")+"?"))return;
+}
+var btn=document.getElementById("subBtn");btn.disabled=true;
+sendRpc('set_follower',{p_viewer_id:viewer,p_creator_id:creatorId,p_follow:willFollow},false).then(function(c){
+btn.disabled=false;
+isSubscribed=willFollow;
 var mySubs=parseKey("moviee_subscriptions");if(!Array.isArray(mySubs))mySubs=[];
 var ids=mySubs.map(function(x){return String(typeof x==="object"?(x.creator_id||x.id||""):x)});
-var has=ids.indexOf(creatorId)>-1;
-if(has){
-ids=ids.filter(function(x){return x!==creatorId});
-isSubscribed=false;subsCount=Math.max(0,subsCount-1);
-toast("Unfollowed @"+(shownHandle||"creator"));
-}else{
-ids.push(creatorId);
-isSubscribed=true;subsCount+=1;
-toast("Following @"+(shownHandle||"creator"));
-}
+if(willFollow){if(ids.indexOf(creatorId)<0)ids.push(creatorId)}
+else{ids=ids.filter(function(x){return x!==creatorId})}
 store.set("moviee_subscriptions",JSON.stringify(ids));
-renderSubs();
-var viewer=viewerIdNow();
-if(viewer&&isUuid(viewer)&&isUuid(creatorId)){
-sendRpc('set_follower',{p_viewer_id:viewer,p_creator_id:creatorId,p_follow:isSubscribed},false).then(function(c){
 if(typeof c==="number"){subsCount=c;renderSubs()}
-}).catch(function(err){logErr('follow save failed, keeping device state',err&&err.message)});
+else{
+return getTable("creator_subscriptions","select=id&creator_id=eq."+encodeURIComponent(creatorId)+"&limit=10000").then(function(rows){subsCount=(rows||[]).length;renderSubs()});
 }
+toast(willFollow?"Following @"+(shownHandle||"creator"):"Unfollowed @"+(shownHandle||"creator"));
+}).catch(function(err){
+btn.disabled=false;
+logErr('follow save failed',err&&err.message);
+toast("Follow could not save. Check connection and try again.");
+});
 }
 var selectedTip=50;
 function openTipPanel(){
@@ -1141,7 +1155,6 @@ document.head.appendChild(s);
 }
 function continueTip(){
 if(!selectedTip||selectedTip<10){toast("Minimum tip is R10");return}
-if(selectedTip>5000){toast("Maximum tip is R5,000");return}
 if(!TIP_PAYSTACK_PUBLIC_KEY||!TIP_CREATOR_SUBACCOUNT){toast("Tips are not activated yet. Add Paystack key and subaccount code.");return}
 var email=window.prompt("Enter your email address for your payment receipt:","");
 if(!email||email.indexOf("@")<0){toast("Tip cancelled. Email is needed for checkout.");return}
@@ -1176,6 +1189,51 @@ window.selectTipAmount=selectTipAmount;window.customTipChanged=customTipChanged;
 window.toggleBookmark=toggleBookmark;
 window.finishAd=finishAd;
 window.openAdDest=openAdDest;
+function getAccessToken(){
+try{
+for(var k in localStorage){
+if(k.indexOf("auth-token")>-1){
+var s=JSON.parse(localStorage[k]);
+var sess=s.currentSession||s;
+if(sess&&sess.access_token)return sess.access_token;
+}
+}
+}catch(e){}
+return "";
+}
+function saveTipRecord(amount,creatorIdParam,reference){
+var totalCents=Math.round(amount*100);
+var creatorCents=Math.round(totalCents*TIP_CREATOR_PERCENT/100);
+var viewer=viewerIdNow();
+var cid=creatorIdParam||creatorId;
+fetch(SUPABASE_URL+"/rest/v1/creator_tips",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},headers()),body:JSON.stringify({viewer_id:isUuid(viewer)?viewer:null,creator_id:isUuid(cid)?cid:null,video_id:isUuid(videoId)?videoId:null,amount_cents:totalCents,creator_share_cents:creatorCents,moviee_share_cents:totalCents-creatorCents,status:"paid",payment_ref:reference||""})}).catch(function(){});
+toast("Thank you for supporting @"+shownHandle);
+closeTipPanel();
+}
+function recordTip(amount,reference){saveTipRecord(amount,creatorId,reference);}
+async function continueTip(){
+if(!selectedTip||selectedTip<10){alert("Minimum tip is R10");return;}
+if(selectedTip>5000){alert("Maximum tip is R5,000");return;}
+var token=getAccessToken();
+if(!token){window.location.href="signup.html";return;}
+var btn=document.querySelector(".tip-continue");
+if(btn)btn.textContent="Opening Paystack...";
+try{
+var res=await fetch(SUPABASE_URL+"/functions/v1/paystack-create-tip",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({amount:selectedTip,creatorId:creatorId,videoId:videoId})});
+var result=await res.json();
+if(result.authorization_url){window.location.href=result.authorization_url;}
+else{alert("Paystack error: "+(result.error||"Please try again"));if(btn)btn.textContent="Continue to payment";}
+}catch(e){alert("Error opening Paystack. Please try again.");if(btn)btn.textContent="Continue to payment";}
+}
+window.continueTip=continueTip;
+(function checkTipReturn(){
+var p=new URLSearchParams(location.search);
+if(p.get("payment")==="tip-success"){
+var amt=parseFloat(p.get("amount")||"0");
+if(amt>0)saveTipRecord(amt,p.get("creator_id")||"",p.get("reference")||"");
+history.replaceState({},document.title,location.pathname+"?id="+encodeURIComponent(videoId));
+}
+})();
 showUI();
 </script>
 </body>
