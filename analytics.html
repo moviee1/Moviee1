@@ -163,7 +163,7 @@ td{padding:11px 6px;border-bottom:1px solid var(--line)}
 <div class="stats">
 <div class="stat"><label>Qualified Views</label><div class="statValue" id="stViews">0</div><p class="trend flat" id="trViews">No comparison yet</p></div>
 <div class="stat"><label>Watch Hours</label><div class="statValue" id="stHours">0</div><p class="trend flat" id="trHours">No comparison yet</p></div>
-<div class="stat"><label>New Followers</label><div class="statValue" id="stSubs">0</div><p class="trend flat" id="trSubs">No comparison yet</p></div>
+<div class="stat"><label>Total Followers</label><div class="statValue" id="stSubs">0</div><p class="trend flat" id="trSubs">No comparison yet</p></div>
 <div class="stat"><label>Avg Watch Per View</label><div class="statValue" id="stAvg">0:00</div><p class="trend flat">Minutes : Seconds</p></div>
 <div class="stat"><label>Returning Viewers</label><div class="statValue" id="stReturn">0</div><p class="trend flat">Watched you more than once</p></div>
 <div class="stat"><label>Uploads This Cycle</label><div class="statValue" id="stUploads">0</div><p class="trend flat" id="trUploads">No comparison yet</p></div>
@@ -307,8 +307,9 @@ function dbTipsInRange(rows,start,end){
   (rows||[]).forEach(function(t){
     var d=new Date(t.created_at||t.paid_at||t.ts||0);
     if(d>=start && d<end){
-      if(t.creator_share_cents!==undefined && t.creator_share_cents!==null) total+=(parseFloat(t.creator_share_cents)||0)/100;
-      else total+=parseFloat(t.creatorShare||t.amount||0)||0;
+      if(t.amount_cents!==undefined && t.amount_cents!==null) total+=((parseFloat(t.amount_cents)||0)*0.75)/100;
+      else if(t.creator_share_cents!==undefined && t.creator_share_cents!==null) total+=(parseFloat(t.creator_share_cents)||0)/100;
+      else total+=(parseFloat(t.amount||0)||0)*0.75;
     }
   });
   return total;
@@ -433,7 +434,7 @@ function loadLive(){
   var subsP=getTable("subscriptions","select=*&order=created_at.desc&limit=1000");
   var revP=getTable("payments","select=*&order=created_at.desc&limit=1000");
   var catsP=getTable("categories","select=*&limit=100");
-  var statsP=getTable("creator_stats","select=*&creator_id=eq."+encodeURIComponent(cid)+"&limit=1");
+  var statsP=getTable("creator_stats","select=*&limit=10000");
   var vstatsP=getTable("video_stats","select=*&limit=10000");
   var tipsP=getTable("creator_tips","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=5000");
   var adsP=getTable("ads","select=*&creator_id=eq."+encodeURIComponent(cid)+"&order=created_at.desc&limit=100");
@@ -441,7 +442,7 @@ function loadLive(){
 
   Promise.all([vidsP,profP,earnP,payP,subsP,revP,catsP,statsP,vstatsP,tipsP,adsP,mySubsP]).then(function(r){
     myVideos=r[0]||[];
-    var stats=(r[7]||[])[0]||{};
+    var stats=(r[7]||[]).filter(function(x){return String(x.creator_id)===String(cid)})[0]||{};
     videoStatsMap={};
     (r[8]||[]).forEach(function(x){ videoStatsMap[String(x.video_id||"")]=x; });
     var cyc=cycleFromVideos(myVideos);
@@ -470,36 +471,11 @@ function loadLive(){
       var points=(st.points!==undefined&&st.points!==null)?parseFloat(st.points)||0:Math.floor(qSecs/60);
 
       var mySubs=rr[11]||[];
-      function subDate(x){ return new Date(x.created_at||x.updated_at||0); }
-      var subsThis=mySubs.filter(function(x){var t=subDate(x);return t>=cyc.start&&t<cyc.end}).length;
       var uploadsThis=myVideos.filter(function(v){var t=firstUploadDate(v);return t>=cyc.start&&t<cyc.end}).length;
       var returning=parseInt(st.returning_viewers||0,10)||0;
 
       var dbTips=rr[9]||[];
       var tipsThis=dbTips.length ? dbTipsInRange(dbTips,cyc.start,cyc.end) : localTipsInRange(cyc.start,cyc.end,cid);
-
-      var earnAll=rr[2]||[];
-      var thisStartStr=cyc.start.toISOString().slice(0,10);
-      var rowsCurr=earnAll.filter(function(x){return String(x.period_start||"").slice(0,10)===thisStartStr;});
-      var estCurrCents=rowsCurr.reduce(function(a,x){return a+(parseFloat(x.estimated_cents)||0)},0);
-      var rateCurr=(rowsCurr.length && points>0) ? (estCurrCents/100)/points : 0;
-
-      var ratePrev=0;
-      var prevPeriods={};
-      earnAll.forEach(function(x){
-        var ps=String(x.period_start||"").slice(0,10);
-        if(!ps || ps===thisStartStr) return;
-        if(!prevPeriods[ps]) prevPeriods[ps]={cents:0,secs:0};
-        prevPeriods[ps].cents+=parseFloat(x.estimated_cents)||0;
-        prevPeriods[ps].secs+=parseFloat(x.seconds_watched)||0;
-      });
-      var prevKeys=Object.keys(prevPeriods).sort();
-      if(prevKeys.length){
-        var lp=prevPeriods[prevKeys[prevKeys.length-1]];
-        if(lp.secs>0) ratePrev=(lp.cents/100)/(lp.secs/60);
-      }
-      var rateUse=rateCurr||ratePrev||0;
-      var estSubs=rowsCurr.length ? (estCurrCents/100) : points*rateUse;
 
       var badStatus={failed:1,cancelled:1,canceled:1,refunded:1,pending:1,chargeback:1,expired:1};
       var eligible=(rr[5]||[]).filter(function(x){
@@ -507,11 +483,16 @@ function loadLive(){
         var t=new Date(x.paid_at||x.created_at); return t>=cyc.start&&t<cyc.end;
       }).reduce(function(a,x){return a+(parseFloat(x.amount_cents)||0)/100},0);
       var poolEst=eligible*0.60;
+      var totalPoints=(rr[7]||[]).reduce(function(a,x){return a+((x.points!==undefined&&x.points!==null)?parseFloat(x.points)||0:Math.floor((parseFloat(x.qualified_seconds)||0)/60))},0);
+      var rateUse=totalPoints>0?poolEst/totalPoints:0;
+      var estSubs=points*rateUse;
 
-      var pendingVerif=earnAll.filter(function(x){return String(x.status||"").toLowerCase()==="pending_verification";})
-        .reduce(function(a,x){return a+(parseFloat(x.estimated_cents)||0)/100},0);
-      var confirmedGross=earnAll.reduce(function(a,x){return a+(parseFloat(x.confirmed_cents)||0)/100},0);
-      var paidCentsSum=earnAll.reduce(function(a,x){return a+(parseFloat(x.paid_cents)||0)/100},0);
+      var payoutsEarly=rr[3]||[];
+      var paidNow=payoutsEarly.filter(function(p){return String(p.status||"").toLowerCase()==="paid"}).reduce(function(a,p){return a+payoutAmt(p)},0);
+      var requestedEarly=payoutsEarly.filter(function(p){var s=String(p.status||"").toLowerCase();return s==="requested"||s==="pending"||s==="processing"}).reduce(function(a,p){return a+payoutAmt(p)},0);
+      var pendingVerif=requestedEarly;
+      var confirmedGross=estSubs+tipsThis;
+      var paidCentsSum=paidNow;
 
       var payouts=rr[3]||[];
       var requestedPending=payouts.filter(function(p){
@@ -532,7 +513,7 @@ function loadLive(){
 
       $("stViews").textContent=num(qViews);
       $("stHours").textContent=fmtHours(totalSecs);
-      $("stSubs").textContent=num(subsThis);
+      $("stSubs").textContent=num(mySubs.length);
       $("stAvg").textContent=fmtMS(qViews?qSecs/qViews:0);
       $("stReturn").textContent=num(returning);
       $("stUploads").textContent=num(uploadsThis);
@@ -553,9 +534,7 @@ function loadLive(){
       $("bdMoviee").textContent=money2(Math.max(0,eligible-poolEst));
       $("bdTips").textContent=money2(tipsThis);
       $("bdTotal").textContent=money2(estTotal);
-      $("bdNote").textContent=rowsCurr.length
-        ? "Day 30 calculation done for this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after verification."
-        : "Estimated this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after Day 30 calculation and verification.";
+      $("bdNote").textContent="Estimated this cycle: "+money2(estSubs)+" Creator Pool share + "+money2(tipsThis)+" tips (your 75% share) = "+money2(estTotal)+". Confirmed only after Day 30 calculation and verification.";
 
       var wb=$("withdrawBtn"), wn=$("withdrawNote");
       if(availableNow>=MIN_PAYOUT){
@@ -575,7 +554,7 @@ function loadLive(){
       if(payouts.length){
         $("payoutHistory").innerHTML=payouts.slice(0,5).map(function(p){
           var d=new Date(p.created_at||p.paid_at||p.requested_at||Date.now());
-          return "<div>"+d.toLocaleDateString("en-ZA")+" • "+money2(payoutAmt(p))+" • "+(p.status||"requested")+"</div>";
+          return "<div>"+d.toLocaleDateString("en-ZA")+" • "+money2(payoutAmt(p))+" • "+(p.status||"pending")+"</div>";
         }).join("");
       } else {
         $("payoutHistory").textContent="No payouts yet.";
@@ -604,17 +583,19 @@ $("withdrawBtn").addEventListener("click",function(){
   var amt=availableNow;
   if(!myCid || amt<MIN_PAYOUT) return;
   if(!confirm("Withdraw "+money2(amt)+"? This is confirmed money after verification. After withdrawal your available balance will go back to R0.")) return;
-  fetch(SUPABASE_URL+"/rest/v1/creator_payouts",{
+  fetch(SUPABASE_URL+"/rest/v1/rpc/request_creator_withdrawal",{
     method:"POST",
-    headers:Object.assign({"Prefer":"return=representation"},headers()),
-    body:JSON.stringify({creator_id:myCid,amount_cents:Math.round(amt*100),status:"requested"})
+    headers:headers(),
+    body:JSON.stringify({p_creator_id:myCid,p_amount_cents:Math.round(amt*100)})
   }).then(function(r){
     return r.text().then(function(t){return {ok:r.ok,text:t}});
   }).then(function(res){
     if(res.ok){
-      alert("Withdrawal requested: "+money2(amt)+". It will show in your payout history below.");
+      alert("Withdrawal requested: "+money2(amt)+". It will show in your payout history below as pending.");
     } else {
-      alert("Withdrawal could not be saved yet. Your money is safe and did not move. Please send a screenshot of the error to Moviee support development.");
+      var msg="Withdrawal could not be saved yet.";
+      try{ var j=JSON.parse(res.text); if(j && j.message) msg=j.message; }catch(e){}
+      alert(msg+" Your money is safe and did not move.");
     }
     loadLive();
   }).catch(function(){alert("No connection. Try again. Your balance did not change.")});
