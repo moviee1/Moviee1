@@ -151,6 +151,46 @@ const plans = {
   premium:  {name:'Moviee Premium', monthly:105, yearly:1050, was:1260, save:210}
 };
 function fmt(n){ return n.toLocaleString('en-ZA'); }
+function rand(n){ return 'R' + fmt(Number(n) || 0); }
+async function getAccessToken(){
+  try{
+    const { data } = await supabaseClient.auth.getSession();
+    if(data && data.session && data.session.access_token) return data.session.access_token;
+  }catch(e){}
+  try{
+    for(let i=0; i<localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(!k || k.indexOf('auth-token') < 0) continue;
+      const s = JSON.parse(localStorage.getItem(k) || 'null');
+      if(!s) continue;
+      const sess = s.currentSession || s.session || s;
+      if(sess && sess.access_token) return sess.access_token;
+    }
+  }catch(e){}
+  return null;
+}
+async function getCurrentUserId(){
+  try{
+    const { data } = await supabaseClient.auth.getSession();
+    if(data && data.session && data.session.user && data.session.user.id) return String(data.session.user.id);
+  }catch(e){}
+  try{
+    for(let i=0; i<localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(!k || k.indexOf('auth-token') < 0) continue;
+      const s = JSON.parse(localStorage.getItem(k) || 'null');
+      if(!s) continue;
+      const sess = s.currentSession || s.session || s;
+      const usr = (sess && sess.user) || s.user || null;
+      if(usr && usr.id) return String(usr.id);
+    }
+    const u = JSON.parse(localStorage.getItem('moviee_user') || '{}');
+    const p = JSON.parse(localStorage.getItem('moviee_profile') || '{}');
+    const id = u.id || p.id || u.creator_id || u.user_id;
+    if(id) return String(id);
+  }catch(e){}
+  return null;
+}
 function setBilling(type){
   billing = type;
   document.getElementById('btnMonthly').classList.toggle('active', type==='monthly');
@@ -163,23 +203,22 @@ function setBilling(type){
     let saveEl = document.getElementById('save-'+key);
     let ctaEl = document.getElementById('cta-'+key);
     if(type==='monthly'){
-      priceEl.innerHTML = 'R'+p.monthly+'<small> / month</small>';
+      priceEl.innerHTML = rand(p.monthly)+'<small> / month</small>';
       wasEl.innerHTML = '';
       saveEl.innerHTML = '';
-      ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to R'+p.monthly : 'Start R'+p.monthly;
+      ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to '+rand(p.monthly) : 'Start '+rand(p.monthly);
     } else {
-      priceEl.innerHTML = 'R'+fmt(p.yearly)+'<small> / year</small>';
-      wasEl.innerHTML = '<s>R'+fmt(p.was)+'</s> per year';
-      saveEl.innerHTML = 'Save R'+fmt(p.save)+' - 2 Months FREE';
-      ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to R'+fmt(p.yearly) : 'Start R'+fmt(p.yearly);
+      priceEl.innerHTML = rand(p.yearly)+'<small> / year</small>';
+      wasEl.innerHTML = '<s>'+rand(p.was)+'</s> per year';
+      saveEl.innerHTML = 'Save '+rand(p.save)+' - 2 Months FREE';
+      ctaEl.textContent = (upgradeMode && upgradePlan===key) ? 'Change to '+rand(p.yearly) : 'Start '+rand(p.yearly);
     }
   }
 }
 async function choosePlan(plan){
   const planNames = { mobile:'Moviee Mobile', standard:'Moviee Standard', premium:'Moviee Premium' };
-  const { data } = await supabaseClient.auth.getSession();
-  const session = data.session;
-  if(!session){
+  const token = await getAccessToken();
+  if(!token){
     window.location.href = 'signup.html';
     return;
   }
@@ -190,7 +229,7 @@ async function choosePlan(plan){
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + session.access_token,
+        "Authorization": "Bearer " + token,
         "apikey": "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
       },
       body: JSON.stringify({ planName: planNames[plan], billingPeriod: billing })
@@ -224,7 +263,7 @@ if(upgradeMode){
   var cardEl = document.getElementById('card-'+upgradePlan);
   if(cardEl) cardEl.classList.add('sel');
   var p = plans[upgradePlan];
-  var amt = billing==='yearly' ? 'R'+fmt(p.yearly)+'/year' : 'R'+p.monthly+'/month';
+  var amt = billing==='yearly' ? rand(p.yearly)+'/year' : rand(p.monthly)+'/month';
   var note = document.getElementById('upgradeNote');
   note.style.display = 'block';
   note.innerHTML = '<b>Changing your plan?</b> You chose <b>'+p.name+' - '+amt+'</b>. Your new plan will replace your old plan on the next page. Please pay only on the next page, do not pay twice.';
@@ -233,18 +272,52 @@ if(upgradeMode){
 
 (async function(){
   var banner = document.getElementById('subChecking');
+  function showBanner(text){ if(banner){ banner.textContent = text; banner.style.display = 'block'; } }
   function hideBanner(){ if(banner) banner.style.display = 'none'; }
+
+  var ref = params.get('reference') || params.get('trxref') || '';
+  if(ref){
+    showBanner('Verifying your payment with Paystack...');
+    const token = await getAccessToken();
+    if(!token){
+      showBanner('Payment received. Please log in again, then open Pricing to finish activating your plan.');
+      return;
+    }
+    try{
+      const res = await fetch("https://rgxljpmgfvhrzqkdcfoo.supabase.co/functions/v1/paystack-verify-payment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+          "apikey": "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
+        },
+        body: JSON.stringify({ reference: ref })
+      });
+      const result = await res.json().catch(function(){ return {}; });
+      if(res.ok && result.success){
+        window.location.href = 'home.html';
+        return;
+      }
+      showBanner('Payment could not be verified yet: ' + (result.error || 'Please wait a minute and reopen Pricing, or contact support with reference ' + ref));
+      return;
+    }catch(e){
+      showBanner('Could not reach verification server. Please reopen Pricing in a minute, your payment reference is ' + ref);
+      return;
+    }
+  }
+
   if(upgradeMode){ hideBanner(); return; }
-  const { data } = await supabaseClient.auth.getSession();
-  if(!data.session){ hideBanner(); return; }
-  if(banner) banner.style.display = 'block';
-  const userId = data.session.user.id;
+  const userId = await getCurrentUserId();
+  if(!userId){ hideBanner(); return; }
+  showBanner('Checking your subscription...');
   for(let i=0; i<6; i++){
-    const { data: sub } = await supabaseClient
+    const { data: subs } = await supabaseClient
       .from('subscriptions')
       .select('status,current_period_end')
       .eq('user_id', userId)
-      .maybeSingle();
+      .order('current_period_end', { ascending: false })
+      .limit(1);
+    const sub = subs && subs.length ? subs[0] : null;
     if(sub && sub.status === 'active' && new Date(sub.current_period_end) > new Date()){
       window.location.href = 'home.html';
       return;
