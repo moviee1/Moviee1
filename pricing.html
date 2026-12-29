@@ -141,10 +141,9 @@ h1 span{color:var(--accent)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let billing = 'monthly';
-const supabaseClient = window.supabase.createClient(
-  "https://rgxljpmgfvhrzqkdcfoo.supabase.co",
-  "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
-);
+const SUPABASE_URL = "https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+const ANON_KEY = "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, ANON_KEY);
 const plans = {
   mobile:   {name:'Moviee Mobile', monthly:35, yearly:350, was:420, save:70},
   standard: {name:'Moviee Standard', monthly:75, yearly:750, was:900, save:150},
@@ -152,6 +151,9 @@ const plans = {
 };
 function fmt(n){ return n.toLocaleString('en-ZA'); }
 function rand(n){ return 'R' + fmt(Number(n) || 0); }
+function getPhoneToken(){
+  try{ return localStorage.getItem('moviee_phone_token') || ''; }catch(e){ return ''; }
+}
 async function getAccessToken(){
   try{
     const { data } = await supabaseClient.auth.getSession();
@@ -169,7 +171,34 @@ async function getAccessToken(){
   }catch(e){}
   return null;
 }
+async function getAuthHeaders(){
+  const token = await getAccessToken();
+  const phoneToken = getPhoneToken();
+  const headers = {
+    "Content-Type": "application/json",
+    "apikey": ANON_KEY
+  };
+  if(token && token !== ANON_KEY){
+    headers["Authorization"] = "Bearer " + token;
+  } else {
+    headers["Authorization"] = "Bearer " + ANON_KEY;
+  }
+  if(phoneToken){
+    headers["x-phone-session"] = phoneToken;
+  }
+  return headers;
+}
+async function hasLogin(){
+  const token = await getAccessToken();
+  return !!(token || getPhoneToken());
+}
 async function getCurrentUserId(){
+  try{
+    const u0 = JSON.parse(localStorage.getItem('moviee_user') || '{}');
+    const p0 = JSON.parse(localStorage.getItem('moviee_profile') || '{}');
+    const id0 = u0.id || p0.id || u0.creator_id || u0.user_id;
+    if(id0) return String(id0);
+  }catch(e){}
   try{
     const { data } = await supabaseClient.auth.getSession();
     if(data && data.session && data.session.user && data.session.user.id) return String(data.session.user.id);
@@ -184,10 +213,6 @@ async function getCurrentUserId(){
       const usr = (sess && sess.user) || s.user || null;
       if(usr && usr.id) return String(usr.id);
     }
-    const u = JSON.parse(localStorage.getItem('moviee_user') || '{}');
-    const p = JSON.parse(localStorage.getItem('moviee_profile') || '{}');
-    const id = u.id || p.id || u.creator_id || u.user_id;
-    if(id) return String(id);
   }catch(e){}
   return null;
 }
@@ -217,24 +242,20 @@ function setBilling(type){
 }
 async function choosePlan(plan){
   const planNames = { mobile:'Moviee Mobile', standard:'Moviee Standard', premium:'Moviee Premium' };
-  const token = await getAccessToken();
-  if(!token){
+  if(!(await hasLogin())){
     window.location.href = 'signup.html';
     return;
   }
   const btn = document.getElementById('cta-' + plan);
   if(btn) btn.textContent = 'Opening Paystack...';
   try {
-    const res = await fetch("https://rgxljpmgfvhrzqkdcfoo.supabase.co/functions/v1/paystack-create-payment", {
+    const headers = await getAuthHeaders();
+    const res = await fetch(SUPABASE_URL + "/functions/v1/paystack-create-payment", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token,
-        "apikey": "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
-      },
-      body: JSON.stringify({ planName: planNames[plan], billingPeriod: billing })
+      headers: headers,
+      body: JSON.stringify({ planSlug: plan, planName: planNames[plan], billingPeriod: billing })
     });
-    const result = await res.json();
+    const result = await res.json().catch(function(){ return {}; });
     if(result.authorization_url){
       window.location.href = result.authorization_url;
     } else {
@@ -278,19 +299,15 @@ if(upgradeMode){
   var ref = params.get('reference') || params.get('trxref') || '';
   if(ref){
     showBanner('Verifying your payment with Paystack...');
-    const token = await getAccessToken();
-    if(!token){
+    if(!(await hasLogin())){
       showBanner('Payment received. Please log in again, then open Pricing to finish activating your plan.');
       return;
     }
     try{
-      const res = await fetch("https://rgxljpmgfvhrzqkdcfoo.supabase.co/functions/v1/paystack-verify-payment", {
+      const headers = await getAuthHeaders();
+      const res = await fetch(SUPABASE_URL + "/functions/v1/paystack-verify-payment", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token,
-          "apikey": "sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t"
-        },
+        headers: headers,
         body: JSON.stringify({ reference: ref })
       });
       const result = await res.json().catch(function(){ return {}; });
