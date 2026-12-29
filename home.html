@@ -5,579 +5,722 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z' fill='%2300E5C0' fill-rule='evenodd' stroke='%2300E5C0' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23060D1A'/%3E%3Cpath d='M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z' fill='%2300E5C0' fill-rule='evenodd'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Moviee - Home</title>
-<style>html{visibility:hidden}</style>
-<script>
-window.__movieeSubOk=false;
-(function(){
-  try{
-    var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
-    var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
-    function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
-    function pk(k){try{return JSON.parse(ls(k)||"null")}catch(e){return null}}
-    var uid="",token="";
-    try{
-      for(var i=0;i<localStorage.length;i++){
-        var k=localStorage.key(i);
-        if(!k||k.indexOf("auth-token")<0)continue;
-        var s=pk(k);if(!s)continue;
-        var sess=s.currentSession||s.session||s;
-        var usr=(sess&&sess.user)||s.user||null;
-        if(usr&&usr.id){uid=String(usr.id);token=String((sess&&sess.access_token)||s.access_token||"");break;}
-      }
-    }catch(e){}
-    if(!uid){
-      var u=pk("moviee_user")||{},p=pk("moviee_profile")||{};
-      uid=String(u.id||p.id||u.creator_id||u.user_id||"");
-    }
-    if(!uid){window.location.replace("pricing.html");return;}
-    fetch(SUPABASE_URL+"/rest/v1/subscriptions?select=status,current_period_end&user_id=eq."+encodeURIComponent(uid)+"&order=current_period_end.desc&limit=1",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(token||SUPABASE_KEY)}})
-    .then(function(r){return r.ok?r.json():[]})
-    .then(function(rows){
-      var sub=rows&&rows[0];
-      if(sub&&sub.status==="active"&&new Date(sub.current_period_end)>new Date()){
-        window.__movieeSubOk=true;
-        document.documentElement.style.visibility="visible";
-        if(typeof window.load==="function")window.load();
-      }else{
-        window.location.replace("pricing.html");
-      }
-    })
-    .catch(function(){window.location.replace("pricing.html")});
-  }catch(e){window.location.replace("pricing.html");}
-})();
-</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--topbar:#0A1428;--line:#1E2F4D;--muted:#B0B8C5;--green:#22C55E;--red:#FB7185}
-body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
-a{text-decoration:none;color:inherit}
-.topbar{position:sticky;top:0;z-index:50;background:rgba(6,13,26,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 16px}
-.burger{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#0A1930;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
-.logo{display:flex;align-items:center;line-height:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--topbar:#0A1428;--line:#1E2F4D;--muted:#B0B8C5}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding-bottom:86px}
+.head{position:sticky;top:0;z-index:30;background:var(--topbar);border-bottom:1px solid var(--line)}
+.toprow{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.burger{width:42px;height:42px;border-radius:50%;background:#fff;color:#000;border:0;font-size:19px;cursor:pointer;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
 .logo svg{height:38px;width:38px;display:block}
-.searchbar{flex:1;display:none;align-items:center;background:#0A1930;border:1px solid var(--line);border-radius:99px;padding:0 14px;min-width:0}
-.searchbar input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:15px;padding:11px 8px;min-width:0}
-.searchbar button{background:none;border:0;color:var(--accent);font-size:18px;cursor:pointer}
-.top-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
-.joinBtn{background:var(--accent);color:#000;font-weight:900;font-size:13px;padding:10px 16px;border-radius:99px;white-space:nowrap}
-.avatarBtn{width:42px;height:42px;border-radius:50%;background:#0E2F3D;color:var(--accent);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;flex-shrink:0;overflow:hidden}
-.avatarBtn img{width:100%;height:100%;object-fit:cover}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:none}
+.logo b{font-size:22px}
+.headBtns{margin-left:auto;display:flex;gap:9px;align-items:center}
+.iconBtn{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;flex-shrink:0}
+.iconBtn svg{width:21px;height:21px}
+.badgeDot{position:absolute;top:5px;right:6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--accent);color:#000;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center}
+.badgeDot.show{display:flex}
+.searchBox{display:none;padding:0 16px 12px}
+.searchBox.show{display:block}
+.searchWrap{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:4px 6px 4px 14px}
+.searchWrap input{flex:1;background:none;border:0;outline:none;color:#fff;font-size:16px;padding:10px 0;min-width:0}
+.searchWrap input::placeholder{color:var(--muted)}
+.clearBtn{background:none;border:0;color:var(--accent);font-size:20px;cursor:pointer;padding:6px 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;border:1px solid var(--line);background:var(--panel);color:#E8EEF7;padding:10px 15px;border-radius:99px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip small{color:var(--accent);font-weight:900;margin-left:5px}
+.chip.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:900}
+.chip.active small{color:#000}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
 .overlay.show{display:block}
-.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:22px;z-index:70;transform:translateX(-110%);transition:transform .28s ease;overflow-y:auto;padding:18px}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:min(86vw,340px);background:var(--panel);border:1px solid var(--line);border-radius:22px;z-index:50;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
 .drawer.open{transform:translateX(0)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .drawer-head .logo svg{height:34px;width:34px}
-.close{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1}
-.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.creator .avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0;overflow:hidden}
-.creator .avatar img{width:100%;height:100%;object-fit:cover}
-.creator b{display:block;font-size:17px}
-.creator small{color:var(--muted);font-size:13px}
-.planbox{margin:14px 0 4px;background:#0A1930;border:1px solid var(--line);border-radius:16px;padding:14px}
-.planbox b{color:var(--accent);display:block;margin-bottom:4px}
-.planbox p{color:var(--muted);font-size:13px;line-height:1.5}
-.planbox a{display:inline-block;margin-top:10px;background:var(--accent);color:#000;font-weight:900;font-size:13px;padding:9px 14px;border-radius:10px}
-.section{font-size:13px;font-weight:900;letter-spacing:.04em;margin:20px 0 6px;color:#C7D2E0}
-.item{display:flex;align-items:center;gap:14px;padding:12px 8px;color:#E8EEF7;font-size:16px;border-radius:12px}
+.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);min-width:0}
+.avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0}
+.creator b{display:block;font-size:17px;overflow-wrap:anywhere}
+.creator small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.section{font-size:14px;font-weight:900;margin:20px 0 8px}
+.item{display:flex;align-items:center;gap:14px;padding:13px 4px;color:#E8EEF7;text-decoration:none;font-size:16px;border-radius:10px}
 .item:active{background:#0A1E38}
 .item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0;flex-shrink:0}
-.item .sub{margin-left:auto;color:var(--muted);font-size:12px}
-.divider{height:1px;background:var(--line);margin:14px 0 4px}
-.logout{color:#FF6B6B}
+.item small{margin-left:auto;background:var(--accent);color:#000;font-weight:900;font-size:11px;padding:3px 8px;border-radius:99px}
+.divider{height:1px;background:var(--line);margin:16px 0 4px}
+.logout{color:#FF6B6B !important}
 .logout .ic{color:#FF6B6B}
-.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 90px}
-.hero{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#0A1930;min-height:340px;display:flex;align-items:flex-end;margin-bottom:18px}
-.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,17,.92) 0%,rgba(3,7,17,.62) 55%,rgba(3,7,17,.15) 100%),linear-gradient(0deg,rgba(3,7,17,.9),transparent 55%)}
-.hero-content{position:relative;z-index:2;padding:26px;max-width:640px;width:100%}
-.kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(0,229,192,.14);border:1px solid rgba(0,229,192,.45);color:var(--accent);font-size:12px;font-weight:900;letter-spacing:.06em;padding:7px 12px;border-radius:99px;margin-bottom:14px}
-.hero h1{font-size:38px;line-height:1.05;margin-bottom:10px}
-.hero p{color:#D6DEEA;font-size:15px;line-height:1.55;margin-bottom:18px}
-.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
-.watchBtn{background:var(--accent);color:#000;font-weight:900;padding:13px 22px;border-radius:12px;font-size:15px;border:0;cursor:pointer}
-.moreBtn{background:rgba(255,255,255,.12);color:#fff;font-weight:800;padding:13px 18px;border-radius:12px;font-size:15px;border:1px solid rgba(255,255,255,.25);cursor:pointer}
-.secHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
-.secHead h2{font-size:21px}
-.secHead a{color:var(--accent);font-size:13px;font-weight:900;white-space:nowrap}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{border:1px solid var(--line);background:#0A1930;color:#E8EEF7;padding:9px 14px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
-.chip.active{background:var(--accent);color:#000;border-color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer}
-.thumb{position:relative;aspect-ratio:16/9;background:#0E2F3D;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:900;padding:6px 9px;border-radius:99px}
-.badge.hot{background:var(--accent);color:#000}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px}
+.wrap h1{font-size:28px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.5}
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 12px}
+.secHead h2{font-size:20px}
+.secHead p{color:var(--muted);font-size:13px;margin-top:3px}
+.secHead a{color:var(--accent);text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.emptyBox{color:var(--muted);font-size:14px;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.emptyBox b{color:#fff;display:block;margin-bottom:4px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;color:#fff}
+.thumb{aspect-ratio:16/9;background:#000;display:block;overflow:hidden;position:relative}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.playBadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.playBadge span{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:2px;border:1px solid rgba(255,255,255,.35)}
+.miniCard .playBadge span{width:36px;height:36px;font-size:13px}
 .cardBody{padding:12px}
-.cardBody h3{font-size:15px;line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{color:var(--muted);font-size:12px;line-height:1.5}
-.creatorRow{display:flex;align-items:center;gap:8px;margin-top:10px}
-.miniAv{width:28px;height:28px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;overflow:hidden}
-.miniAv img{width:100%;height:100%;object-fit:cover}
-.creatorRow span{font-size:13px;color:#D6DEEA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.followBtn{margin-left:auto;background:var(--accent);color:#000;border:0;font-weight:900;font-size:12px;padding:7px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}
-.followBtn.following{background:#12325E;color:#7EC8FF}
-.liveRow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-.liveRow::-webkit-scrollbar{display:none}
-.liveCard{min-width:150px;max-width:150px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;flex-shrink:0}
-.liveCard .thumb{aspect-ratio:4/5}
-.liveCard .cardBody{padding:10px}
-.liveCard h3{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.empty{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 18px;text-align:center;color:var(--muted)}
-.empty b{color:#fff;display:block;font-size:17px;margin-bottom:6px}
-.empty p{font-size:14px;line-height:1.5}
-.skel{border-radius:18px;background:linear-gradient(100deg,#0A1930 40%,#10233F 50%,#0A1930 60%);background-size:200% 100%;animation:shimmer 1.2s infinite;aspect-ratio:16/9;border:1px solid var(--line)}
-@keyframes shimmer{to{background-position:-200% 0}}
-.bottomNav{position:fixed;left:12px;right:12px;bottom:12px;z-index:55;background:rgba(7,18,36,.97);border:1px solid var(--line);border-radius:22px;display:flex;justify-content:space-around;padding:10px 6px}
-.bottomNav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#C7D2E0;font-size:11px;font-weight:800;flex:1}
-.bottomNav a.active{color:var(--accent)}
-.bottomNav .ic{font-size:19px;line-height:1}
-@media(min-width:760px){
-.searchbar{display:flex}
-.grid{grid-template-columns:repeat(3,1fr)}
-.hero h1{font-size:52px}
-.bottomNav{display:none}
-.wrap{padding-bottom:36px}
-}
-@media(min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+.cardBody h3{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.meta{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+.catPill{display:inline-block;margin-top:8px;border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px}
+.skel{aspect-ratio:16/9;background:#0E2F3D;border-radius:18px;animation:shimmer 1.2s infinite}
+@keyframes shimmer{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.miniCard{width:230px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;color:#fff}
+.miniCard .cardBody{padding:10px}
+.miniCard h3{font-size:14px;min-height:36px}
+.track{height:6px;background:#1E2F4D;border-radius:99px;overflow:hidden;margin-top:9px}
+.trackBar{height:100%;background:var(--accent)}
+.removeBtn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:17px;cursor:pointer;z-index:2}
+.sortRow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sortBtn{border:1px solid var(--line);background:var(--panel);color:#E8EEF7;padding:9px 13px;border-radius:99px;font-size:13px;cursor:pointer}
+.sortBtn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:900}
+.creatorRow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+.cAvatar{width:50px;height:50px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex-shrink:0}
+.creatorRow b{display:block;font-size:15px}
+.creatorRow small{color:var(--muted);font-size:13px}
+.creatorRow .go{margin-left:auto;color:var(--accent);font-weight:900;font-size:13px;white-space:nowrap}
+.rowItem{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.rowItem:last-child{border-bottom:0}
+.rowItem .grow{flex:1;min-width:0}
+.rowItem b{display:block;font-size:15px;overflow-wrap:anywhere}
+.rowItem small{color:var(--muted);font-size:13px;line-height:1.5;display:block}
+.pill{padding:6px 10px;border-radius:99px;font-size:11px;font-weight:900;background:#1E2F4D;color:#B0B8C5;white-space:nowrap}
+.pill.active{background:var(--accent);color:#000}
+.smallBtn{border:1px solid var(--accent);background:none;color:var(--accent);font-weight:800;padding:8px 11px;border-radius:10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.smallBtn.danger{border-color:#FF6B6B;color:#FF6B6B}
+.setRow{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid var(--line);color:#fff;text-decoration:none;font-size:15px}
+.setRow:last-child{border-bottom:0}
+.setRow .ic{width:26px;text-align:center;font-size:18px;color:var(--accent)}
+.setRow .arrow{margin-left:auto;color:var(--muted)}
+.notifPanel{display:none;margin-bottom:6px}
+.notifPanel.show{display:block}
+.notifItem{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.notifItem:last-child{border-bottom:0}
+.notifItem small{color:var(--muted);display:block}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;background:var(--topbar);border-top:1px solid var(--line);display:flex;z-index:30}
+.bottomNav a,.bottomNav button{flex:1;background:none;border:0;color:var(--muted);text-decoration:none;text-align:center;padding:11px 4px;font-size:12px;cursor:pointer;font-family:Arial,sans-serif}
+.bottomNav .ic{display:block;font-size:20px;margin-bottom:3px;color:#E8EEF7}
+.bottomNav .active{color:var(--accent);font-weight:900}
+.bottomNav .active .ic{color:var(--accent)}
+.bannerWrap{display:none;margin-bottom:18px}
+.bannerWrap.show{display:block}
+.bannerCard{position:relative;background:var(--card);border:1px solid var(--accent);border-radius:18px;overflow:hidden;cursor:pointer}
+.bannerCard img,.bannerCard video{width:100%;aspect-ratio:16/7;object-fit:cover;display:block;background:#000}
+.sponsoredLabel{position:absolute;top:10px;left:10px;background:var(--accent);color:#000;font-weight:900;font-size:11px;padding:5px 9px;border-radius:99px;z-index:2}
+.bannerBody{display:flex;align-items:center;gap:10px;padding:12px}
+.bannerBody h3{font-size:15px;line-height:1.35}
+.bannerBody p{color:var(--muted);font-size:12px;margin-top:3px}
+.bannerCta{margin-left:auto;background:var(--accent);color:#000;font-weight:900;font-size:13px;padding:10px 12px;border-radius:10px;white-space:nowrap}
+.sponPill{background:var(--accent)!important;color:#000!important;border-color:var(--accent)!important}
+.wlSvg{width:20px;height:20px;vertical-align:-4px}
+.bottomNav .wlSvg{vertical-align:middle}
 </style>
 </head>
 <body>
-<div class="topbar">
-<button class="burger" onclick="openMenu()" aria-label="Menu">☰</button>
-<a href="home.html" class="logo" aria-label="Moviee home"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></a>
-<div class="searchbar"><input id="topSearch" type="text" placeholder="Search movies, series, podcasts..."><button onclick="doTopSearch()" aria-label="Search">⌕</button></div>
-<div class="top-actions">
-<a class="joinBtn" href="pricing.html" id="topJoinBtn">Go Premium</a>
-<div class="avatarBtn" id="topAvatar" onclick="openMenu()">M</div>
+<header class="head">
+<div class="toprow">
+<button class="burger" type="button" onclick="openMenu()" aria-label="Menu">☰</button>
+<a href="home.html" class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg><b>Moviee</b></a>
+<div class="headBtns">
+<button class="iconBtn" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="#00E5C0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8 C18 5 15 3 12 3 C9 3 6 5 6 8 C6 13 4 15 4 17 L20 17 C20 15 18 13 18 8 Z"></path><path d="M10 20 C10 21 11 22 12 22 C13 22 14 21 14 20"></path></svg><span class="badgeDot" id="notifBadge">0</span></button>
+<button class="iconBtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="#00E5C0" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20 L16.5 16.5"></path></svg></button>
+<a class="iconBtn" href="profile.html" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="#00E5C0" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21 C4 16 8 13 12 13 C16 13 20 16 20 21"></path></svg></a>
 </div>
 </div>
-
+<div class="searchBox" id="searchBox"><div class="searchWrap"><input id="searchInput" type="search" placeholder="Search videos and creators..." autocomplete="off"><button class="clearBtn" id="clearSearch" aria-label="Clear search">×</button></div></div>
+<nav class="chips" id="chips"></nav>
+</header>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
-<aside class="drawer" id="drawer">
-<div class="drawer-head">
-<div class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></div>
-<button class="close" onclick="closeMenu()" aria-label="Close">×</button>
-</div>
-<div class="creator">
-<div class="avatar" id="drawerAvatar">👤</div>
-<div><b id="drawerName">Guest</b><small id="drawerHandle">@guest</small></div>
-</div>
-<div class="planbox" id="drawerPlan"></div>
-<div class="section">MAIN MENU</div>
-<a class="item" href="home.html"><span class="ic">⌂</span>Home</a>
-<a class="item" href="discover.html"><span class="ic">◎</span>Discover</a>
-<a class="item" href="my-list.html"><span class="ic">▣</span>My List</a>
-<a class="item" href="downloads.html"><span class="ic">⬇</span>Downloads</a>
-<div class="divider"></div>
-<div class="section">LIBRARY</div>
-<a class="item" href="movies.html"><span class="ic">🎬</span>Movies<span class="sub" data-count="movies"></span></a>
-<a class="item" href="series.html"><span class="ic">📺</span>Series<span class="sub" data-count="series"></span></a>
-<a class="item" href="podcasts.html"><span class="ic">🎙</span>Podcasts<span class="sub" data-count="podcasts"></span></a>
-<a class="item" href="music.html"><span class="ic">♪</span>Music Videos<span class="sub" data-count="music"></span></a>
-<a class="item" href="vlogs.html"><span class="ic">🎥</span>Vlogs<span class="sub" data-count="vlogs"></span></a>
-<a class="item" href="reality.html"><span class="ic">⭐</span>Reality Shows<span class="sub" data-count="reality"></span></a>
-<a class="item" href="comedy.html"><span class="ic">😂</span>Comedy<span class="sub" data-count="comedy"></span></a>
-<a class="item" href="documentary.html"><span class="ic">🎞</span>Documentaries<span class="sub" data-count="documentary"></span></a>
+<div class="drawer" id="drawer">
+<div class="drawer-head"><div class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></div><button class="close" type="button" onclick="closeMenu()">×</button></div>
+<div class="creator"><div class="avatar" id="drawerAvatar">👤</div><div><b id="drawerName">Viewer</b><small id="drawerSub">@viewer</small></div></div>
+<div class="section">DASHBOARD</div>
+<a class="item" href="home.html" onclick="closeMenu()"><span class="ic">⌂</span>Home</a>
+<a class="item" href="#continue" onclick="closeMenu()"><span class="ic">▶</span>Continue Watching</a>
+<a class="item" href="#watchlist" onclick="closeMenu()"><span class="ic"><svg class="wlSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></span>Watchlist<small id="navWatchCount">0</small></a>
+<a class="item" href="#discover" onclick="closeMenu()"><span class="ic">⌕</span>Discover Videos</a>
+<a class="item" href="#mysubs" onclick="closeMenu()"><span class="ic">⭐</span>Creators I Follow</a>
+<a class="item" href="subscriptions.html" onclick="closeMenu()"><span class="ic">💳</span>My Subscription</a>
+<a class="item" href="notifications.html" onclick="closeMenu()"><span class="ic">🔔</span>Notifications<small id="navNotifCount" style="display:none">0</small></a>
 <div class="divider"></div>
 <div class="section">ACCOUNT</div>
-<a class="item" href="profile.html"><span class="ic">👤</span>Profile</a>
-<a class="item" href="creator.html"><span class="ic">▦</span>Creator Dashboard</a>
-<a class="item" href="pricing.html"><span class="ic">♛</span>Subscription</a>
-<a class="item" href="settings.html"><span class="ic">⚙</span>Settings</a>
-<a class="item" href="help.html"><span class="ic">?</span>Help &amp; Support</a>
+<a class="item" href="profile.html"><span class="ic">👤</span>Edit Profile</a>
+<a class="item" href="settings.html"><span class="ic">⚙️</span>Account Settings</a>
+<a class="item" href="settings.html"><span class="ic">🔒</span>Privacy Settings</a>
+<a class="item" href="help.html"><span class="ic">🎧</span>Help and Support</a>
 <div class="divider"></div>
 <a class="item logout" href="#" onclick="logout();return false;"><span class="ic">↪</span>Log Out</a>
-</aside>
-
+</div>
 <main class="wrap">
-<section class="hero" id="heroBox">
-<img class="hero-bg" id="heroImg" alt="">
-<div class="hero-shade"></div>
-<div class="hero-content">
-<div class="kicker" id="heroKicker">● Trending now</div>
-<h1 id="heroTitle">Welcome to Moviee</h1>
-<p id="heroDesc">Movies, series, podcasts, music videos, vlogs, reality shows, comedy and documentaries from creators you love.</p>
-<div class="heroBtns">
-<button class="watchBtn" id="heroWatch">▶ Watch now</button>
-<button class="moreBtn" id="heroMore">More info</button>
+<div class="bannerWrap" id="bannerAd"></div>
+<h1 id="pageTitle">Home</h1>
+<p class="sub" id="resultCount">Loading your dashboard...</p>
+<div class="panel notifPanel" id="notifications">
+<div class="secHead" style="margin-top:0"><div><h2>🔔 Notifications</h2><p>New videos from creators you subscribe to</p></div><button class="smallBtn" id="markReadBtn">Mark all read</button></div>
+<div id="notifList"><p style="color:var(--muted);font-size:14px">No notifications yet.</p></div>
+</div>
+<div id="continue">
+<div class="secHead"><div><h2>Continue Watching</h2><p>Resume where you left off</p></div><a href="#discover">Discover</a></div>
+<div id="continueList"><div class="emptyBox"><b>Nothing to resume yet</b>Videos you watch will show here, and you can continue from your last position.</div></div>
+</div>
+<div id="watchlist">
+<div class="secHead"><div><h2><svg class="wlSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg> My Watchlist</h2><p>Videos you saved with the bookmark in the player</p></div></div>
+<div id="watchlistList"><div class="emptyBox"><b>Watchlist is empty</b>Open a video and tap <svg class="wlSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg> below the player to save it here.</div></div>
+</div>
+<div id="discover">
+<div class="secHead"><div><h2>Discover Videos</h2><p>Recommended, trending and recently uploaded</p></div></div>
+<div id="creatorResults"></div>
+<div class="sortRow">
+<button class="sortBtn active" data-sort="recommended">Recommended</button>
+<button class="sortBtn" data-sort="trending">Trending</button>
+<button class="sortBtn" data-sort="recent">Recently Uploaded</button>
+</div>
+<div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+<div class="emptyBox" id="empty" style="display:none;margin-top:14px;text-align:center">
+<div style="font-size:42px">🎬</div>
+<b id="emptyTitle" style="color:#fff;display:block;margin:10px 0 6px;font-size:17px">No videos yet</b>
+<span id="emptyText">Videos uploaded will appear here.</span>
 </div>
 </div>
-</section>
-
-<div class="secHead"><h2>Browse by category</h2><a href="discover.html">See all</a></div>
-<div class="chips" id="catChips">
-<button class="chip active" data-cat="All">All</button>
-<button class="chip" data-cat="Movie">Movies</button>
-<button class="chip" data-cat="Series">Series</button>
-<button class="chip" data-cat="Podcast">Podcasts</button>
-<button class="chip" data-cat="Music Video">Music Videos</button>
-<button class="chip" data-cat="Vlog">Vlogs</button>
-<button class="chip" data-cat="Reality Show">Reality Shows</button>
-<button class="chip" data-cat="Comedy">Comedy</button>
-<button class="chip" data-cat="Documentary">Documentaries</button>
+<div id="mysubs">
+<div class="secHead"><div><h2>⭐ Creators I Follow</h2><p>Creators you follow and their new videos</p></div></div>
+<div class="panel" id="subsPanel"><p style="color:var(--muted);font-size:14px">Loading subscriptions...</p></div>
+<div id="subNewVideos" style="margin-top:14px"></div>
 </div>
-
-<div class="secHead"><h2 id="mainTitle">Recommended for you</h2><a href="discover.html">View all</a></div>
-<div class="grid" id="videoGrid">
-<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+<div id="accountSettings">
+<div class="secHead"><div><h2>Account and Settings</h2><p>Profile, password, privacy and help</p></div></div>
+<div class="panel" style="padding:4px 16px">
+<a class="setRow" href="profile.html"><span class="ic">👤</span>Edit profile<span class="arrow">›</span></a>
+<a class="setRow" href="settings.html"><span class="ic">🔑</span>Change password<span class="arrow">›</span></a>
+<a class="setRow" href="settings.html"><span class="ic">⚙️</span>Manage account<span class="arrow">›</span></a>
+<a class="setRow" href="settings.html"><span class="ic">🔒</span>Privacy settings<span class="arrow">›</span></a>
+<a class="setRow" href="settings.html"><span class="ic">🗑</span>Delete account<span class="arrow">›</span></a>
+<a class="setRow" href="help.html"><span class="ic">🎧</span>Help and support<span class="arrow">›</span></a>
 </div>
-<div id="gridEmpty" style="display:none" class="empty"><b>No videos found</b><p>Try another category, or check back soon for new uploads.</p></div>
-
-<div class="secHead"><h2>Continue watching</h2><a href="my-list.html">My List</a></div>
-<div id="continueRow"><div class="empty"><b>Nothing here yet</b><p>Videos you watch will appear here so you can finish them later.</p></div></div>
-
-<div class="secHead"><h2>Creators you may like</h2><a href="discover.html">Discover</a></div>
-<div id="creatorRow"><div class="empty"><b>Loading creators...</b><p>Finding creators for you.</p></div></div>
-
-<div class="secHead"><h2>New uploads</h2><a href="discover.html">See all</a></div>
-<div class="grid" id="newGrid"></div>
+</div>
 </main>
-
 <nav class="bottomNav">
 <a href="home.html" class="active"><span class="ic">⌂</span>Home</a>
-<a href="discover.html"><span class="ic">◎</span>Discover</a>
-<a href="my-list.html"><span class="ic">▣</span>My List</a>
-<a href="downloads.html"><span class="ic">⬇</span>Downloads</a>
+<button id="bottomSearch"><span class="ic">⌕</span>Search</button>
+<a href="#watchlist"><span class="ic"><svg class="wlSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></span>Watchlist</a>
 <a href="profile.html"><span class="ic">👤</span>Profile</a>
 </nav>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
-var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},remove:function(k){try{localStorage.removeItem(k)}catch(e){}}};
-function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show')}
-function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
-function logout(){try{localStorage.removeItem("moviee_logged_in");localStorage.removeItem("moviee_user");localStorage.removeItem("moviee_profile");var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("auth-token")>-1)keys.push(k)}keys.forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.href="login.html"}
-function headers(){return{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'}}
-function getTable(t,q){return fetch(SUPABASE_URL+'/rest/v1/'+t+'?'+q,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
-function initials(name){var p=String(name||'M').trim().split(/\s+/).filter(Boolean);return ((p[0]||'M').charAt(0)+(p[1]?p[1].charAt(0):'')).toUpperCase()}
-function esc(s){return String(s==null?'':s)}
-function fmtDate(s){if(!s)return'';try{return new Date(s).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}}
-function timeAgo(s){if(!s)return'';var d=new Date(s),diff=Date.now()-d.getTime();if(isNaN(diff))return'';var m=Math.floor(diff/60000);if(m<1)return'just now';if(m<60)return m+'m ago';var h=Math.floor(m/60);if(h<24)return h+'h ago';var days=Math.floor(h/24);if(days<7)return days+'d ago';return fmtDate(s)}
-function categoryLabel(v){return v.category||v.category_name||v.type||'Video'}
-function thumbOf(v){return v.thumbnail_url||v.thumbnail||v.cover_url||v.image_url||''}
-function videoLink(v){return 'player.html?id='+encodeURIComponent(v.id||'')}
-function userIdFromStorage(){
+var CATS=[{v:"All",l:"All"},{v:"Episode",l:"Episodes"},{v:"Podcast",l:"Podcasts"},{v:"Music Video",l:"Music Videos"},{v:"Vlog",l:"Vlogs"},{v:"Reality Show",l:"Reality Shows"},{v:"Comedy",l:"Comedy"},{v:"Documentary",l:"Documentaries"}];
+var allVideos=[],allProfiles=[],creators={},currentCat="All",query="",discoverSort="recommended";
+var viewStats={},subRows=[],notifItems=[],plansMap={};
+var bannerAds=[],sponsoredAds=[],currentBannerAd=null,bannerTimer=null,bannerIdx=0,countedAds={};
+function $(id){return document.getElementById(id)}
+function headers(){return{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
+function getTable(t,q){return fetch(SUPABASE_URL+"/rest/v1/"+t+"?"+q,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
+function norm(s){return String(s||"").trim().toLowerCase()}
+function catKey(s){var x=norm(s);if(x==="movie"||x==="movies"||x==="series"||x==="episode"||x==="episodes")return "episode";if(x.slice(-3)==="ies")x=x.slice(0,-3)+"y";else if(x.slice(-1)==="s")x=x.slice(0,-1);if(x==="movie"||x==="serie"||x==="episode")return "episode";return x}
+function catMatch(a,b){return catKey(a)===catKey(b)}
+function labelFor(v){for(var i=0;i<CATS.length;i++){if(catMatch(v,CATS[i].v))return CATS[i].l}return v||"Video"}
+function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function parseKey(k){try{return JSON.parse(storeGet(k)||"null")}catch(e){return null}}
+function currentUser(){return parseKey("moviee_user")||{}}
+function currentProfile(){return parseKey("moviee_profile")||{}}
+function userId(){var u=currentUser(),p=currentProfile();return String(u.id||p.id||u.creator_id||u.user_id||"")}
+function supaToken(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("auth-token")>-1){var s=parseKey(k);var sess=s&&(s.currentSession||s.session||s);if(sess&&sess.access_token)return sess.access_token}}}catch(e){}return""}
+(function loginGuard(){
+var tok="";try{tok=localStorage.getItem("moviee_phone_token")||""}catch(e){}
+if(userId()||tok||supaToken())return;
+location.href="login.html";
+})();
+function openMenu(){$("drawer").classList.add("open");$("overlay").classList.add("show")}
+function closeMenu(){$("drawer").classList.remove("open");$("overlay").classList.remove("show")}
+function logout(){try{["moviee_logged_in","moviee_user","moviee_profile","moviee_phone_token","moviee_paid","moviee_subscription"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.href="login.html"}
+function creatorName(v){var c=creators[String(v.creator_id||v.creatorId||"")]||{};return v.creator_name||v.creator||c.channel_name||c.full_name||c.name||"Moviee Creator"}
+function profileName(p){return p.channel_name||p.full_name||p.name||""}
+function localVideos(){var v=parseKey("moviee_videos");return Array.isArray(v)?v:[]}
+function findVideo(id){id=String(id);for(var i=0;i<allVideos.length;i++){if(String(allVideos[i].id)===id)return allVideos[i]}var lv=localVideos();for(var j=0;j<lv.length;j++){if(String(lv[j].id)===id)return lv[j]}return null}
+function escAttr(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function thumbHtml(v){
+var thumb=v.thumbnail_url||v.thumbnail||v.poster_url||v.thumbnailUrl||"";
+var vid=v.video_url||v.video||v.src||v.url||"";
+if(thumb)return '<img src="'+escAttr(thumb)+'" alt="" loading="lazy"><div class="playBadge"><span>▶</span></div>';
+if(vid)return '<video muted playsinline preload="metadata" src="'+escAttr(vid)+'#t=1"></video><div class="playBadge"><span>▶</span></div>';
+return '<div class="playBadge"><span>▶</span></div>';
+}
+function fmtDate(d){if(!d)return"";var dt=new Date(d);return isNaN(dt)?"":dt.toLocaleDateString("en-ZA")}
+function fmtPos(sec){sec=Math.max(0,Math.round(parseFloat(sec)||0));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s}
+function viewsFor(v){
+var s=viewStats[String(v.id||"")];
+var db=parseInt(v.views||v.view_count||0,10)||0;
+if(s)return Math.max(db,s.views);
+var loc=parseInt(storeGet("moviee_"+encodeURIComponent(String(v.id||""))+"_views")||"0",10)||0;
+return db+loc;
+}
+window.movieeViewsFor=viewsFor;
+function secFor(v){
+var s=viewStats[String(v.id||"")];
+var db=parseFloat(v.watch_seconds||0)||0;
+if(!db&&v.watch_hours)db=parseFloat(v.watch_hours)*3600;
+if(s)return Math.max(db,s.sec);
+var loc=parseInt(storeGet("moviee_"+encodeURIComponent(String(v.id||""))+"_sec")||"0",10)||0;
+return db+loc;
+}
+function viewsText(v){return viewsFor(v).toLocaleString("en-ZA")+" views • "+(secFor(v)/3600).toFixed(2)+" watch hours"}
+function historyMap(){
+var map={};
+var hist=parseKey("moviee_watch_history");
+if(Array.isArray(hist)){
+hist.forEach(function(h){
+var id=h.id||h.video_id||h.videoId;if(!id)return;
+map[String(id)]={position:parseFloat(h.position||h.progress||h.t||h.currentTime||0)||0,duration:parseFloat(h.duration||0)||0,ts:parseFloat(h.ts||h.updated_at||0)||Date.now()};
+});
+}
 try{
-var p=JSON.parse(store.get('moviee_profile')||'{}');
-if(p.id)return String(p.id);
-var u=JSON.parse(store.get('moviee_user')||'{}');
-var id=u.id||u.creator_id||u.user_id;
-if(id)return String(id);
-for(var k in localStorage){if(k.indexOf('auth-token')>-1){var s=JSON.parse(localStorage[k]);var user=(s.currentSession||s||{}).user;if(user&&user.id)return String(user.id)}}
+for(var i=0;i<localStorage.length;i++){
+var k=localStorage.key(i);if(!k)continue;
+var m;
+if((m=k.match(/^moviee_(.+)_sec$/))){
+var id=m[1],pos=parseFloat(storeGet(k)||0)||0;
+if(pos>0){if(!map[id])map[id]={position:0,duration:0,ts:0};map[id].position=pos}
+}
+}
 }catch(e){}
-return'';
+return map;
 }
-function displayNameFromStorage(){
-try{
-var p=JSON.parse(store.get('moviee_profile')||'{}');
-var u=JSON.parse(store.get('moviee_user')||'{}');
-return p.display_name||p.channel_name||p.full_name||p.name||u.channel||u.name||u.full_name||'';
-}catch(e){return''}
+function watchlistIds(){
+var w=parseKey("moviee_watchlist");
+if(!Array.isArray(w))return[];
+return w.map(function(x){return String(typeof x==="object"?(x.id||x.video_id||x.videoId||""):x)}).filter(Boolean);
 }
-function handleFromStorage(){
-try{
-var p=JSON.parse(store.get('moviee_profile')||'{}');
-var u=JSON.parse(store.get('moviee_user')||'{}');
-var h=p.handle||p.username||u.handle||u.username||'';
-return h?String(h).replace(/^@/,''):'';
-}catch(e){return''}
+function saveWatchlist(ids){try{localStorage.setItem("moviee_watchlist",JSON.stringify(ids))}catch(e){}}
+window.removeWatch=function(id,ev){
+if(ev)ev.stopPropagation();
+var ids=watchlistIds().filter(function(x){return String(x)!==String(id)});
+saveWatchlist(ids);renderWatchlist();$("navWatchCount").textContent=ids.length;
+};
+function miniCard(v,extra){
+var d=document.createElement("div");d.className="miniCard";
+d.onclick=function(){location.href="player.html?id="+encodeURIComponent(v.id)};
+d.innerHTML="<div class='thumb'>"+thumbHtml(v)+"</div><div class='cardBody'><h3></h3><p class='meta'>"+creatorName(v)+" • "+viewsText(v)+"</p>"+(extra||"")+"<span class='catPill'>"+labelFor(v.category)+"</span></div>";
+d.querySelector("h3").textContent=v.title||"Untitled video";
+return d;
 }
-function avatarFromStorage(){
-try{
-var p=JSON.parse(store.get('moviee_profile')||'{}');
-var u=JSON.parse(store.get('moviee_user')||'{}');
-return p.avatar_url||p.profile_pic_url||p.photo||u.avatar_url||u.profile_pic_url||u.photo||'';
-}catch(e){return''}
+function renderContinue(){
+var box=$("continueList"),map=historyMap(),ids=Object.keys(map),items=[];
+ids.forEach(function(id){
+var v=findVideo(id);if(!v)return;
+var h=map[id],dur=h.duration||parseFloat(v.duration_seconds||v.duration||0)||0;
+var pct=dur>0?Math.min(100,Math.round(h.position/dur*100)):0;
+items.push({v:v,pos:h.position,pct:pct,ts:h.ts||0});
+});
+items.sort(function(a,b){return b.ts-a.ts});
+if(!items.length){box.innerHTML="<div class='emptyBox'><b>Nothing to resume yet</b>Videos you watch will show here, and you can continue from your last position.</div>";return}
+box.innerHTML="<div class='hscroll'></div>";
+var row=box.querySelector(".hscroll");
+items.forEach(function(it){
+var extra="<div class='track'><div class='trackBar' style='width:"+it.pct+"%'></div></div><p class='meta'>Resume at "+fmtPos(it.pos)+(it.pct?" • "+it.pct+"% watched":"")+"</p>";
+row.appendChild(miniCard(it.v,extra));
+});
 }
-function renderDrawerUser(prof){
-var p=prof||{};
-var name=p.display_name||p.channel_name||p.full_name||p.name||displayNameFromStorage()||'Guest';
-var handle=p.handle||p.username||handleFromStorage()||'guest';
-var av=p.avatar_url||p.profile_pic_url||p.photo||avatarFromStorage();
-document.getElementById('drawerName').textContent=name;
-document.getElementById('drawerHandle').textContent='@'+String(handle).replace(/^@/,'');
-var da=document.getElementById('drawerAvatar');
-if(av){da.innerHTML='<img src="'+esc(av)+'" alt="">'}else{da.textContent=initials(name)}
-var ta=document.getElementById('topAvatar');
-if(av){ta.innerHTML='<img src="'+esc(av)+'" alt="">'}else{ta.textContent=initials(name)}
+function renderWatchlist(){
+var box=$("watchlistList"),ids=watchlistIds(),vids=[];
+ids.forEach(function(id){var v=findVideo(id);if(v)vids.push(v)});
+$("navWatchCount").textContent=vids.length;
+if(!vids.length){box.innerHTML="<div class='emptyBox'><b>Watchlist is empty</b>Open a video and tap <svg class='wlSvg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z'/></svg> below the player to save it here.</div>";return}
+box.innerHTML="<div class='hscroll'></div>";
+var row=box.querySelector(".hscroll");
+vids.forEach(function(v){
+var card=miniCard(v,"<p class='meta'>Saved video</p>");
+var btn=document.createElement("button");btn.className="removeBtn";btn.textContent="×";btn.title="Remove from watchlist";
+btn.onclick=function(ev){window.removeWatch(v.id,ev)};
+card.querySelector(".thumb").appendChild(btn);
+row.appendChild(card);
+});
 }
-function planNameFromRow(r){
-if(!r)return'';
-return r.plan_name||r.plan||r.name||r.tier||'';
-}
-function renderSubscriptions(rows,myPlanRow){
-var subObj=myPlanRow||null;
-if(!subObj){try{subObj=JSON.parse(store.get('moviee_subscription')||'null')}catch(e){}}
-var rowsArr=Array.isArray(rows)?rows:[];
-var box=document.getElementById('drawerPlan');
-if(!box)return;
-if(subObj&&planNameFromRow(subObj)){
-var end=fmtDate(subObj.current_period_end||subObj.expires_at||subObj.end_date);
-box.innerHTML='<b>'+esc(planNameFromRow(subObj))+'</b><p>'+esc(subObj.status||'Active')+(end?' until '+esc(end):'')+'</p><a href="pricing.html">Manage subscription</a>';
-return;
-}
-if(subObj&&(subObj.status||subObj.current_period_end)){
-var end2=fmtDate(subObj.current_period_end||subObj.expires_at||subObj.end_date);
-box.innerHTML='<b>Active</b><p>'+esc(subObj.status||'')+(end2?' until '+esc(end2):'')+'</p><a href="pricing.html">Manage subscription</a>';
-return;
-}
-if(rowsArr.length){
-var r=rowsArr[0];
-var end3=fmtDate(r.current_period_end||r.expires_at||r.end_date);
-box.innerHTML='<b>'+esc(planNameFromRow(r)||'Active')+'</b><p>'+esc(r.status||'')+(end3?' until '+esc(end3):'')+'</p><a href="pricing.html">Manage subscription</a>';
-return;
-}
-box.innerHTML='<b>No active plan</b><p>Subscribe to watch unlimited.</p><a href="pricing.html">View plans</a>';
-}
-function creatorKey(c){
-return String(c.creator_id||c.channel_id||c.owner_id||c.user_id||c.id||'');
-}
-function creatorNameOf(c,profilesById){
-var id=creatorKey(c);
-var p=profilesById&&id?profilesById[id]:null;
-return (p&&(p.display_name||p.channel_name||p.full_name||p.name))||c.creator_name||c.channel_name||c.channel||c.name||c.display_name||'Creator';
-}
-function creatorAvatarOf(c,profilesById){
-var id=creatorKey(c);
-var p=profilesById&&id?profilesById[id]:null;
-return (p&&(p.avatar_url||p.profile_pic_url||p.photo))||c.creator_avatar||c.avatar_url||c.channel_avatar||c.photo||'';
-}
-function isFollowing(cid,followRows){
-if(!cid)return false;
-return (followRows||[]).some(function(r){return String(r.creator_id||r.channel_id||'')===String(cid)});
-}
-function openVideo(id){if(id)window.location.href='player.html?id='+encodeURIComponent(id)}
-function cardHTML(v,profilesById,followRows,myId){
-var title=esc(v.title||v.name||'Untitled video');
-var thumb=thumbOf(v);
-var cid=creatorKey(v);
-var cname=creatorNameOf(v,profilesById);
-var cav=creatorAvatarOf(v,profilesById);
-var views=v.views||v.view_count||0;
-var meta=[categoryLabel(v),views?Number(views).toLocaleString('en-ZA')+' views':'',timeAgo(v.created_at||v.published_at)].filter(Boolean).join(' • ');
-var following=isFollowing(cid,followRows);
-var followBtn='';
-if(cid&&myId&&String(cid)!==String(myId)){
-followBtn='<button class="followBtn'+(following?' following':'')+'" onclick="event.stopPropagation();toggleFollowHome(this,\''+esc(cid)+'\')">'+(following?'Following':'Follow')+'</button>';
-}
-var avatarHTML=cav?'<img src="'+esc(cav)+'" alt="">':esc(initials(cname));
-return '<article class="card" onclick="openVideo(\''+esc(v.id||'')+'\')">'+
-'<div class="thumb">'+(thumb?'<img src="'+esc(thumb)+'" alt="">':'')+'<span class="badge'+(v.is_featured?' hot':'')+'">'+esc(categoryLabel(v))+'</span><span class="play">▶</span></div>'+
-'<div class="cardBody"><h3>'+title+'</h3><div class="meta">'+esc(meta)+'</div>'+
-'<div class="creatorRow"><span class="miniAv">'+avatarHTML+'</span><span>'+esc(cname)+'</span>'+followBtn+'</div>'+
-'</div></article>';
-}
-function liveCardHTML(v,profilesById){
-var title=esc(v.title||v.name||'Untitled');
-var thumb=thumbOf(v);
-return '<article class="liveCard" onclick="openVideo(\''+esc(v.id||'')+'\')"><div class="thumb">'+(thumb?'<img src="'+esc(thumb)+'" alt="">':'')+'<span class="badge hot">▶ '+esc(categoryLabel(v))+'</span></div><div class="cardBody"><h3>'+title+'</h3><div class="meta">'+esc(timeAgo(v.created_at||v.published_at))+'</div></div></article>';
-}
-var allVideos=[],profilesById={},followRowsCache=[],currentCat='All',myIdCache='';
-function applyCategory(cat){
-currentCat=cat||'All';
-var chips=document.querySelectorAll('#catChips .chip');
-chips.forEach(function(ch){ch.classList.toggle('active',ch.dataset.cat===currentCat)});
-renderGrid();
+function renderChips(){
+var box=$("chips");box.innerHTML="";
+CATS.forEach(function(c){
+var count=c.v==="All"?allVideos.length:allVideos.filter(function(v){return catMatch(v.category,c.v)}).length;
+var b=document.createElement("button");
+b.className="chip"+(currentCat===c.v?" active":"");
+b.innerHTML=c.l+(count?"<small>"+count+"</small>":"");
+b.onclick=function(){currentCat=c.v;renderChips();renderDiscover()};
+box.appendChild(b);
+});
 }
 function filteredVideos(){
-if(currentCat==='All')return allVideos;
-return allVideos.filter(function(v){return categoryLabel(v)===currentCat});
-}
-function renderGrid(){
-var grid=document.getElementById('videoGrid');
-var empty=document.getElementById('gridEmpty');
-var list=filteredVideos();
-document.getElementById('mainTitle').textContent=currentCat==='All'?'Recommended for you':currentCat;
-if(!list.length){grid.innerHTML='';empty.style.display='block';return}
-empty.style.display='none';
-grid.innerHTML=list.map(function(v){return cardHTML(v,profilesById,followRowsCache,myIdCache)}).join('');
-}
-function renderHero(v){
-if(!v)return;
-var img=thumbOf(v);
-if(img)document.getElementById('heroImg').src=img;
-document.getElementById('heroTitle').textContent=v.title||v.name||'Welcome to Moviee';
-document.getElementById('heroDesc').textContent=v.description||v.desc||'Movies, series, podcasts, music videos, vlogs, reality shows, comedy and documentaries from creators you love.';
-document.getElementById('heroKicker').textContent='● '+categoryLabel(v);
-document.getElementById('heroWatch').onclick=function(){openVideo(v.id)};
-document.getElementById('heroMore').onclick=function(){openVideo(v.id)};
-}
-function renderContinue(videos){
-var box=document.getElementById('continueRow');
-try{
-var raw=JSON.parse(store.get('moviee_continue_watching')||'[]');
-var ids=Array.isArray(raw)?raw.map(function(x){return typeof x==='string'?x:(x.id||x.video_id||'')}).filter(Boolean):[];
-var list=ids.map(function(id){return videos.find(function(v){return String(v.id)===String(id)})}).filter(Boolean);
-if(!list.length)list=videos.slice(0,6);
-if(!list.length){box.innerHTML='<div class="empty"><b>Nothing here yet</b><p>Videos you watch will appear here so you can finish them later.</p></div>';return}
-box.innerHTML='<div class="liveRow">'+list.map(function(v){return liveCardHTML(v,profilesById)}).join('')+'</div>';
-}catch(e){box.innerHTML='<div class="empty"><b>Nothing here yet</b><p>Videos you watch will appear here so you can finish them later.</p></div>'}
-}
-function renderCreators(videos,profiles){
-var box=document.getElementById('creatorRow');
-var seen={},creators=[];
-videos.forEach(function(v){
-var cid=creatorKey(v);if(!cid||seen[cid])return;seen[cid]=true;
-creators.push({id:cid,name:creatorNameOf(v,profiles),avatar:creatorAvatarOf(v,profiles),sample:v});
-});
-creators=creators.slice(0,12);
-if(!creators.length){box.innerHTML='<div class="empty"><b>No creators yet</b><p>Creators will appear here after uploads.</p></div>';return}
-box.innerHTML='<div class="liveRow">'+creators.map(function(c){
-var av=c.avatar?'<img src="'+esc(c.avatar)+'" alt="">':esc(initials(c.name));
-return '<article class="liveCard" onclick="openVideo(\''+esc(c.sample.id||'')+'\')"><div class="thumb">'+(thumbOf(c.sample)?'<img src="'+esc(thumbOf(c.sample))+'" alt="">':'')+'<span class="badge hot">Creator</span></div><div class="cardBody"><div class="creatorRow" style="margin-top:0"><span class="miniAv">'+av+'</span><span>'+esc(c.name)+'</span></div></div></article>';
-}).join('')+'</div>';
-}
-function renderNew(videos){
-var box=document.getElementById('newGrid');
-var list=videos.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0)}).slice(0,8);
-if(!list.length){box.innerHTML='';return}
-box.innerHTML=list.map(function(v){return cardHTML(v,profilesById,followRowsCache,myIdCache)}).join('');
-}
-function updateCounts(videos){
-var counts={};
-videos.forEach(function(v){var c=categoryLabel(v);counts[c]=(counts[c]||0)+1});
-var map={movies:'Movie',series:'Series',podcasts:'Podcast',music:'Music Video',vlogs:'Vlog',reality:'Reality Show',comedy:'Comedy',documentary:'Documentary'};
-document.querySelectorAll('[data-count]').forEach(function(el){
-var cat=map[el.dataset.count];var n=counts[cat]||0;el.textContent=n?String(n):'';
+return allVideos.filter(function(v){
+var catOk=currentCat==="All"||catMatch(v.category,currentCat);
+if(!catOk)return false;
+if(!query)return true;
+var hay=norm((v.title||"")+" "+(v.category||"")+" "+creatorName(v));
+return hay.indexOf(query)>-1;
 });
 }
-function doTopSearch(){
-var q=document.getElementById('topSearch').value.trim();
-window.location.href='discover.html'+(q?'?q='+encodeURIComponent(q):'');
-}
-document.getElementById('topSearch').addEventListener('keydown',function(e){if(e.key==='Enter')doTopSearch()});
-document.getElementById('catChips').addEventListener('click',function(e){
-var b=e.target.closest('.chip');if(!b)return;applyCategory(b.dataset.cat);
-});
-function load(){
-if(!window.__movieeSubOk)return;
-var myId=userIdFromStorage();
-myIdCache=myId;
-var myChannel='';
-try{var u=JSON.parse(store.get('moviee_user')||'{}');myChannel=u.channel||u.channel_name||''}catch(e){}
-var subsQuery=myId?('select=*&user_id=eq.'+encodeURIComponent(myId)+'&order=current_period_end.desc&limit=5'):'select=*&limit=0';
-Promise.all([
-getTable('videos','select=*&order=created_at.desc&limit=100'),
-getTable('profiles','select=*&limit=200'),
-getTable('creator_subscriptions',myId?('select=*&viewer_id=eq.'+encodeURIComponent(myId)+'&limit=10000'):'select=*&limit=0'),
-getTable('subscriptions',subsQuery),
-getTable('categories','select=*&limit=100')
-]).then(function(r){
-var videos=Array.isArray(r[0])?r[0]:[];
-allVideos=videos;
-profilesById={};
-(r[1]||[]).forEach(function(p){if(p&&p.id)profilesById[String(p.id)]=p});
-followRowsCache=Array.isArray(r[2])?r[2]:[];
-var normalizedSubs=[];
-(r[3]||[]).forEach(function(x){
-if(x&&x.user_id&&String(x.user_id)===String(myId))normalizedSubs.push(x);
-});
-var myPlanRow=normalizedSubs[0]||null;
-renderDrawerUser(profilesById[myId]);
-renderSubscriptions(normalizedSubs,myPlanRow);
-var hero=videos.find(function(v){return v.is_featured})||videos[0];
-renderHero(hero);
-renderGrid();
-renderContinue(videos);
-renderCreators(videos,profilesById);
-renderNew(videos);
-updateCounts(videos);
-if(!videos.length){
-document.getElementById('videoGrid').innerHTML='';
-document.getElementById('gridEmpty').style.display='block';
-}
-});
-}
-function toggleFollowHome(btn,creatorId){
-if(!creatorId)return;
-var myId=userIdFromStorage();
-if(!myId){window.location.href='login.html';return}
-var followingNow=btn.classList.contains('following');
-btn.disabled=true;
-var headers2={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-fetch(SUPABASE_URL+'/rest/v1/rpc/set_follower',{
-method:'POST',headers:headers2,
-body:JSON.stringify({p_creator_id:String(creatorId),p_viewer_id:String(myId),p_following:!followingNow})
-}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,data:j}})})
-.then(function(res){
-if(res.ok){
-btn.disabled=false;
-btn.classList.toggle('following',!followingNow);
-btn.textContent=!followingNow?'Following':'Follow';
-followRowsCache=followRowsCache.filter(function(x){return String(x.creator_id||'')!==String(creatorId)});
-if(!followingNow)followRowsCache.push({creator_id:String(creatorId),viewer_id:String(myId)});
+function sortDiscover(list){
+var arr=list.slice();
+if(discoverSort==="trending"){
+arr.sort(function(a,b){return viewsFor(b)-viewsFor(a)});
+}else if(discoverSort==="recent"){
+arr.sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0)});
 }else{
-alert((res.data&&(res.data.message||res.data.error))||'Could not update follow. Please try again.');
-btn.disabled=false;
+var map=historyMap(),affinity={};
+Object.keys(map).forEach(function(id){var v=findVideo(id);if(v)affinity[catKey(v.category)]=(affinity[catKey(v.category)]||0)+1});
+arr.sort(function(a,b){
+var sa=(affinity[catKey(a.category)]||0)*1000+(viewsFor(a)/1000)+((new Date(a.created_at||0))/1e12);
+var sb=(affinity[catKey(b.category)]||0)*1000+(viewsFor(b)/1000)+((new Date(b.created_at||0))/1e12);
+return sb-sa;
+});
 }
-}).catch(function(){btn.disabled=false;alert('No connection. Please try again.')});
+return arr;
 }
+function renderCreatorResults(){
+var box=$("creatorResults");box.innerHTML="";
+if(!query)return;
+var matches=allProfiles.filter(function(p){
+var hay=norm((p.channel_name||"")+" "+(p.full_name||"")+" "+(p.name||"")+" "+(p.handle||""));
+return hay.indexOf(query)>-1;
+}).slice(0,5);
+if(!matches.length)return;
+var title=document.createElement("p");
+title.style.cssText="color:var(--muted);font-size:13px;margin-bottom:10px";
+title.textContent="Creators matching your search:";
+box.appendChild(title);
+matches.forEach(function(p){
+var name=profileName(p);
+var row=document.createElement("div");row.className="creatorRow";
+row.innerHTML="<div class='cAvatar'>"+(name?name.charAt(0).toUpperCase():"C")+"</div><div><b></b><small>"+(p.handle?"@"+String(p.handle).replace("@",""):"Creator")+"</small></div><span class='go'>View videos →</span>";
+row.querySelector("b").textContent=name||"Creator";
+row.onclick=function(){
+$("searchInput").value=name;query=norm(name);renderDiscover();
+document.getElementById("discover").scrollIntoView({behavior:"smooth"});
+};
+box.appendChild(row);
+});
+}
+function renderDiscover(){
+var list=sortDiscover(filteredVideos());
+var grid=$("grid"),empty=$("empty");
+var u=currentUser();
+$("pageTitle").textContent=(u.name||u.full_name)?"Hi, "+String(u.name||u.full_name).split(" ")[0]:"Home";
+$("resultCount").textContent=list.length+(list.length===1?" video":" videos")+(query?" for \""+query+"\"":"")+(currentCat!=="All"?" in "+labelFor(currentCat):"")+" • "+discoverSort;
+renderCreatorResults();
+grid.innerHTML="";
+if(!list.length){
+if(!query&&currentCat==="All"&&sponsoredAds.length){empty.style.display="none";grid.appendChild(sponsoredCard(sponsoredAds[0]));trackAd(sponsoredAds[0],"billable");return}
+empty.style.display="block";
+if(query){$("emptyTitle").textContent="No results for your search";$("emptyText").textContent="Try a different word, or tap All to see everything."}
+else if(currentCat==="All"){$("emptyTitle").textContent="No videos yet";$("emptyText").textContent="Videos uploaded will appear here."}
+else{$("emptyTitle").textContent="No videos in "+labelFor(currentCat)+" yet";$("emptyText").textContent="Videos uploaded in this category will appear here."}
+return;
+}
+empty.style.display="none";
+list.forEach(function(v){
+var a=document.createElement("a");a.className="card";a.href="player.html?id="+encodeURIComponent(v.id);
+var date=fmtDate(v.created_at);
+a.innerHTML="<div class='thumb'>"+thumbHtml(v)+"</div><div class='cardBody'><h3></h3><p class='meta'>"+creatorName(v)+(date?" • "+date:"")+" • "+viewsText(v)+"</p><span class='catPill'>"+labelFor(v.category)+"</span></div>";
+a.querySelector("h3").textContent=v.title||"Untitled video";
+grid.appendChild(a);
+});
+insertSponsoredCards();
+}
+function localSubCreatorIds(){
+var ids=[];
+["moviee_subscriptions","moviee_following","moviee_my_subscriptions"].forEach(function(k){
+var arr=parseKey(k);if(!Array.isArray(arr))return;
+arr.forEach(function(x){var id=String(typeof x==="object"?(x.creator_id||x.channel_id||x.id||""):x);if(id&&ids.indexOf(id)<0)ids.push(id)});
+});
+return ids;
+}
+function normalizedSubs(){
+var map={},out=[];
+function add(cid,row){cid=String(cid||"");if(!cid||map[cid])return;map[cid]=true;out.push({creator_id:cid,row:row||{}})}
+localSubCreatorIds().forEach(function(id){add(id,{})});
+subRows.forEach(function(r){
+var cid=r.creator_id||r.channel_id||r.followed_id||r.subscribed_to||r.creatorId;
+if(r.viewer_id&&userId()&&String(r.viewer_id)!==userId())return;
+add(cid,r);
+});
+return out;
+}
+window.cancelSub=function(cid,rowId){
+if(!confirm("Cancel subscription to this creator?"))return;
+var ids=localSubCreatorIds().filter(function(x){return String(x)!==String(cid)});
+try{localStorage.setItem("moviee_subscriptions",JSON.stringify(ids))}catch(e){}
+subRows=subRows.filter(function(r){return String(r.creator_id||r.channel_id||"")!==String(cid)});
+if(rowId){
+fetch(SUPABASE_URL+"/rest/v1/creator_subscriptions?id=eq."+encodeURIComponent(rowId),{method:"DELETE",headers:headers()}).catch(function(){});
+fetch(SUPABASE_URL+"/rest/v1/subscriptions?id=eq."+encodeURIComponent(rowId),{method:"DELETE",headers:headers()}).catch(function(){});
+}
+renderSubscriptions();renderNotifications();
+alert("Subscription cancelled.");
+};
+function renderSubscriptions(){
+var panel=$("subsPanel"),subs=normalizedSubs();
+var subObj=parseKey("moviee_subscription")||{};
+var myPlan=subObj.plan||currentUser().plan||currentUser().subscription_plan||"";
+var myEnds=subObj.expires_at||subObj.ends_at||currentUser().subscription_ends||currentUser().expires_at||"";
+var uid=userId();
+if(uid){
+for(var i=0;i<subRows.length;i++){
+var r=subRows[i];
+var rid=String(r.user_id||r.viewer_id||"");
+if(rid!==uid)continue;
+var ends=r.current_period_end||r.expires_at||r.ends_at||"";
+var st=String(r.status||"active").toLowerCase();
+if(st==="active"&&(!ends||new Date(ends)>new Date())){
+myPlan=plansMap[String(r.plan_id||"")]||myPlan||"Moviee plan";
+myEnds=ends||myEnds;
+break;
+}
+}
+}
+var head="<div class='rowItem'><div class='grow'><b>Moviee plan</b><small>"+(myPlan?("Plan: "+myPlan):"No active plan saved on this device")+(myEnds?("<br>Ends / renews: "+fmtDate(myEnds)):"")+"</small></div><span class='pill "+(myPlan?"active":"")+"'>"+(myPlan?"Active":"Not active")+"</span></div>";
+if(!subs.length){
+panel.innerHTML=head+"<p style='color:var(--muted);font-size:14px;line-height:1.55;padding-top:10px'>You are not subscribed to any creator yet. Open a creator video and subscribe there, new videos from them will show here.</p>";
+}else{
+panel.innerHTML=head;
+subs.forEach(function(s){
+var c=creators[String(s.creator_id)]||{};
+var name=c.channel_name||c.full_name||c.name||"Creator";
+var ends=s.row.expires_at||s.row.ends_at||s.row.current_period_end||myEnds||"";
+var status=s.row.status||s.row.subscription_status||(myPlan?"active":"subscribed");
+var row=document.createElement("div");row.className="rowItem";
+row.innerHTML="<div class='cAvatar'>"+name.charAt(0).toUpperCase()+"</div><div class='grow'><b></b><small>Status: "+status+(ends?("<br>Expires: "+fmtDate(ends)):"")+"</small></div><span class='pill active'>Subscribed</span><button class='smallBtn danger'>Cancel</button>";
+row.querySelector("b").textContent=name;
+row.querySelector("button").onclick=function(){window.cancelSub(s.creator_id,s.row.id||"")};
+panel.appendChild(row);
+});
+}
+var newVids=[];
+if(subs.length){
+var cids=subs.map(function(s){return String(s.creator_id)});
+newVids=allVideos.filter(function(v){return cids.indexOf(String(v.creator_id||""))>-1});
+newVids.sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0)});
+}
+var box=$("subNewVideos");
+if(newVids.length){
+box.innerHTML="<div class='secHead' style='margin-top:0'><div><h2 style='font-size:17px'>New from your creators</h2></div></div><div class='hscroll'></div>";
+var r=box.querySelector(".hscroll");
+newVids.slice(0,10).forEach(function(v){r.appendChild(miniCard(v,"<p class='meta'>"+fmtDate(v.created_at)+"</p>"))});
+}else box.innerHTML="";
+}
+function buildNotifications(){
+var items=[],subs=normalizedSubs(),cids=subs.map(function(s){return String(s.creator_id)});
+if(cids.length){
+allVideos.filter(function(v){return cids.indexOf(String(v.creator_id||""))>-1}).slice(0,10).forEach(function(v){
+items.push({title:"New video from "+creatorName(v),sub:v.title||"Untitled video",date:v.created_at||"",id:v.id});
+});
+}
+var local=parseKey("moviee_notifications");
+if(Array.isArray(local)){local.forEach(function(n){items.push({title:n.title||"Moviee notification",sub:n.body||n.text||"",date:n.created_at||n.ts||"",id:n.video_id||n.id||""})})}
+notifItems=items;
+var readAt=parseFloat(storeGet("moviee_notif_read_at")||0)||0;
+var unread=items.filter(function(n){return new Date(n.date||0).getTime()>readAt}).length;
+var badge=$("notifBadge");badge.textContent=unread;badge.className="badgeDot"+(unread?" show":"");
+var nav=$("navNotifCount");nav.style.display=unread?"":"none";nav.textContent=unread;
+renderNotificationList();
+}
+function renderNotificationList(){
+var box=$("notifList");
+if(!notifItems.length){box.innerHTML="<p style='color:var(--muted);font-size:14px'>No notifications yet. Subscribe to creators and their new videos will show here.</p>";return}
+box.innerHTML="";
+notifItems.forEach(function(n){
+var d=document.createElement("div");d.className="notifItem";
+d.innerHTML="<b></b><small></small><small>"+fmtDate(n.date)+"</small>";
+d.querySelector("b").textContent=n.title;
+d.querySelectorAll("small")[0].textContent=n.sub||"";
+if(n.id){d.style.cursor="pointer";d.onclick=function(){location.href="player.html?id="+encodeURIComponent(n.id)}}
+box.appendChild(d);
+});
+}
+function renderNotifications(){buildNotifications()}
+function renderDrawerUser(){
+var u=currentUser(),p=currentProfile();
+var name=u.full_name||u.name||p.name||"Viewer";
+var sub=u.phone||u.whatsapp_number||u.email||p.handle||"@viewer";
+$("drawerName").textContent=name;
+var subTxt=String(sub);
+$("drawerSub").textContent=(subTxt.indexOf("@")===0||/^\d+$/.test(subTxt.replace(/\s/g,"")))?subTxt:("@"+subTxt.replace(/\s/g,""));
+$("drawerAvatar").textContent=name.charAt(0).toUpperCase();
+}
+function trackAd(ad,kind){
+if(!ad||!ad.id)return;
+if(kind==="billable"){
+var key=String(ad.id);
+if(countedAds[key])return;
+countedAds[key]=true;
+}
+try{
+fetch(SUPABASE_URL+"/rest/v1/rpc/ad_increment",{
+method:"POST",
+headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},
+body:JSON.stringify({p_ad_id:ad.id,p_kind:kind})
+}).catch(function(){});
+}catch(e){}
+}
+function adEligible(a){
+var now=new Date();
+if(a.start_date&&new Date(a.start_date)>now)return false;
+if(a.end_date&&new Date(a.end_date)<now)return false;
+var est=parseInt(a.estimated_views||0,10)||0;
+var bill=parseInt(a.billable_views||0,10)||0;
+if(est>0&&bill>=est)return false;
+return true;
+}
+function adLink(ad){
+var d=String((ad&&ad.destination)||"").trim();if(!d)return"";
+if(ad.dest_type==="whatsapp"){
+var num=d.replace(/\D/g,"");
+if(num.indexOf("0")===0)num="27"+num.slice(1);
+else if(num.length===9)num="27"+num;
+return num?"https://wa.me/"+num:"";
+}
+return/^https?:\/\//i.test(d)?d:"https://"+d;
+}
+window.openAd=function(ad){trackAd(ad,"click");var u=adLink(ad);if(u)window.open(u,"_blank")};
+function adMediaHtml(ad,autoplay){
+var url=ad.video_url||ad.video||"";
+var isVideo=/\.(mp4|webm|mov)(\?|$)/i.test(url);
+if(isVideo){
+return autoplay
+?'<video src="'+escAttr(url)+'" autoplay muted loop playsinline></video>'
+:'<video src="'+escAttr(url)+'#t=1" muted playsinline preload="metadata"></video><div class="playBadge"><span>▶</span></div>';
+}
+return '<img src="'+escAttr(url)+'" alt="" loading="lazy">';
+}
+function renderBanner(){
+var box=$("bannerAd");
+if(!box)return;
+if(!bannerAds.length){box.className="bannerWrap";box.innerHTML="";return}
+function showBanner(){
+var ad=bannerAds[bannerIdx%bannerAds.length];
+currentBannerAd=ad;
+window.currentBannerAd=ad;
+trackAd(ad,"billable");
+box.className="bannerWrap show";
+box.innerHTML="<div class='bannerCard' onclick='openAd(currentBannerAd)'><span class='sponsoredLabel'>Sponsored</span>"
++adMediaHtml(ad,true)
++"<div class='bannerBody'><div><h3></h3><p></p></div><span class='bannerCta'>"
++escAttr(ad.cta||"Learn more")+"</span></div></div>";
+box.querySelector("h3").textContent=ad.title||"Sponsored";
+box.querySelector(".bannerBody p").textContent=ad.advertiser||ad.campaign||"";
+}
+showBanner();
+if(bannerTimer)clearInterval(bannerTimer);
+if(bannerAds.length>1){
+bannerTimer=setInterval(function(){bannerIdx++;showBanner()},7000);
+}
+}
+function sponsoredCard(ad){
+var d=document.createElement("div");
+d.className="card";
+d.onclick=function(){window.openAd(ad)};
+d.innerHTML="<div class='thumb'>"+adMediaHtml(ad,false)+"</div><div class='cardBody'><h3></h3><p class='meta'></p><span class='catPill sponPill'>Sponsored</span> <span class='catPill'>"+escAttr(ad.cta||"Learn more")+"</span></div>";
+d.querySelector("h3").textContent=ad.title||"Sponsored";
+d.querySelector(".meta").textContent=ad.advertiser||ad.campaign||"Sponsored";
+return d;
+}
+function insertSponsoredCards(){
+var grid=$("grid");
+if(query||currentCat!=="All"||!sponsoredAds.length||!grid)return;
+var slots=[];
+if(grid.children.length>=6)slots=[6,2];
+else if(grid.children.length>=2)slots=[2];
+else if(grid.children.length>=1)slots=[1];
+else slots=[0];
+for(var i=slots.length-1;i>=0;i--){
+var ad=sponsoredAds[i%sponsoredAds.length];
+var card=sponsoredCard(ad);
+trackAd(ad,"billable");
+var ref=grid.children[slots[i]]||null;
+if(ref)grid.insertBefore(card,ref);else grid.appendChild(card);
+}
+}
+function load(){
+Promise.all([
+getTable("videos","select=*&order=created_at.desc&limit=200"),
+getTable("profiles","select=*&limit=1000"),
+getTable("creator_subscriptions","select=*&limit=200"),
+getTable("subscriptions","select=*&limit=200"),
+getTable("ads","select=*&active=eq.true&order=created_at.desc&limit=50"),
+getTable("video_views","select=video_id,creator_id,viewer_id,seconds_watched&limit=10000"),
+getTable("plans","select=*&limit=20")
+]).then(function(r){
+allVideos=r[0]||[];
+var localNow=localVideos();
+localNow.forEach(function(v){
+if(!v||!v.id)return;
+var exists=false;
+for(var li=0;li<allVideos.length;li++){if(String(allVideos[li].id)===String(v.id)){exists=true;break}}
+if(!exists)allVideos.unshift(v);
+});
+allProfiles=r[1]||[];
+creators={};
+allProfiles.forEach(function(p){creators[String(p.id)]=p});
+subRows=(r[2]||[]).concat(r[3]||[]);
+plansMap={};
+(r[6]||[]).forEach(function(pl){plansMap[String(pl.id)]=pl.name||pl.slug||"Moviee plan"});
+var creatorByVideo={};
+allVideos.forEach(function(v){creatorByVideo[String(v.id||"")]=String(v.creator_id||v.creatorId||"")});
+viewStats={};
+(r[5]||[]).forEach(function(x){
+var vid=String(x.video_id||"");
+if(!vid)return;
+var ownId=String(x.creator_id||creatorByVideo[vid]||"");
+if(x.viewer_id&&ownId&&String(x.viewer_id)===ownId)return;
+if(!viewStats[vid])viewStats[vid]={views:0,sec:0};
+viewStats[vid].views+=1;
+viewStats[vid].sec+=parseFloat(x.seconds_watched||0)||0;
+});
+var activeAds=r[4]||[];
+bannerAds=activeAds.filter(function(a){return String(a.format||"").toLowerCase()==="banner"&&adEligible(a)});
+sponsoredAds=activeAds.filter(function(a){return String(a.format||"").toLowerCase()==="sponsored"&&adEligible(a)});
+renderBanner();
+renderDrawerUser();
+renderChips();
+renderDiscover();
+renderContinue();
+renderWatchlist();
+renderSubscriptions();
+buildNotifications();
+});
+}
+function toggleSearch(force){
+var box=$("searchBox");
+var show=typeof force==="boolean"?force:!box.classList.contains("show");
+box.classList.toggle("show",show);
+if(show)setTimeout(function(){$("searchInput").focus()},50);
+}
+$("searchBtn").onclick=function(){toggleSearch()};
+$("bellBtn").onclick=function(){location.href="notifications.html"};
+$("markReadBtn").onclick=function(){try{localStorage.setItem("moviee_notif_read_at",String(Date.now()))}catch(e){}buildNotifications()};
+$("bottomSearch").onclick=function(){toggleSearch(true);window.scrollTo({top:0,behavior:"smooth"})};
+$("clearSearch").onclick=function(){$("searchInput").value="";query="";renderDiscover();$("searchInput").focus()};
+$("searchInput").addEventListener("input",function(e){query=norm(e.target.value);renderDiscover()});
+document.querySelectorAll(".sortBtn").forEach(function(b){
+b.onclick=function(){
+document.querySelectorAll(".sortBtn").forEach(function(x){x.classList.remove("active")});
+b.classList.add("active");discoverSort=b.getAttribute("data-sort");renderDiscover();
+};
+});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}
 renderDrawerUser();
 load();
-setInterval(load,30000);
-</script>
-<script>
-(function(){
-var input=document.getElementById('topSearch');if(!input)return;
-input.addEventListener('input',function(){
-var q=input.value.trim().toLowerCase();if(q.length<2)return;
-clearTimeout(window.__homeSearchT);
-window.__homeSearchT=setTimeout(function(){
-fetch('https://rgxljpmgfvhrzqkdcfoo.supabase.co/rest/v1/videos?select=id,title,description,thumbnail_url,category_id,created_at&or=(title.ilike.%25'+encodeURIComponent(q)+'%25,description.ilike.%25'+encodeURIComponent(q)+'%25)&order=created_at.desc&limit=8',{headers:{'apikey':'sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t','Authorization':'Bearer sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t'}})
-.then(function(r){return r.ok?r.json():[]}).then(function(rows){
-if(!rows.length)return;
-var first=rows[0];
-var old=document.getElementById('homeSearchHint');if(old)old.remove();
-var d=document.createElement('div');d.id='homeSearchHint';
-d.style.cssText='position:fixed;top:64px;left:12px;right:12px;z-index:80;background:#0A1930;border:1px solid #1E2F4D;border-radius:16px;padding:12px;max-width:1240px;margin:0 auto';
-d.innerHTML='<b style="color:#00E5C0">Top result</b><div style="margin-top:6px;font-weight:800">'+String(first.title||'Untitled')+'</div><div style="color:#B0B8C5;font-size:13px;margin-top:4px">Tap to open</div>';
-d.onclick=function(){window.location.href='player.html?id='+encodeURIComponent(first.id)};
-document.body.appendChild(d);
-setTimeout(function(){d.remove()},4000);
-}).catch(function(){});
-},350);
-});
-})();
-</script>
-<script>
-(function(){
-var drawer=document.getElementById('drawer');if(!drawer)return;
-var box=document.createElement('div');
-box.style.cssText='margin:14px 0 4px;background:#0A1930;border:1px solid #1E2F4D;border-radius:16px;padding:14px';
-box.innerHTML='<b style="color:#00E5C0;display:block;margin-bottom:8px">Search Moviee</b><input id="drawerSearch" type="text" placeholder="Search videos or creators..." style="width:100%;background:#071224;border:1px solid #1E2F4D;border-radius:10px;color:#fff;padding:11px 12px;outline:none"><div id="drawerSearchResults" style="margin-top:10px;color:#B0B8C5;font-size:13px;line-height:1.5">Type at least 2 letters.</div>';
-var planbox=document.getElementById('drawerPlan');
-if(planbox&&planbox.parentNode)planbox.parentNode.insertBefore(box,planbox.nextSibling);
-else drawer.appendChild(box);
-var input=box.querySelector('#drawerSearch');
-var out=box.querySelector('#drawerSearchResults');
-var timer=null;
-input.addEventListener('input',function(){
-var q=input.value.trim();if(q.length<2){out.textContent='Type at least 2 letters.';return}
-clearTimeout(timer);
-timer=setTimeout(function(){
-var headers={'apikey':'sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t','Authorization':'Bearer sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t'};
-Promise.all([
-fetch('https://rgxljpmgfvhrzqkdcfoo.supabase.co/rest/v1/videos?select=id,title,description,thumbnail_url,category_id,created_at&or=(title.ilike.%25'+encodeURIComponent(q)+'%25,description.ilike.%25'+encodeURIComponent(q)+'%25)&order=created_at.desc&limit=8',{headers:headers}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}),
-fetch('https://rgxljpmgfvhrzqkdcfoo.supabase.co/rest/v1/profiles?select=id,display_name,channel_name,full_name,name,avatar_url&or=(display_name.ilike.%25'+encodeURIComponent(q)+'%25,channel_name.ilike.%25'+encodeURIComponent(q)+'%25,full_name.ilike.%25'+encodeURIComponent(q)+'%25,name.ilike.%25'+encodeURIComponent(q)+'%25)&limit=8',{headers:headers}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})
-]).then(function(r){
-var vids=r[0]||[],profs=r[1]||[];
-var html='';
-if(vids.length){html+='<div style="color:#fff;font-weight:800;margin-bottom:6px">Videos</div>'+vids.map(function(v){return '<div onclick="location.href=\\'player.html?id='+encodeURIComponent(v.id)+'\\'" style="padding:8px 6px;border-bottom:1px solid #1E2F4D;cursor:pointer;color:#E8EEF7">'+String(v.title||'Untitled')+'</div>'}).join('')}
-if(profs.length){html+='<div style="color:#fff;font-weight:800;margin:10px 0 6px">Creators</div>'+profs.map(function(p){var n=p.display_name||p.channel_name||p.full_name||p.name||'Creator';return '<div onclick="location.href=\\'creator-profile.html?id='+encodeURIComponent(p.id)+'\\'" style="padding:8px 6px;border-bottom:1px solid #1E2F4D;cursor:pointer;color:#E8EEF7">'+String(n)+'</div>'}).join('')}
-out.innerHTML=html||'Nothing found for '+String(q);
-}).catch(function(){out.textContent='Search failed. Check connection.'});
-},350);
-});
-})();
 </script>
 </body>
 </html>
