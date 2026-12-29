@@ -117,6 +117,21 @@ function canonPhone(phone){
   if(d.length>9) d = d.slice(-9);
   return '27'+d;
 }
+async function getPhoneSessionToken(phone, pass){
+  try{
+    var res = await fetch(SUPABASE_URL+"/functions/v1/phone-session-exchange",{
+      method:"POST",
+      headers:sbHeaders(),
+      body:JSON.stringify({ phone: canonPhone(phone), password: pass })
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(res.ok && data && data.token){
+      localStorage.setItem('moviee_phone_token', data.token);
+      return data;
+    }
+  }catch(e){}
+  return null;
+}
 async function checkSubscription(userId){
   try{
     var res = await fetch(SUPABASE_URL+"/rest/v1/subscriptions?select=status,current_period_end&user_id=eq."+encodeURIComponent(userId)+"&order=current_period_end.desc&limit=1",{
@@ -136,6 +151,7 @@ async function loginWithPass(){
   if(!pass){ alert('Please enter your Password'); return; }
   var btn = document.getElementById('loginBtn');
   btn.disabled = true; btn.textContent = 'Logging in...';
+  localStorage.removeItem('moviee_phone_token');
   try{
     var res = await fetch(SUPABASE_URL+"/rest/v1/rpc/login_with_phone",{
       method:"POST",
@@ -143,20 +159,25 @@ async function loginWithPass(){
       body:JSON.stringify({p_phone: canonPhone(phone), p_password: pass})
     });
     var data = await res.json().catch(function(){ return {}; });
-    if(!res.ok || !data || !data.id){
-      alert('Cellphone or password is wrong. Use the same cellphone + password you used to Sign Up. Accounts created before the phone-only fix must Sign Up again.');
+    var row = Array.isArray(data) ? data[0] : data;
+    if(!res.ok || !row || !row.id){
+      alert('Cellphone or password is wrong. Use the same cellphone + password you used to Sign Up.');
       btn.disabled = false; btn.textContent = 'Login';
       return;
     }
+    btn.textContent = 'Logging in...';
+    var session = await getPhoneSessionToken(canonPhone(phone), pass);
+    var sessionUser = session && session.user ? session.user : null;
+
     var profile = {
-      id:String(data.id),
-      display_name:data.display_name || 'Moviee User',
-      name:data.display_name || 'Moviee User',
+      id:String((sessionUser && sessionUser.id) || row.id),
+      display_name:(sessionUser && sessionUser.display_name) || row.display_name || 'Moviee User',
+      name:(sessionUser && sessionUser.display_name) || row.display_name || 'Moviee User',
       phone:canonPhone(phone),
-      role:data.role || 'viewer',
-      channel:data.channel || '',
-      category:data.category || '',
-      payout:data.payout || 'monthly'
+      role:(sessionUser && sessionUser.role) || row.role || 'viewer',
+      channel:(sessionUser && sessionUser.channel) || row.channel || '',
+      category:(sessionUser && sessionUser.category) || row.category || '',
+      payout:(sessionUser && sessionUser.payout) || row.payout || 'monthly'
     };
     localStorage.setItem('moviee_profile', JSON.stringify(profile));
     localStorage.setItem('moviee_user', JSON.stringify(profile));
