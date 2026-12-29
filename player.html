@@ -824,10 +824,11 @@ filtered.slice(0,9).forEach(function(item){
 var b=document.createElement("button");b.className="card";b.type="button";
 var thumb=item.thumbnail_url||item.thumbnail||item.poster||"";
 var vsrc=vidSrc(item);
-var ts=item.created_at?new Date(item.created_at).getTime():(item.createdAt||item.ts||0);
+var ts=item.created_at?new Date(item.created_at).getTime():(item.createdAt||vidSrc(item)?item.createdAt||item.ts||0:0);
+var ts2=item.created_at?new Date(item.created_at).getTime():(item.createdAt||item.ts||0);
 var views=item.views||item.view_count||0;
 var handleText=cleanHandle(item.handle||item.username||"")||cleanHandle(item.creator_name||item.creator||"creator");
-b.innerHTML="<div class='thumb'></div><div class='pad'><strong></strong><p>@" + handleText + (ts?" • Posted "+timeAgoFromTs(ts):"") + (views?" • "+fmtCount(views)+" views":"") + "</p></div>";
+b.innerHTML="<div class='thumb'></div><div class='pad'><strong></strong><p>@" + handleText + (ts2?" • Posted "+timeAgoFromTs(ts2):"") + (views?" • "+fmtCount(views)+" views":"") + "</p></div>";
 var th=b.querySelector(".thumb");
 if(thumb){var im=document.createElement("img");im.alt="";im.src=thumb;th.appendChild(im)}
 else if(vsrc){var ve=document.createElement("video");ve.muted=true;ve.playsInline=true;ve.preload="metadata";ve.src=vsrc+"#t=1";th.appendChild(ve)}
@@ -924,6 +925,7 @@ else hideUI();
 v.addEventListener("play",function(){
 shell.classList.add("playing");
 document.getElementById("bigPlay").textContent="❚❚";
+document.getElementById("playBtn").textContent="▶";
 document.getElementById("playBtn").textContent="❚❚";
 lastCT=v.currentTime;showUI();
 checkSubscription();
@@ -1119,66 +1121,6 @@ document.querySelectorAll(".amt-btn").forEach(function(b){b.classList.remove("se
 selectedTip=n;
 }
 }
-function recordTip(amount,reference){
-var tips=[];try{tips=JSON.parse(store.get("moviee_tips")||"[]")}catch(e){tips=[]}
-var creatorShare=Math.round(amount*TIP_CREATOR_PERCENT)/100;
-var movieeShare=Math.round((amount-creatorShare)*100)/100;
-tips.push({amount:amount,creatorShare:creatorShare,movieeShare:movieeShare,ts:Date.now(),ref:reference||"",creator:creator,handle:shownHandle,creator_id:creatorId,video_id:videoId});
-store.set("moviee_tips",JSON.stringify(tips));
-var viewer=viewerIdNow();
-if(isUuid(creatorId)){
-var totalCents=Math.round(amount*100);
-var creatorCents=Math.round(totalCents*TIP_CREATOR_PERCENT/100);
-fetch(SUPABASE_URL+"/rest/v1/creator_tips",{
-method:"POST",
-headers:Object.assign({"Prefer":"return=minimal"},headers()),
-body:JSON.stringify({
-viewer_id:isUuid(viewer)?viewer:null,
-creator_id:creatorId,
-video_id:isUuid(videoId)?videoId:null,
-amount_cents:totalCents,
-creator_share_cents:creatorCents,
-moviee_share_cents:totalCents-creatorCents,
-status:"paid",
-payment_ref:reference||""
-})
-}).then(function(r){if(!r.ok)logErr('tip save failed','status '+r.status)}).catch(function(err){logErr('tip save network error',err)});
-}
-toast("Thank you for supporting @"+shownHandle);
-closeTipPanel();
-}
-function loadPaystackScript(cb){
-if(window.Paystack||window.PaystackPop){cb();return}
-var s=document.createElement("script");s.src="https://js.paystack.co/v1/inline.js";
-s.onload=cb;s.onerror=function(){toast("Payment could not load. Check your connection.")};
-document.head.appendChild(s);
-}
-function continueTip(){
-if(!selectedTip||selectedTip<10){toast("Minimum tip is R10");return}
-if(!TIP_PAYSTACK_PUBLIC_KEY||!TIP_CREATOR_SUBACCOUNT){toast("Tips are not activated yet. Add Paystack key and subaccount code.");return}
-var email=window.prompt("Enter your email address for your payment receipt:","");
-if(!email||email.indexOf("@")<0){toast("Tip cancelled. Email is needed for checkout.");return}
-loadPaystackScript(function(){
-var recorded=false;
-function handleSuccess(res){if(recorded)return;recorded=true;recordTip(selectedTip,res&&res.reference?res.reference:"")}
-try{
-var pop=new window.Paystack();
-pop.newTransaction({
-key:TIP_PAYSTACK_PUBLIC_KEY,email:email,amount:Math.round(selectedTip*100),currency:"ZAR",
-subaccountCode:TIP_CREATOR_SUBACCOUNT,bearer:"account",
-onSuccess:handleSuccess,callback:handleSuccess,
-onClose:function(){if(!recorded)toast("Tip cancelled")}
-});
-}catch(e){
-var handler=window.PaystackPop.setup({
-key:TIP_PAYSTACK_PUBLIC_KEY,email:email,amount:Math.round(selectedTip*100),currency:"ZAR",
-subaccount:TIP_CREATOR_SUBACCOUNT,bearer:"account",ref:"moviee_tip_"+Date.now(),
-callback:handleSuccess,onClose:function(){if(!recorded)toast("Tip cancelled")}
-});
-handler.openIframe();
-}
-});
-}
 window.togglePlay=togglePlay;window.skip=skip;window.togglePiP=togglePiP;
 window.toggleSettings=toggleSettings;window.setQuality=setQuality;window.setSpeed=setSpeed;
 window.toggleCC=toggleCC;window.seekStart=seekStart;window.closeSettings=closeSettings;
@@ -1214,24 +1156,45 @@ function recordTip(amount,reference){saveTipRecord(amount,creatorId,reference);}
 async function continueTip(){
 if(!selectedTip||selectedTip<10){alert("Minimum tip is R10");return;}
 if(selectedTip>5000){alert("Maximum tip is R5,000");return;}
+if(!creatorId){alert("Creator ID is missing for this video. Please try another video.");return;}
 var token=getAccessToken();
-if(!token){window.location.href="signup.html";return;}
+var mu=parseKey("moviee_user")||{};
+var mp=parseKey("moviee_profile")||{};
+var myId=viewerIdNow()||myProfile().id||String(mu.id||mp.id||mu.user_id||"");
+var myPhone=String(mu.phone||mp.phone||mu.phone_number||mp.phone_number||"").trim();
+var myEmail=String(mu.email||mp.email||"").trim();
+var phoneToken="";
+try{phoneToken=localStorage.getItem("moviee_phone_token")||"";}catch(e){}
+if(!token && !myId && !myPhone && !phoneToken){window.location.href="signup.html";return;}
 var btn=document.querySelector(".tip-continue");
-if(btn)btn.textContent="Opening Paystack...";
+if(btn){btn.disabled=true;btn.textContent="Opening Paystack...";}
 try{
-var res=await fetch(SUPABASE_URL+"/functions/v1/paystack-create-tip",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({amount:selectedTip,creatorId:creatorId,videoId:videoId})});
-var result=await res.json();
-if(result.authorization_url){window.location.href=result.authorization_url;}
-else{alert("Paystack error: "+(result.error||"Please try again"));if(btn)btn.textContent="Continue to payment";}
-}catch(e){alert("Error opening Paystack. Please try again.");if(btn)btn.textContent="Continue to payment";}
+var res=await fetch(SUPABASE_URL+"/functions/v1/paystack-create-tip",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(token||SUPABASE_KEY),"apikey":SUPABASE_KEY},body:JSON.stringify({amount:selectedTip,creatorId:creatorId,videoId:videoId,userId:myId,phone:myPhone,email:myEmail})});
+var result={};
+try{result=await res.json();}catch(e){}
+if(res.ok&&result.authorization_url){window.location.href=result.authorization_url;return;}
+alert("Paystack error: "+(result.error||result.msg||result.message||("HTTP "+res.status)));
+if(btn){btn.disabled=false;btn.textContent="Continue to payment";}
+}catch(e){alert("Error opening Paystack. Please try again.");if(btn){btn.disabled=false;btn.textContent="Continue to payment";}}
 }
 window.continueTip=continueTip;
 (function checkTipReturn(){
 var p=new URLSearchParams(location.search);
 if(p.get("payment")==="tip-success"){
 var amt=parseFloat(p.get("amount")||"0");
-if(amt>0)saveTipRecord(amt,p.get("creator_id")||"",p.get("reference")||"");
-history.replaceState({},document.title,location.pathname+"?id="+encodeURIComponent(videoId));
+var ref=p.get("reference")||"";
+var cid=p.get("creator_id")||"";
+var token=getAccessToken();
+var done=false;
+function cleanup(){history.replaceState({},document.title,location.pathname+"?id="+encodeURIComponent(videoId));}
+function fallback(){if(done)return;done=true;if(amt>0)saveTipRecord(amt,cid,ref);cleanup();}
+if(ref.indexOf("moviee_tip_")===0){
+fetch(SUPABASE_URL+"/functions/v1/paystack-verify-tip-payment",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(token||SUPABASE_KEY),"apikey":SUPABASE_KEY},body:JSON.stringify({reference:ref,amount:amt,creatorId:cid,videoId:videoId,userId:viewerIdNow()||myProfile().id||""})})
+.then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+if(r.ok&&j.success){done=true;toast("Thank you for supporting @"+shownHandle);closeTipPanel();cleanup();}
+else fallback();
+});}).catch(function(){fallback();});
+}else fallback();
 }
 })();
 (function fixBackBtn(){
