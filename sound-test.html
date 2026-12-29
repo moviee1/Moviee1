@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moviee Sound Test</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060D1A;color:#fff;font-family:Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.stage{width:min(92vw,420px);aspect-ratio:16/9;background:#000;border:1px solid #1c304a;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.logo{width:90px;height:90px;opacity:0}
+.logo.playing{animation:intro 2s ease forwards}
+@keyframes intro{
+0%{opacity:0;transform:scale(.55)}
+15%{opacity:1;transform:scale(1)}
+28%{transform:scale(1.12)}
+45%{transform:scale(1)}
+70%{opacity:1;transform:scale(1.18)}
+100%{opacity:0;transform:scale(1.35)}
+}
+.word{color:#00E5C0;font-weight:900;letter-spacing:6px;font-size:20px;margin-top:10px;opacity:0}
+.word.playing{animation:wordfade 2s ease forwards}
+@keyframes wordfade{
+0%{opacity:0;transform:translateY(8px)}
+35%{opacity:0}
+55%{opacity:1;transform:translateY(0)}
+85%{opacity:1}
+100%{opacity:0}
+}
+button{margin-top:22px;background:#00E5C0;color:#000;border:0;font-weight:900;font-size:16px;padding:14px 22px;border-radius:24px;cursor:pointer}
+p{color:#B0B8C5;font-size:13px;margin-top:12px;max-width:360px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="stage">
+<svg class="logo" id="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
+<div class="word" id="word">MOVIEE</div>
+</div>
+<button onclick="playTest()">▶ Play Moviee Sound</button>
+<p>Tap the button. Knock, knock, then the soft rise as the logo grows. That is the coded sound, no audio file needed.</p>
+<script>
+function knock(ctx,when,freq){
+var o=ctx.createOscillator(),g=ctx.createGain();
+o.type="sine";
+o.frequency.setValueAtTime(freq,when);
+o.frequency.exponentialRampToValueAtTime(65,when+0.18);
+g.gain.setValueAtTime(0.0001,when);
+g.gain.exponentialRampToValueAtTime(0.9,when+0.015);
+g.gain.exponentialRampToValueAtTime(0.0001,when+0.28);
+o.connect(g);g.connect(ctx.destination);
+o.start(when);o.stop(when+0.32);
+}
+function swell(ctx,when){
+var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+o.type="triangle";
+o.frequency.setValueAtTime(196,when);
+o.frequency.exponentialRampToValueAtTime(392,when+1.25);
+f.type="lowpass";f.frequency.value=900;
+g.gain.setValueAtTime(0.0001,when);
+g.gain.exponentialRampToValueAtTime(0.22,when+0.9);
+g.gain.exponentialRampToValueAtTime(0.0001,when+1.55);
+o.connect(f);f.connect(g);g.connect(ctx.destination);
+o.start(when);o.stop(when+1.65);
+}
+function playTest(){
+var logo=document.getElementById("logo"),word=document.getElementById("word");
+logo.classList.remove("playing");word.classList.remove("playing");
+void logo.offsetWidth;
+logo.classList.add("playing");word.classList.add("playing");
+var ctx=new (window.AudioContext||window.webkitAudioContext)();
+if(ctx.state==="suspended")ctx.resume();
+var t=ctx.currentTime+0.05;
+knock(ctx,t,210);
+knock(ctx,t+0.45,175);
+swell(ctx,t+0.4);
+}
+</script>
+</body>
+</html>
