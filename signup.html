@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee — Create Account</title>
+<title>Moviee - Create Account</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
@@ -96,7 +96,7 @@ select{width:100%;padding:13px;border-radius:10px;border:1px solid #1e2f4d;backg
       <span>I agree to Moviee Terms & POPIA Privacy Policy</span>
     </div>
 
-    <button class="btn" id="createBtn" onclick="createAccount()">Create Account — From R35/month</button>
+    <button class="btn" id="createBtn" onclick="createAccount()">Create Account - From R35/month</button>
     <p class="note" id="roleNote">Viewer: After this you will choose R35 / R75 / R105 plan.</p>
   </div>
 
@@ -113,7 +113,7 @@ function setRole(r){
   document.getElementById('btnViewer').classList.toggle('active', r==='viewer');
   document.getElementById('btnCreator').classList.toggle('active', r==='creator');
   document.getElementById('creatorExtra').classList.toggle('show', r==='creator');
-  document.getElementById('createBtn').textContent = r==='creator' ? 'Create Creator Account — Start Uploading' : 'Create Account — From R35/month';
+  document.getElementById('createBtn').textContent = r==='creator' ? 'Create Creator Account - Start Uploading' : 'Create Account - From R35/month';
   document.getElementById('roleNote').textContent = r==='creator' ? 'Creator: After this you go to Upload + Analytics. No need to pay to upload.' : 'Viewer: After this you will choose R35 / R75 / R105 plan.';
 }
 function togglePass(id, btn){
@@ -130,6 +130,21 @@ function canonPhone(phone){
   if(d.indexOf('0')===0) d = d.slice(1);
   if(d.length>9) d = d.slice(-9);
   return '27'+d;
+}
+async function getPhoneSessionToken(phone, pass){
+  try{
+    var res = await fetch(SUPABASE_URL+"/functions/v1/phone-session-exchange",{
+      method:"POST",
+      headers:sbHeaders(),
+      body:JSON.stringify({ phone: canonPhone(phone), password: pass })
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(res.ok && data && data.token){
+      localStorage.setItem('moviee_phone_token', data.token);
+      return data;
+    }
+  }catch(e){}
+  return null;
 }
 async function createAccount(){
   let name = document.getElementById('fullname').value.trim();
@@ -153,13 +168,14 @@ async function createAccount(){
   btn.textContent = 'Creating your account...';
 
   var displayName = (role==='creator' && channel) ? channel : name;
+  var canonicalPhone = canonPhone(phone);
 
   try{
     var res = await fetch(SUPABASE_URL+"/rest/v1/rpc/signup_with_phone",{
       method:"POST",
       headers:sbHeaders(),
       body:JSON.stringify({
-        p_phone: canonPhone(phone),
+        p_phone: canonicalPhone,
         p_password: pass,
         p_display_name: displayName,
         p_role: role,
@@ -179,20 +195,50 @@ async function createAccount(){
       btn.disabled = false; btn.textContent = oldText;
       return;
     }
-    var userId = data && data.id ? String(data.id) : '';
+    var row = Array.isArray(data) ? data[0] : data;
+    var userId = row && row.id ? String(row.id) : '';
     if(!userId){
       alert('Account could not be created. Please try again.');
       btn.disabled = false; btn.textContent = oldText;
       return;
     }
+
+    btn.textContent = 'Logging you in...';
+    var session = await getPhoneSessionToken(canonicalPhone, pass);
+    var sessionUser = session && session.user ? session.user : null;
+    if(sessionUser && sessionUser.id) userId = String(sessionUser.id);
+
     var profile = {
-      id:userId, display_name:displayName, name:name,
-      phone:phone, role:role, channel:channel, category:category, payout:'30_days'
+      id:userId,
+      display_name:displayName,
+      name:name,
+      phone:canonicalPhone,
+      role:role,
+      channel:channel,
+      category:category,
+      payout:'30_days'
     };
+    if(sessionUser){
+      profile.display_name = sessionUser.display_name || profile.display_name;
+      profile.role = sessionUser.role || profile.role;
+      profile.channel = sessionUser.channel || profile.channel;
+      profile.category = sessionUser.category || profile.category;
+      profile.payout = sessionUser.payout || profile.payout;
+    }
     localStorage.setItem('moviee_profile', JSON.stringify(profile));
     localStorage.setItem('moviee_user', JSON.stringify(profile));
     localStorage.setItem('moviee_logged_in','true');
-    window.location.href = role==='viewer' ? 'pricing.html' : 'creator.html';
+
+    if(role==='creator'){
+      window.location.href = 'creator.html';
+      return;
+    }
+    if(session && session.token){
+      window.location.href = 'pricing.html';
+      return;
+    }
+    alert('Account created. Please login with your cellphone and password to continue.');
+    window.location.href = 'login.html';
   }catch(e){
     alert('No connection. Check your data and try again.');
     btn.disabled = false; btn.textContent = oldText;
