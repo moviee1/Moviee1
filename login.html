@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Moviee — Login</title>
+<title>Moviee - Login</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#00E5C0;--bg:#060D1A;--card:#0A1428;--muted:#B0B8C5}
@@ -117,6 +117,18 @@ function canonPhone(phone){
   if(d.length>9) d = d.slice(-9);
   return '27'+d;
 }
+async function checkSubscription(userId){
+  try{
+    var res = await fetch(SUPABASE_URL+"/rest/v1/subscriptions?select=status,current_period_end&user_id=eq."+encodeURIComponent(userId)+"&order=current_period_end.desc&limit=1",{
+      headers:sbHeaders()
+    });
+    var rows = res.ok ? await res.json() : [];
+    var sub = rows && rows[0];
+    return !!(sub && sub.status==='active' && new Date(sub.current_period_end) > new Date());
+  }catch(e){
+    return false;
+  }
+}
 async function loginWithPass(){
   let phone = document.getElementById('phone').value.trim();
   let pass = document.getElementById('password').value;
@@ -140,7 +152,7 @@ async function loginWithPass(){
       id:String(data.id),
       display_name:data.display_name || 'Moviee User',
       name:data.display_name || 'Moviee User',
-      phone:phone,
+      phone:canonPhone(phone),
       role:data.role || 'viewer',
       channel:data.channel || '',
       category:data.category || '',
@@ -149,11 +161,15 @@ async function loginWithPass(){
     localStorage.setItem('moviee_profile', JSON.stringify(profile));
     localStorage.setItem('moviee_user', JSON.stringify(profile));
     localStorage.setItem('moviee_logged_in','true');
+    localStorage.removeItem('moviee_paid');
+    localStorage.removeItem('moviee_subscription');
     if(profile.role==='creator'){
       window.location.href = 'creator.html';
-    } else {
-      window.location.href = (localStorage.getItem('moviee_paid')==='true') ? 'home.html' : 'pricing.html';
+      return;
     }
+    btn.textContent = 'Checking your subscription...';
+    var paid = await checkSubscription(profile.id);
+    window.location.href = paid ? 'home.html' : 'pricing.html';
   }catch(e){
     alert('No connection. Check your data and try again.');
     btn.disabled = false; btn.textContent = 'Login';
