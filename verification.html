@@ -27,31 +27,17 @@ body{background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-weight:900;font-size:15px;border:2px solid #0E5F55}
 h1{font-size:31px;line-height:1.2}
 .sub{color:var(--muted);font-size:15.5px;margin:7px 0 22px;line-height:1.5}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:760px}
 .statusrow{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
 .shield{width:46px;height:46px;border-radius:12px;background:#063B36;color:var(--accent);display:grid;place-items:center;font-size:24px;flex-shrink:0}
 .statustitle{font-size:16.5px;font-weight:900}
 .pill{background:var(--yellow);color:#000;font-size:12px;font-weight:900;padding:6px 12px;border-radius:16px}
 .pill.done{background:var(--accent)}
-.proglabel{color:#D5DEEA;font-size:14px;margin:20px 0 10px}
-.track{height:9px;border-radius:10px;background:#33415C;overflow:hidden}
-.fill{height:100%;width:0%;background:#8B98AD;border-radius:10px;transition:width .4s}
-.count{color:var(--muted);font-size:13px;margin-top:9px}
-.step{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
-.stephead{display:flex;align-items:center;gap:14px;cursor:pointer;background:none;border:0;color:#fff;width:100%;text-align:left;padding:0;font-family:inherit}
-.num{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-weight:900;font-size:16px;flex-shrink:0}
-.num.done{background:#fff}
-.steptitle{font-size:17px;font-weight:900}
-.stepdesc{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:3px}
-.chev{margin-left:auto;font-size:20px;color:#D5DEEA;flex-shrink:0}
-.stepbody{display:none;margin-top:16px}
-.stepbody.open{display:block}
-.stepbody p{color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px}
-label.flabel{display:block;font-size:14px;font-weight:700;margin:14px 0 8px}
-label.flabel:first-child{margin-top:0}
+.pill.pending{background:#FFB020}
+.statusdesc{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:14px}
+label.flabel{display:block;font-size:14px;font-weight:700;margin:16px 0 8px}
 .req{color:var(--red)}
-input[type=text],input[type=tel],input[type=number],select{width:100%;background:var(--input);border:1px solid #2A415F;color:#fff;border-radius:12px;padding:14px 15px;font-size:15px;outline:none;font-family:inherit}
+input[type=text],input[type=tel],select{width:100%;background:var(--input);border:1px solid #2A415F;color:#fff;border-radius:12px;padding:14px 15px;font-size:15px;outline:none;font-family:inherit}
 input:focus,select:focus{border-color:var(--accent)}
 input::placeholder{color:#7E8CA3}
 select{cursor:pointer}
@@ -67,18 +53,20 @@ select{cursor:pointer}
 .agree a{color:var(--accent)}
 .savebtn{width:100%;background:var(--accent);color:#000;border:0;border-radius:13px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:9px}
 .savebtn:hover{filter:brightness(1.07)}
+.savebtn:disabled{opacity:.6;cursor:wait}
+.filebtn{display:inline-block;background:var(--input);border:1px solid #2A415F;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.filebtn input{display:none}
+.filepicked{color:var(--accent);font-size:13px;margin-top:8px;word-break:break-all}
 .privnote{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:13px;margin-top:15px;line-height:1.5}
 .privnote .info{width:21px;height:21px;border:1.5px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;flex-shrink:0}
 .securebox{display:flex;gap:13px;background:#063B36;border:1px solid #0E5F55;border-radius:13px;padding:16px;margin-top:20px}
 .securebox .lock{font-size:26px;color:var(--accent)}
 .securebox strong{color:var(--accent);font-size:15px;display:block;margin-bottom:4px}
 .securebox p{color:#CDEDE6;font-size:13.5px;line-height:1.55}
-.savedbox{display:none;background:#063B36;border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.6}
-.savedbox.show{display:block}
-.savedbox strong{color:var(--accent)}
+.infobox{display:none;background:#063B36;border:1px solid var(--accent);border-radius:12px;padding:16px;margin-top:18px;font-size:14px;line-height:1.65}
+.infobox.show{display:block}
+.infobox strong{color:var(--accent)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:#000;border:1px solid var(--accent);color:#fff;padding:12px 18px;border-radius:22px;font-size:13.5px;display:none;max-width:92%;text-align:center}
-.filebtn{display:inline-block;background:var(--input);border:1px solid #2A415F;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer}
-.filebtn input{display:none}
 .minirow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:980px){
 .layout{flex-direction:column}
@@ -87,7 +75,6 @@ select{cursor:pointer}
 .nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
 .nav a{white-space:nowrap;padding:9px 12px}
 .navhead,.sidebottom{display:none}
-.cols{grid-template-columns:1fr}
 .main{padding:20px 16px 36px}
 h1{font-size:26px}
 .minirow{grid-template-columns:1fr}
@@ -96,7 +83,6 @@ h1{font-size:26px}
 </head>
 <body>
 <div class="layout">
-
   <aside class="side">
     <a class="logo" href="index.html">
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg>
@@ -128,101 +114,63 @@ h1{font-size:26px}
     </div>
 
     <h1>Creator Verification</h1>
-    <p class="sub">Complete your verification to become eligible for creator payouts.</p>
+    <p class="sub">You can upload and publish videos without verification. Verify once, only when you want to withdraw your money. Once approved, you will not send documents again.</p>
 
-    <div class="cols">
-      <section class="card">
-        <div class="statusrow">
-          <div class="shield">✓</div>
-          <div class="statustitle">Verification Status</div>
-          <span class="pill" id="statusPill">Not Verified</span>
-        </div>
+    <section class="card">
+      <div class="statusrow">
+        <div class="shield">✓</div>
+        <div class="statustitle">Verification Status</div>
+        <span class="pill" id="statusPill">Not Verified</span>
+      </div>
+      <p class="statusdesc" id="statusDesc">Complete this form once for your first withdrawal of R200 or more. Withdrawals are for the full balance every time.</p>
 
-        <p class="proglabel">Complete all 3 sections below:</p>
-        <div class="track"><div class="fill" id="progFill"></div></div>
-        <p class="count" id="progCount">0 of 3 sections completed</p>
+      <div class="infobox" id="verifiedBox">
+        <strong>You are verified for life.</strong><br>
+        You do not need to send documents again. Go to your dashboard and press Withdraw when your balance is R200 or more.<br>
+        <button class="savebtn" type="button" onclick="location.href='creator.html'">Go to Dashboard</button>
+      </div>
 
-        <div class="step">
-          <button class="stephead" type="button" onclick="toggleStep('step1')">
-            <span class="num" id="num1">1</span>
-            <span>
-              <span class="steptitle">Personal Information</span>
-              <span class="stepdesc" style="display:block">Provide your personal details as they appear on your ID.</span>
-            </span>
-            <span class="chev">›</span>
-          </button>
-          <div class="stepbody" id="step1">
-            <p>Use the exact spelling on your South African ID. This must match your bank account name.</p>
-            <label class="flabel" for="phone">Cell number <span class="req">*</span></label>
-            <input type="tel" id="phone" placeholder="e.g. 082 123 4567" autocomplete="tel">
-            <label class="flabel" for="province">Province</label>
-            <select id="province">
-              <option value="">Select province</option>
-              <option>Gauteng</option><option>Western Cape</option><option>KwaZulu-Natal</option>
-              <option>Eastern Cape</option><option>Limpopo</option><option>Mpumalanga</option>
-              <option>North West</option><option>Free State</option><option>Northern Cape</option>
-            </select>
-            <button class="savebtn" type="button" onclick="savePersonal()">Save Personal Information</button>
-          </div>
-        </div>
+      <div class="infobox" id="pendingBox">
+        <strong>Verification pending approval.</strong><br>
+        Moviee is checking your ID and bank statement. You can still upload and publish videos while you wait. You will be able to withdraw after approval.<br>
+        <button class="savebtn" type="button" onclick="location.href='creator.html'">Go to Dashboard</button>
+      </div>
 
-        <div class="step">
-          <button class="stephead" type="button" onclick="toggleStep('step2')">
-            <span class="num" id="num2">2</span>
-            <span>
-              <span class="steptitle">Identity Verification</span>
-              <span class="stepdesc" style="display:block">Upload your South African ID and complete a selfie verification.</span>
-            </span>
-            <span class="chev">›</span>
-          </button>
-          <div class="stepbody" id="step2">
-            <p>Choose a clear photo of your ID. On this website version the file stays on your phone, it is not uploaded yet. Full ID upload will be switched on with the secure backend.</p>
-            <label class="filebtn">📷 Choose ID photo
-              <input type="file" id="idFile" accept="image/*,.pdf" onchange="idChosen(this)">
-            </label>
-            <p id="idChosenText" style="margin-top:12px"></p>
-            <button class="savebtn" type="button" id="idSaveBtn" onclick="saveIdentity()" style="display:none">Confirm ID Submitted</button>
-          </div>
-        </div>
-
-        <div class="step">
-          <button class="stephead" type="button" onclick="toggleStep('step3')">
-            <span class="num" id="num3">3</span>
-            <span>
-              <span class="steptitle">Bank Account Details</span>
-              <span class="stepdesc" style="display:block">Add your bank account to receive your Moviee earnings.</span>
-            </span>
-            <span class="chev">›</span>
-          </button>
-          <div class="stepbody open" id="step3">
-            <p>Your earnings will be paid into this account. Use the form on the right. The account name must match your ID name.</p>
-          </div>
-        </div>
-
-        <div class="securebox">
-          <div class="lock">🔒</div>
-          <div>
-            <strong>Your Information is Secure</strong>
-            <p>Your identity documents and banking details are private and protected.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="formhead">
+      <div id="formWrap">
+        <div class="formhead" style="margin-top:24px">
           <div class="bankicon">🏛</div>
           <div>
-            <h2>Payout Account</h2>
-            <p class="formsub" style="margin:4px 0 0">Enter your banking details to receive your Moviee earnings.</p>
+            <h2>Verify to Withdraw</h2>
+            <p class="formsub" style="margin:4px 0 0">Name and surname must match your ID and your bank account.</p>
           </div>
         </div>
 
-        <form id="bankForm" novalidate>
-          <label class="flabel" for="firstName">First name (as it appears on your ID) <span class="req">*</span></label>
-          <input type="text" id="firstName" placeholder="Enter first name" autocomplete="given-name">
+        <form id="verifyForm" novalidate>
+          <div class="minirow">
+            <div>
+              <label class="flabel" for="firstName">Name(s) <span class="req">*</span></label>
+              <input type="text" id="firstName" placeholder="Enter name as on ID" autocomplete="given-name">
+            </div>
+            <div>
+              <label class="flabel" for="lastName">Surname <span class="req">*</span></label>
+              <input type="text" id="lastName" placeholder="Enter surname as on ID" autocomplete="family-name">
+            </div>
+          </div>
 
-          <label class="flabel" for="lastName">Last name (as it appears on your ID) <span class="req">*</span></label>
-          <input type="text" id="lastName" placeholder="Enter last name" autocomplete="family-name">
+          <label class="flabel" for="phone">Cell number <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="e.g. 082 123 4567" autocomplete="tel">
+
+          <label class="flabel">ID picture <span class="req">*</span></label>
+          <label class="filebtn">📷 Choose ID picture
+            <input type="file" id="idFile" accept="image/*,.pdf">
+          </label>
+          <p class="filepicked" id="idChosenText"></p>
+
+          <label class="flabel">3 months bank statement <span class="req">*</span></label>
+          <label class="filebtn">📄 Choose bank statement
+            <input type="file" id="stmtFile" accept="image/*,.pdf">
+          </label>
+          <p class="filepicked" id="stmtChosenText"></p>
 
           <label class="flabel" for="bankName">Bank name <span class="req">*</span></label>
           <select id="bankName">
@@ -256,149 +204,214 @@ h1{font-size:26px}
             <span>I agree that if a viewer proves a mistaken tip, I will return it, or Moviee may deduct it from my next tips. <a href="refund.html">Read the refund policy</a></span>
           </label>
 
-          <button class="savebtn" type="submit">🔒 Save Bank Details</button>
+          <button class="savebtn" type="submit" id="submitBtn">🔒 Submit for Approval</button>
         </form>
 
-        <div class="savedbox" id="savedBox"></div>
+        <p class="privnote"><span class="info">i</span> Your documents are private. Only Moviee admin can see them to approve your first withdrawal.</p>
+      </div>
 
-        <p class="privnote"><span class="info">i</span> Your banking information is private and securely stored.</p>
-      </section>
-    </div>
+      <div class="securebox">
+        <div class="lock">🔒</div>
+        <div>
+          <strong>Your Information is Secure</strong>
+          <p>Your identity documents and banking details are private and protected.</p>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-var store = {
-  get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set: function(k, val){ try { localStorage.setItem(k, val); } catch(e){} }
-};
-function loadSaved(){
-  try { return JSON.parse(store.get("moviee_verification") || "{}"); } catch(e){ return {}; }
-}
-var saved = loadSaved();
+var SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL";
+var SUPABASE_ANON_KEY = "PASTE_YOUR_ANON_KEY";
+var BUCKET = "creator-docs";
 
-var profile = null;
-try { profile = JSON.parse(store.get("moviee_profile") || "null"); } catch(e){}
-if(profile && profile.name){
-  var parts = profile.name.trim().split(/\s+/);
-  document.getElementById("avatar").textContent = ((parts[0]||"M").charAt(0) + ((parts[1]||"M").charAt(0))).toUpperCase();
-}
+function storeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function storeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function loadSaved(){ try { return JSON.parse(storeGet("moviee_verification") || "{}"); } catch(e){ return {}; } }
+var saved = loadSaved();
+var next = new URLSearchParams(location.search).get("next") || "";
 
 function toast(msg){
   var t = document.getElementById("toast");
   t.textContent = msg;
   t.style.display = "block";
-  setTimeout(function(){ t.style.display = "none"; }, 3200);
+  setTimeout(function(){ t.style.display = "none"; }, 3400);
 }
-function toggleStep(id){
-  document.getElementById(id).classList.toggle("open");
+
+var profile = null;
+try { profile = JSON.parse(storeGet("moviee_profile") || "null"); } catch(e){}
+if(profile && profile.name){
+  var parts = profile.name.trim().split(/\s+/);
+  document.getElementById("avatar").textContent = ((parts[0]||"M").charAt(0) + ((parts[1]||"M").charAt(0))).toUpperCase();
 }
-function refreshProgress(){
-  var done = 0;
-  ["personal","identity","bank"].forEach(function(k){ if(saved[k]) done++; });
-  document.getElementById("progFill").style.width = Math.round(done / 3 * 100) + "%";
-  document.getElementById("progCount").textContent = done + " of 3 sections completed";
+
+var movieeUser = null;
+try { movieeUser = JSON.parse(storeGet("moviee_user") || "null"); } catch(e){}
+if(movieeUser && movieeUser.phone && !document.getElementById("phone").value){
+  document.getElementById("phone").value = movieeUser.phone;
+}
+
+function showStatus(){
   var pill = document.getElementById("statusPill");
-  if(done === 3){
+  var desc = document.getElementById("statusDesc");
+  pill.className = "pill";
+  if(saved.adminApproved === true || saved.status === "approved"){
     pill.textContent = "Verified";
     pill.classList.add("done");
+    desc.textContent = "You are approved. You can withdraw your full balance from R200, any time, without sending documents again.";
+    document.getElementById("verifiedBox").classList.add("show");
+    document.getElementById("pendingBox").classList.remove("show");
+    document.getElementById("formWrap").style.display = "none";
+    if(next === "withdraw"){
+      setTimeout(function(){ location.href = "creator.html?verified=1"; }, 1200);
+    }
+  } else if(saved.status === "pending"){
+    pill.textContent = "Pending Approval";
+    pill.classList.add("pending");
+    desc.textContent = "Your documents were submitted. Moviee admin must approve you before your first withdrawal.";
+    document.getElementById("pendingBox").classList.add("show");
+    document.getElementById("verifiedBox").classList.remove("show");
+    document.getElementById("formWrap").style.display = "none";
   } else {
     pill.textContent = "Not Verified";
-    pill.classList.remove("done");
+    desc.textContent = "Complete this form once for your first withdrawal of R200 or more. Withdrawals are for the full balance every time.";
+    document.getElementById("verifiedBox").classList.remove("show");
+    document.getElementById("pendingBox").classList.remove("show");
+    document.getElementById("formWrap").style.display = "block";
   }
-  ["1","2","3"].forEach(function(n, i){
-    var keys = ["personal","identity","bank"];
-    var el = document.getElementById("num" + n);
-    if(saved[keys[i]]){ el.textContent = "✓"; el.classList.add("done"); }
-    else { el.textContent = n; el.classList.remove("done"); }
-  });
-}
-function saveAll(){ store.set("moviee_verification", JSON.stringify(saved)); refreshProgress(); }
-
-function savePersonal(){
-  var phone = document.getElementById("phone").value.trim();
-  if(phone.replace(/\D/g,"").length < 10){ toast("Enter a valid cell number"); return; }
-  saved.personal = true;
-  saved.phone = phone;
-  saved.province = document.getElementById("province").value;
-  saveAll();
-  toast("Personal information saved");
-  toggleStep("step1");
-}
-var idFileName = "";
-function idChosen(input){
-  if(input.files && input.files[0]){
-    idFileName = input.files[0].name;
-    document.getElementById("idChosenText").textContent = "Selected: " + idFileName;
-    document.getElementById("idSaveBtn").style.display = "flex";
-  }
-}
-function saveIdentity(){
-  if(!idFileName){ toast("Choose your ID photo first"); return; }
-  saved.identity = true;
-  saved.idFileName = idFileName;
-  saveAll();
-  toast("Identity marked as submitted");
-  toggleStep("step2");
 }
 
 if(saved.firstName) document.getElementById("firstName").value = saved.firstName;
 if(saved.lastName) document.getElementById("lastName").value = saved.lastName;
-if(saved.bank) document.getElementById("bankName").value = saved.bank;
 if(saved.phone) document.getElementById("phone").value = saved.phone;
-if(saved.province) document.getElementById("province").value = saved.province;
+if(saved.bankName) document.getElementById("bankName").value = saved.bankName;
 if(saved.accountType){
-  var radios = document.querySelectorAll('input[name="acctType"]');
-  radios.forEach(function(r){ if(r.value === saved.accountType) r.checked = true; });
+  document.querySelectorAll('input[name="acctType"]').forEach(function(r){ if(r.value === saved.accountType) r.checked = true; });
 }
 if(saved.refundAgreed) document.getElementById("agreeRefund").checked = true;
-if(saved.bank && saved.last4){
-  var box = document.getElementById("savedBox");
-  box.innerHTML = "<strong>✓ Bank details saved</strong><br>" + saved.bank + " • " + saved.accountType + " • ••••" + saved.last4 + "<br><span style='color:#B0B8C5;font-size:12.5px'>Full account number is not saved in this browser.</span>";
-  box.classList.add("show");
-  document.getElementById("accountNumber").placeholder = "••••" + saved.last4 + " saved. Type again only to change it";
-}
-if(saved.idFileName){
-  document.getElementById("idChosenText").textContent = "Selected: " + saved.idFileName;
-  document.getElementById("idSaveBtn").style.display = "flex";
-}
-refreshProgress();
+if(saved.idFileName) document.getElementById("idChosenText").textContent = "Selected: " + saved.idFileName;
+if(saved.stmtFileName) document.getElementById("stmtChosenText").textContent = "Selected: " + saved.stmtFileName;
+showStatus();
 
-document.getElementById("bankForm").addEventListener("submit", function(e){
+document.getElementById("idFile").addEventListener("change", function(){
+  if(this.files && this.files[0]) document.getElementById("idChosenText").textContent = "Selected: " + this.files[0].name;
+});
+document.getElementById("stmtFile").addEventListener("change", function(){
+  if(this.files && this.files[0]) document.getElementById("stmtChosenText").textContent = "Selected: " + this.files[0].name;
+});
+
+function safeName(name){
+  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+}
+async function uploadToBucket(file, path){
+  var res = await fetch(SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + path, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": file.type || "application/octet-stream",
+      "x-upsert": "true"
+    },
+    body: file
+  });
+  if(!res.ok) throw new Error("upload failed");
+  return path;
+}
+async function insertVerification(row){
+  var res = await fetch(SUPABASE_URL + "/rest/v1/creator_verifications", {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=minimal"
+    },
+    body: JSON.stringify(row)
+  });
+  if(!res.ok) throw new Error("insert failed");
+}
+
+document.getElementById("verifyForm").addEventListener("submit", async function(e){
   e.preventDefault();
   var first = document.getElementById("firstName").value.trim();
   var last = document.getElementById("lastName").value.trim();
+  var phone = document.getElementById("phone").value.trim();
   var bank = document.getElementById("bankName").value;
   var acctRaw = document.getElementById("accountNumber").value.replace(/\s/g, "");
   var typeEl = document.querySelector('input[name="acctType"]:checked');
-  if(!first){ toast("Enter your first name as on your ID"); return; }
-  if(!last){ toast("Enter your last name as on your ID"); return; }
+  var idFile = document.getElementById("idFile").files[0];
+  var stmtFile = document.getElementById("stmtFile").files[0];
+
+  if(!first){ toast("Enter your name(s) as on your ID"); return; }
+  if(!last){ toast("Enter your surname as on your ID"); return; }
+  if(phone.replace(/\D/g,"").length < 10){ toast("Enter a valid cell number"); return; }
+  if(!idFile){ toast("Choose your ID picture"); return; }
+  if(!stmtFile){ toast("Choose your 3 months bank statement"); return; }
   if(!bank){ toast("Select your bank"); return; }
   if(!/^\d{6,}$/.test(acctRaw)){ toast("Enter a valid account number, digits only"); return; }
   if(!typeEl){ toast("Select your account type"); return; }
   if(!document.getElementById("agreeRefund").checked){ toast("Please tick the refund agreement first"); return; }
 
+  var btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  var userId = (movieeUser && movieeUser.id) ? String(movieeUser.id) : phone.replace(/\D/g,"");
+  var stamp = Date.now();
+  var idPath = userId + "/id_" + stamp + "_" + safeName(idFile.name);
+  var stmtPath = userId + "/statement_" + stamp + "_" + safeName(stmtFile.name);
+
+  try {
+    if(SUPABASE_URL.indexOf("PASTE_") === -1){
+      await uploadToBucket(idFile, idPath);
+      await uploadToBucket(stmtFile, stmtPath);
+      await insertVerification({
+        user_id: userId,
+        phone: phone,
+        first_name: first,
+        last_name: last,
+        id_path: idPath,
+        statement_path: stmtPath,
+        bank_name: bank,
+        account_type: typeEl.value,
+        account_number: acctRaw,
+        status: "pending"
+      });
+    }
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = "🔒 Submit for Approval";
+    toast("Could not submit documents. Check your connection and try again.");
+    return;
+  }
+
   saved.firstName = first;
   saved.lastName = last;
-  saved.bank = bank;
+  saved.phone = phone;
+  saved.bankName = bank;
   saved.accountType = typeEl.value;
   saved.last4 = acctRaw.slice(-4);
-  saved.bankComplete = true;
-  saved.bank = true;
+  saved.idFileName = idFile.name;
+  saved.stmtFileName = stmtFile.name;
+  saved.idPath = idPath;
+  saved.statementPath = stmtPath;
   saved.refundAgreed = true;
-  saved.refundAgreedAt = new Date().toISOString();
-  saved.bankSavedAt = new Date().toISOString();
-  store.set("moviee_verification", JSON.stringify(saved));
+  saved.status = "pending";
+  saved.adminApproved = false;
+  saved.submittedAt = new Date().toISOString();
+  storeSet("moviee_verification", JSON.stringify(saved));
+  showStatus();
+  toast("Submitted. Pending admin approval.");
 
-  var box2 = document.getElementById("savedBox");
-  box2.innerHTML = "<strong>✓ Bank details saved</strong><br>" + bank + " • " + typeEl.value + " • ••••" + saved.last4 + "<br><span style='color:#B0B8C5;font-size:12.5px'>Full account number is not saved in this browser.</span>";
-  box2.classList.add("show");
-  document.getElementById("accountNumber").value = "";
-  document.getElementById("accountNumber").placeholder = "••••" + saved.last4 + " saved. Type again only to change it";
-  refreshProgress();
-  toast("Bank details saved");
+  btn.disabled = false;
+  btn.textContent = "🔒 Submit for Approval";
+
+  if(next === "withdraw"){
+    setTimeout(function(){ location.href = "creator.html?verification=pending"; }, 1200);
+  }
 });
 </script>
 </body>
