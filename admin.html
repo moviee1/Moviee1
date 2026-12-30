@@ -194,14 +194,14 @@ tr:last-child td{border-bottom:0}
     <section class="page" id="page-creators">
       <div class="card">
         <h3>All creators</h3>
-        <p class="hint">Creator channels from creator_profiles, joined to their login profile. Verification is managed below.</p>
+        <p class="hint">Creator channels from creator_profiles, joined to their login profile. Verification documents are managed below.</p>
         <div class="toolbar"><input type="text" id="creatorSearch" placeholder="Search channel, name or email…" oninput="renderCreators()"></div>
         <div class="tblwrap"><table><thead><tr><th>Channel</th><th>Creator</th><th>Email</th><th>Monetised</th><th>Videos</th><th>Verification</th><th>Actions</th></tr></thead><tbody id="creatorsBody"></tbody></table></div>
       </div>
       <div class="card">
         <h3>🛡 Creator Verification</h3>
-        <p class="hint">Set the status for each creator: Not Submitted, Under Review, Verified, or Rejected with a reason. A reason is required for Rejected. This updates creator_profiles.verification_status in the database.</p>
-        <div class="toolbar"><input type="text" id="verifSearch" placeholder="Search channel or email…" oninput="renderVerifications()"></div>
+        <p class="hint">Pending submissions from creator_verifications, with ID and bank statement documents. Approve or Reject here. This updates creator_verifications.status and creator_profiles.verification_status.</p>
+        <div class="toolbar"><input type="text" id="verifSearch" placeholder="Search name, phone or email…" oninput="renderVerifications()"></div>
         <div id="verifList"><p class="empty">Loading verifications…</p></div>
       </div>
     </section>
@@ -754,47 +754,84 @@ async function toggleMonetised(creatorId, val){
   toast(val ? "Monetisation turned on" : "Monetisation turned off");
   await loadAll(); renderCreators();
 }
-function renderVerifications(){
+async function renderVerifications(){
   var wrap = document.getElementById("verifList");
   if(!wrap) return;
+  if(!sb){ wrap.innerHTML = '<p class="empty">Supabase is not configured.</p>'; return; }
   var q = (document.getElementById("verifSearch").value || "").toLowerCase().trim();
-  var rows = creators.filter(function(c){
+  var res = await sb.from("creator_verifications").select("*").order("created_at", {ascending:false}).limit(100);
+  if(res.error){ wrap.innerHTML = '<p class="empty">Could not load verifications: ' + esc(res.error.message) + '</p>'; return; }
+  var rows = (res.data || []).filter(function(v){
     if(!q) return true;
-    var p = profileOf(c.creator_id);
-    return (c.channel_name || "").toLowerCase().indexOf(q) > -1 || (p.email || "").toLowerCase().indexOf(q) > -1 || (p.display_name || "").toLowerCase().indexOf(q) > -1;
+    var cid = v.creator_id || v.user_id || "";
+    var p = profileOf(cid);
+    var hay = [v.full_name, v.phone, v.bank_name, cid, p.display_name, p.email].filter(Boolean).join(" ").toLowerCase();
+    return hay.indexOf(q) > -1;
   });
-  if(!rows.length){ wrap.innerHTML = '<p class="empty">No creators match your search.</p>'; return; }
-  wrap.innerHTML = rows.map(function(c, idx){
-    var p = profileOf(c.creator_id);
-    var cur = String(c.verification_status || "not_submitted").toLowerCase();
-    if(cur === "pending") cur = "under_review";
-    var selId = "vsel_" + idx;
-    var reasonId = "vreason_" + idx;
-    var bankText = [c.bank_name, c.bank_account_last4 ? "••••" + c.bank_account_last4 : "", c.bank_account_type || ""].filter(Boolean).join(" • ");
+  rows.sort(function(a,b){
+    var pa = String(a.status || "pending").toLowerCase() === "pending" ? 0 : 1;
+    var pb = String(b.status || "pending").toLowerCase() === "pending" ? 0 : 1;
+    return pa - pb;
+  });
+  if(!rows.length){ wrap.innerHTML = '<p class="empty">No verification submissions found.</p>'; return; }
+  wrap.innerHTML = rows.map(function(v){
+    var cid = v.creator_id || v.user_id || "";
+    var p = profileOf(cid);
+    var cur = String(v.status || "pending").toLowerCase();
+    var pill = cur === "approved" ? '<span class="pill teal">Approved</span>' : cur === "rejected" ? '<span class="pill red">Rejected</span>' : '<span class="pill yellow">Pending</span>';
+    var acct = v.account_number ? "••••" + String(v.account_number).slice(-4) : (v.bank_account_last4 ? "••••" + v.bank_account_last4 : "");
+    var bankText = [v.bank_name, acct, v.account_type].filter(Boolean).join(" • ");
+    var idPath = v.id_document_path || v.id_path || "";
+    var bankPath = v.bank_statement_path || v.statement_path || "";
+    var actions = cur === "pending"
+      ? '<button class="btn small" type="button" onclick="approveVerification(\'' + v.id + '\',\'' + cid + '\')">Approve</button> <button class="btn small danger" type="button" onclick="rejectVerification(\'' + v.id + '\',\'' + cid + '\')">Reject</button>'
+      : '<span style="color:var(--muted);font-size:13px">Already ' + esc(cur) + '</span>';
     return '<div class="card" style="margin-bottom:12px;padding:16px">' +
-      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><strong style="font-size:16px">' + esc(c.channel_name || p.display_name || "Creator") + "</strong>" + verifPill(cur) +
-      '<span style="color:var(--muted);font-size:13px">' + esc(p.email || "") + "</span></div>" +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><strong style="font-size:16px">' + esc(v.full_name || p.display_name || "Creator") + "</strong>" + pill +
+      '<span style="color:var(--muted);font-size:13px">' + esc(v.phone || p.email || cid || "") + "</span></div>" +
       '<dl class="kv">' +
-      "<dt>Full name</dt><dd>" + esc([p.display_name, c.bank_account_holder].filter(Boolean).join(" / ") || "Not provided") + "</dd>" +
-      "<dt>Submitted</dt><dd>" + fmtDateTime(c.verification_submitted_at || c.updated_at || c.created_at) + "</dd>" +
-      "<dt>Bank on file</dt><dd>" + esc(bankText || "No bank details saved yet") + "</dd>" +
-      "<dt>Bank holder</dt><dd>" + esc(c.bank_account_holder || "Not provided") + "</dd>" +
-      "<dt>Refund agreed</dt><dd>" + (c.refund_agreed_at ? fmtDate(c.refund_agreed_at) : "Not recorded") + "</dd>" +
-      (c.rejection_reason && cur === "rejected" ? "<dt>Rejection reason</dt><dd>" + esc(c.rejection_reason) + "</dd>" : "") +
+      "<dt>Phone</dt><dd>" + esc(v.phone || "Not provided") + "</dd>" +
+      "<dt>Submitted</dt><dd>" + fmtDateTime(v.created_at) + "</dd>" +
+      "<dt>Bank</dt><dd>" + esc(bankText || "Not provided") + "</dd>" +
+      "<dt>Account holder</dt><dd>" + esc(v.account_holder || v.bank_account_holder || "Not provided") + "</dd>" +
       "</dl>" +
       '<div class="vstatus" style="margin-top:14px">' +
-      '<select id="' + selId + '">' +
-      '<option value="not_submitted"' + (cur === "not_submitted" ? " selected" : "") + ">Not Submitted</option>" +
-      '<option value="under_review"' + (cur === "under_review" ? " selected" : "") + ">Under Review</option>" +
-      '<option value="verified"' + (cur === "verified" ? " selected" : "") + ">Verified</option>" +
-      '<option value="rejected"' + (cur === "rejected" ? " selected" : "") + ">Rejected</option>" +
-      "</select>" +
-      '<input type="text" id="' + reasonId + '" placeholder="Reason (required if Rejected)" value="' + esc(cur === "rejected" ? (c.rejection_reason || "") : "") + '">' +
-      '<button class="btn small" type="button" onclick="updateVerification(\'' + c.creator_id + "','" + selId + "','" + reasonId + "')\">Update Status</button>" +
-      '<button class="btn small ghost" type="button" onclick="openDoc(\'' + esc(c.id_document_path || "") + '\')">View ID</button>' +
-      '<button class="btn small ghost" type="button" onclick="openDoc(\'' + esc(c.bank_statement_path || "") + '\')">View Bank Statement</button>' +
+      '<button class="btn small ghost" type="button" onclick="openVerificationDoc(\'' + esc(idPath) + '\')">View ID Document</button>' +
+      '<button class="btn small ghost" type="button" onclick="openVerificationDoc(\'' + esc(bankPath) + '\')">View Bank Statement</button>' +
+      actions +
       "</div></div>";
   }).join("");
+}
+async function openVerificationDoc(path){
+  if(!path){ toast("No document path saved for this submission."); return; }
+  var res = await sb.storage.from("creator-docs").createSignedUrl(path, 300);
+  if(res.error){ toast("Could not open document: " + res.error.message); return; }
+  window.open(res.data.signedUrl, "_blank");
+}
+async function approveVerification(id, creatorId){
+  if(!confirm("Approve this creator verification?")) return;
+  var res = await sb.from("creator_verifications").update({ status: "approved" }).eq("id", id);
+  if(res.error){ toast("Could not approve: " + res.error.message); return; }
+  if(creatorId){
+    await sb.from("creator_profiles").update({ verification_status: "verified", updated_at: new Date().toISOString() }).eq("creator_id", creatorId);
+  }
+  await logAction("verification.approve", id, { creator_id: creatorId, table: "creator_verifications" });
+  toast("Creator approved");
+  await loadAll(); renderCreators();
+}
+async function rejectVerification(id, creatorId){
+  var reason = window.prompt("Reason for rejecting this verification:");
+  if(reason === null) return;
+  if(!reason.trim()){ toast("Write a rejection reason first"); return; }
+  if(!confirm("Reject this creator verification?")) return;
+  var res = await sb.from("creator_verifications").update({ status: "rejected" }).eq("id", id);
+  if(res.error){ toast("Could not reject: " + res.error.message); return; }
+  if(creatorId){
+    await sb.from("creator_profiles").update({ verification_status: "rejected", rejection_reason: reason.trim(), updated_at: new Date().toISOString() }).eq("creator_id", creatorId);
+  }
+  await logAction("verification.reject", id, { creator_id: creatorId, reason: reason.trim() });
+  toast("Creator rejected");
+  await loadAll(); renderCreators();
 }
 async function openDoc(path){
   if(!path){ toast("No document path saved for this creator yet. The creator verification page must upload it to the id-documents bucket first."); return; }
@@ -956,7 +993,7 @@ function renderPayments(){
     return "<tr><td>" + fmtDateTime(p.paid_at || p.created_at) + "</td><td>" + esc(u.display_name || u.email || String(p.user_id || "").slice(0,8)) + "</td><td><strong>" + fmtMoneyCents(p.amount_cents) + "</strong> " + esc(p.currency || "ZAR") + "</td>" +
       "<td>" + statusPill(p.status) + "</td><td>" + esc(p.provider || "") + "</td><td style='word-break:break-all'>" + esc(p.provider_ref || "") + "</td>" +
       "<td>" + (plan ? esc(plan.name || "") + " • " : "") + esc(p.billing_period || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(p.period_start) + " to " + fmtDate(p.period_end) + "</span></td></tr>";
-  }).join("") : '<tr><td colspan="7">No payments match.</td></tr>';
+  }).join("") : '<tr><td colspan="9">No payments match.</td></tr>';
 }
 
 // ---------- TIPS ----------
@@ -964,7 +1001,7 @@ function renderTips(){
   var total = tips.reduce(function(a,t){ return a + Number(t.amount_cents || 0); }, 0);
   var now = new Date();
   var monthTips = tips.filter(function(t){ var d = new Date(t.created_at); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); });
-  var monthTotal = monthTips.reduce(function(a,t){ return a + Number(t.amount_cents || 0); }, 0);
+  var monthTotal = monthTips.reduce(function(a,t){ return a + Number(t.created_at ? t.amount_cents || 0 : 0); }, 0);
   var paidOut = tips.filter(function(t){ return String(t.status || "").toLowerCase() === "paid"; }).reduce(function(a,t){ return a + Number(t.creator_share_cents || 0); }, 0);
   var byCreator = {};
   tips.forEach(function(t){ byCreator[t.creator_id] = (byCreator[t.creator_id] || 0) + Number(t.creator_share_cents || 0); });
@@ -1084,7 +1121,11 @@ async function renderCampaigns(){
     var st = c.active ? "active" : String(c.status || "paused").toLowerCase();
     return "<tr><td><strong>" + esc(c.campaign || c.title || c.name || "Campaign") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + fmtDate(c.start_date || c.starts_at) + " to " + fmtDate(c.end_date || c.ends_at) + "</span></td><td>" + esc(c.advertiser || c.advertiser_name || "") + "</td><td>" + esc(c.format || c.type || "") + "</td>" +
       "<td>" + fmtMoneyCents(budgetCents) + "</td><td>" + fmtMoneyCents(spentCents) + "</td><td>" + Number(c.billable_views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(c.completed_views || 0).toLocaleString("en-ZA") + "</td><td>" + statusPill(st) + "</td>" +
-      '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'active\')">Approve</button><button class="btn small ghost" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'paused\')">Pause</button><button class="btn small danger" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'rejected\')">Reject</button></div></td></tr>';
+      '<td><div class="rowbtns">' +
+      '<button class="btn small" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'active\')">Approve</button>' +
+      '<button class="btn small ghost" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'paused\')">Pause</button>' +
+      '<button class="btn small danger" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'rejected\')">Reject</button>' +
+      "</div></td></tr>";
   }).join("") : '<tr><td colspan="9">No campaigns yet.</td></tr>';
 }
 async function setCampaignStatus(id, val){
@@ -1159,15 +1200,15 @@ async function renderAnalytics(){
 
   var html = "";
   html += "<h3 style='font-size:15px;margin-bottom:10px'>Video views, last 7 days with views</h3>";
-  html += days.length ? days.map(function(d){ return "<p style='font-size:14px;margin-bottom:7px'>" + d + " — <strong>" + byDay[d].toLocaleString("en-ZA") + " views</strong></p>"; }).join("") : "<p class='empty'>No video_views records yet.</p>";
+  html += days.length ? days.map(function(d){ return "<p style='font-size:14px;margin-bottom:7px'>" + d + " - <strong>" + byDay[d].toLocaleString("en-ZA") + " views</strong></p>"; }).join("") : "<p class='empty'>No video_views records yet.</p>";
   html += "<p style='font-size:14px;margin:14px 0'>Total watch events recorded: <strong>" + watchCount.toLocaleString("en-ZA") + "</strong></p>";
   html += "<h3 style='font-size:15px;margin:18px 0 10px'>Most watched videos</h3>";
-  html += topVideos.length ? topVideos.map(function(v,i){ return "<p style='font-size:14px;margin-bottom:7px'>" + (i+1) + ". " + esc(v.title || v.name || "Untitled") + " — " + Number(v.view_count || v.views || 0).toLocaleString("en-ZA") + " views</p>"; }).join("") : "<p class='empty'>No videos yet.</p>";
+  html += topVideos.length ? topVideos.map(function(v,i){ return "<p style='font-size:14px;margin-bottom:7px'>" + (i+1) + ". " + esc(v.title || v.name || "Untitled") + " - " + Number(v.view_count || v.views || 0).toLocaleString("en-ZA") + " views</p>"; }).join("") : "<p class='empty'>No videos yet.</p>";
   html += "<h3 style='font-size:15px;margin:18px 0 10px'>Top creators by confirmed earnings</h3>";
-  html += topCreators.length ? topCreators.map(function(cid,i){ return "<p style='font-size:14px;margin-bottom:7px'>" + (i+1) + ". " + esc(creatorNameById[cid] || "Creator") + " — " + fmtMoneyCents(earnByCreator[cid]) + "</p>"; }).join("") : "<p class='empty'>No earnings yet.</p>";
+  html += topCreators.length ? topCreators.map(function(cid,i){ return "<p style='font-size:14px;margin-bottom:7px'>" + (i+1) + ". " + esc(creatorNameById[cid] || "Creator") + " - " + fmtMoneyCents(earnByCreator[cid]) + "</p>"; }).join("") : "<p class='empty'>No earnings yet.</p>";
   html += "<h3 style='font-size:15px;margin:18px 0 10px'>Monthly subscription revenue</h3>";
   var months = Object.keys(revByMonth).sort();
-  html += months.length ? months.map(function(m){ return "<p style='font-size:14px;margin-bottom:7px'>" + m + " — <strong>" + fmtMoneyCents(revByMonth[m]) + "</strong></p>"; }).join("") : "<p class='empty'>No paid payments yet.</p>";
+  html += months.length ? months.map(function(m){ return "<p style='font-size:14px;margin-bottom:7px'>" + m + " - <strong>" + fmtMoneyCents(revByMonth[m]) + "</strong></p>"; }).join("") : "<p class='empty'>No paid payments yet.</p>";
   out.innerHTML = html;
 }
 
@@ -1218,7 +1259,7 @@ async function renderLogs(){
   document.getElementById("logsEmpty").style.display = res.data && res.data.length ? "none" : "block";
   body.innerHTML = res.data && res.data.length ? res.data.map(function(l){
     var a = profileOf(l.admin_id);
-    return "<tr><td>" + fmtDateTime(l.created_at) + "</td><td>" + esc(a.display_name || a.email || String(l.admin_id || "").slice(0,8)) + "</td><td>" + esc(l.action || "") + "</td><td>" + esc(String(l.target_id || "").slice(0,12)) + "</td><td style='word-break:break-word'>" + esc(l.details ? JSON.stringify(l.details) : "") + "</td></tr>";
+    return "<tr><td>" + fmtDateTime(l.created_at) + "</td><td>" + esc(a.display_name || a.email || String(l.admin_id || "").slice(0,8)) + "</td><td>" + esc(l.action || "") + "</td><td>" + esc(String(l.target_id || "").slice(0,12)) + "</td><td style='word-break:word-break'>" + esc(l.details ? JSON.stringify(l.details) : "") + "</td></tr>";
   }).join("") : '<tr><td colspan="5">No admin actions logged yet.</td></tr>';
 }
 
@@ -1230,6 +1271,9 @@ window.renderUsers = renderUsers;
 window.renderCreators = renderCreators;
 window.renderVerifications = renderVerifications;
 window.updateVerification = updateVerification;
+window.openVerificationDoc = openVerificationDoc;
+window.approveVerification = approveVerification;
+window.rejectVerification = rejectVerification;
 window.openDoc = openDoc;
 window.toggleSuspendUser = toggleSuspendUser;
 window.toggleMonetised = toggleMonetised;
