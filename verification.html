@@ -309,7 +309,7 @@ async function uploadToBucket(file, path){
       "apikey": SUPABASE_ANON_KEY,
       "Authorization": "Bearer " + SUPABASE_ANON_KEY,
       "Content-Type": file.type || "application/octet-stream",
-      "x-upsert": "true"
+      "x-upsert": "false"
     },
     body: file
   });
