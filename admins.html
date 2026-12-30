@@ -268,7 +268,7 @@ tr:last-child td{border-bottom:0}
         <h3>Tip transactions</h3>
         <p class="hint">Creator tips are kept separate from Moviee subscription revenue. Creator share is 75%, Moviee share is 25%, recorded per tip.</p>
         <div class="tblwrap"><table><thead><tr><th>Date</th><th>Creator</th><th>Amount</th><th>Creator 75%</th><th>Moviee 25%</th><th>Reference</th><th>Status</th></tr></thead><tbody id="tipsBody"></tbody></table></div>
-        <p class="empty" id="tipsEmpty" style="display:none">No tips table data yet. Run the SQL block in Supabase to create the tips table, then tips from player.html will be recorded there by the backend.</p>
+        <p class="empty" id="tipsEmpty" style="display:none">No tip records yet. Tips from player.html will appear here.</p>
       </div>
     </section>
 
@@ -297,9 +297,9 @@ tr:last-child td{border-bottom:0}
     <section class="page" id="page-advertisers">
       <div class="card">
         <h3>Advertisers</h3>
-        <p class="hint">Registered advertisers from the advertisers table.</p>
+        <p class="hint">Advertisers from your ads campaigns. Approve turns their ads on, Reject turns their ads off.</p>
         <div class="tblwrap"><table><thead><tr><th>Business</th><th>Email</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="advertisersBody"></tbody></table></div>
-        <p class="empty" id="advEmpty" style="display:none">No advertisers table data yet. Run the SQL block to create it.</p>
+        <p class="empty" id="advEmpty" style="display:none">No advertisers yet. An advertiser appears here after a campaign is created.</p>
       </div>
     </section>
 
@@ -308,7 +308,7 @@ tr:last-child td{border-bottom:0}
         <h3>Ad Campaigns</h3>
         <p class="hint">Skippable, non-skippable, banner and sponsored campaigns with budgets and billable views.</p>
         <div class="tblwrap"><table><thead><tr><th>Campaign</th><th>Advertiser</th><th>Type</th><th>Budget</th><th>Spent</th><th>Billable views</th><th>Completed</th><th>Status</th><th>Actions</th></tr></thead><tbody id="campaignsBody"></tbody></table></div>
-        <p class="empty" id="campEmpty" style="display:none">No campaigns table data yet. Run the SQL block to create it.</p>
+        <p class="empty" id="campEmpty" style="display:none">No campaigns yet. Campaigns are created in the ads table.</p>
       </div>
     </section>
 
@@ -348,7 +348,7 @@ tr:last-child td{border-bottom:0}
         <h3>Support Requests</h3>
         <p class="hint">Messages from Help &amp; Support, stored in support_requests.</p>
         <div class="tblwrap"><table><thead><tr><th>Date</th><th>From</th><th>Subject</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead><tbody id="supportBody"></tbody></table></div>
-        <p class="empty" id="supportEmpty" style="display:none">No support table data yet. Run the SQL block to create it.</p>
+        <p class="empty" id="supportEmpty" style="display:none">No support requests yet.</p>
       </div>
     </section>
 
@@ -373,7 +373,7 @@ tr:last-child td{border-bottom:0}
       <div class="card">
         <h3>Admin activity log</h3>
         <div class="tblwrap"><table><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="logsBody"></tbody></table></div>
-        <p class="empty" id="logsEmpty" style="display:none">No admin log data yet. Run the SQL block to create admin_logs.</p>
+        <p class="empty" id="logsEmpty" style="display:none">No admin actions logged yet.</p>
       </div>
     </section>
 
@@ -624,7 +624,7 @@ async function loadAll(){
   plans.forEach(function(p){ plansById[p.id] = p; });
   creators.forEach(function(c){ creatorNameById[c.creator_id] = c.channel_name || (profileOf(c.creator_id).display_name || "Creator"); });
 
-  var tipsRes = await sb.from("tips").select("*").order("created_at", {ascending:false}).limit(500);
+  var tipsRes = await sb.from("creator_tips").select("*").order("created_at", {ascending:false}).limit(500);
   tips = tipsRes.data || [];
   if(tipsRes.error) document.getElementById("tipsEmpty").style.display = "block";
 }
@@ -657,9 +657,12 @@ async function renderOverview(){
   var pendingPayoutCents = pendingPayouts.reduce(function(a,p){ return a + Number(p.amount_cents || 0); }, 0);
   var adRevenue = 0, activeCamps = 0;
   if(sb){
-    var campRes = await sb.from("ad_campaigns").select("*").limit(200);
+    var campRes = await sb.from("ads").select("*").limit(500);
     if(!campRes.error && campRes.data){
-      campRes.data.forEach(function(c){ adRevenue += Number(c.spent_cents || 0); if(String(c.status || "").toLowerCase() === "active") activeCamps++; });
+      campRes.data.forEach(function(c){
+        adRevenue += Number(c.spent_cents || 0) || Math.round(Number(c.billable_views || 0) * Number(c.rate_per_1000 || 70) / 10);
+        if(c.active) activeCamps++;
+      });
     }
   }
   var cards = [
@@ -973,7 +976,7 @@ function renderTips(){
   ].map(function(c){ return '<div class="stat"><div class="lbl">' + esc(c[0]) + '</div><div class="val teal">' + esc(c[1]) + "</div></div>"; }).join("");
 
   document.getElementById("tipsBody").innerHTML = tips.length ? tips.slice(0,200).map(function(t){
-    return "<tr><td>" + fmtDateTime(t.created_at) + "</td><td>" + esc(creatorNameById[t.creator_id] || "Creator") + "</td><td><strong>" + fmtMoneyCents(t.amount_cents) + "</strong></td><td>" + fmtMoneyCents(t.creator_share_cents) + "</td><td>" + fmtMoneyCents(t.platform_share_cents) + "</td><td style='word-break:break-all'>" + esc(t.provider_ref || "") + "</td><td>" + statusPill(t.status || "paid") + "</td></tr>";
+    return "<tr><td>" + fmtDateTime(t.created_at) + "</td><td>" + esc(creatorNameById[t.creator_id] || "Creator") + "</td><td><strong>" + fmtMoneyCents(t.amount_cents) + "</strong></td><td>" + fmtMoneyCents(t.creator_share_cents) + "</td><td>" + fmtMoneyCents(t.moviee_share_cents || 0) + "</td><td style='word-break:break-all'>" + esc(t.payment_ref || t.provider_ref || "") + "</td><td>" + statusPill(t.status || "paid") + "</td></tr>";
   }).join("") : '<tr><td colspan="7">No tip records yet.</td></tr>';
 }
 
@@ -1041,36 +1044,51 @@ function renderRefunds(){
 }
 
 // ---------- ADS ----------
+var advertisersList = [];
 async function renderAdvertisers(){
-  var res = await sb.from("advertisers").select("*").order("created_at", {ascending:false}).limit(200);
+  var res = await sb.from("ads").select("*").order("created_at", {ascending:false}).limit(500);
   var body = document.getElementById("advertisersBody");
-  if(res.error){ body.innerHTML = '<tr><td colspan="5">Advertisers table not found yet. Run the SQL block.</td></tr>'; document.getElementById("advEmpty").style.display = "block"; return; }
-  document.getElementById("advEmpty").style.display = res.data && res.data.length ? "none" : "block";
-  body.innerHTML = res.data && res.data.length ? res.data.map(function(a){
-    return "<tr><td><strong>" + esc(a.business_name || a.name || "Advertiser") + "</strong></td><td>" + esc(a.email || "") + "</td><td>" + statusPill(a.status || "pending") + "</td><td>" + fmtDate(a.created_at) + "</td>" +
-      '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setAdvertiserStatus(\'' + a.id + '\',\'active\')">Approve</button><button class="btn small danger" type="button" onclick="setAdvertiserStatus(\'' + a.id + '\',\'rejected\')">Reject</button></div></td></tr>';
+  if(res.error){ body.innerHTML = '<tr><td colspan="5">Could not load ads: ' + esc(res.error.message) + '</td></tr>'; return; }
+  var map = {};
+  (res.data || []).forEach(function(a){
+    var name = a.advertiser || a.campaign || "Unknown advertiser";
+    if(!map[name]) map[name] = { business_name: name, email: "", created_at: a.created_at, creator_id: a.creator_id || "", active_any: false };
+    if(a.active) map[name].active_any = true;
+    if(a.creator_id && profilesById[a.creator_id] && profilesById[a.creator_id].email) map[name].email = profilesById[a.creator_id].email;
+    if(a.created_at && (!map[name].created_at || a.created_at < map[name].created_at)) map[name].created_at = a.created_at;
+  });
+  advertisersList = Object.keys(map).map(function(k){ return map[k]; });
+  document.getElementById("advEmpty").style.display = advertisersList.length ? "none" : "block";
+  body.innerHTML = advertisersList.length ? advertisersList.map(function(a, i){
+    return "<tr><td><strong>" + esc(a.business_name) + "</strong></td><td>" + esc(a.email || "") + "</td><td>" + statusPill(a.active_any ? "active" : "paused") + "</td><td>" + fmtDate(a.created_at) + "</td>" +
+      '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setAdvertiserStatus(' + i + ',\'active\')">Approve</button><button class="btn small danger" type="button" onclick="setAdvertiserStatus(' + i + ',\'rejected\')">Reject</button></div></td></tr>';
   }).join("") : '<tr><td colspan="5">No advertisers yet.</td></tr>';
 }
-async function setAdvertiserStatus(id, val){
-  var res = await sb.from("advertisers").update({ status: val }).eq("id", id);
+async function setAdvertiserStatus(idx, val){
+  var a = advertisersList[idx];
+  if(!a) return;
+  var res = await sb.from("ads").update({ status: val, active: val === "active" }).eq("advertiser", a.business_name);
   if(res.error){ toast(res.error.message); return; }
-  await logAction("advertiser.status", id, { status: val });
+  await logAction("advertiser.status", a.business_name, { status: val });
   toast("Advertiser " + val);
   renderAdvertisers();
 }
 async function renderCampaigns(){
-  var res = await sb.from("ad_campaigns").select("*").order("created_at", {ascending:false}).limit(200);
+  var res = await sb.from("ads").select("*").order("created_at", {ascending:false}).limit(500);
   var body = document.getElementById("campaignsBody");
-  if(res.error){ body.innerHTML = '<tr><td colspan="9">Ad campaigns table not found yet. Run the SQL block.</td></tr>'; document.getElementById("campEmpty").style.display = "block"; return; }
+  if(res.error){ body.innerHTML = '<tr><td colspan="9">Could not load ads: ' + esc(res.error.message) + '</td></tr>'; return; }
   document.getElementById("campEmpty").style.display = res.data && res.data.length ? "none" : "block";
   body.innerHTML = res.data && res.data.length ? res.data.map(function(c){
-    return "<tr><td><strong>" + esc(c.title || c.name || "Campaign") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + fmtDate(c.starts_at) + " to " + fmtDate(c.ends_at) + "</span></td><td>" + esc(c.advertiser_name || c.advertiser_id || "") + "</td><td>" + esc(c.type || "") + "</td>" +
-      "<td>" + fmtMoneyCents(c.budget_cents) + "</td><td>" + fmtMoneyCents(c.spent_cents) + "</td><td>" + Number(c.billable_views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(c.completed_views || 0).toLocaleString("en-ZA") + "</td><td>" + statusPill(c.status) + "</td>" +
+    var spentCents = Number(c.spent_cents || 0) || Math.round(Number(c.billable_views || 0) * Number(c.rate_per_1000 || 70) / 10);
+    var budgetCents = (c.budget_cents !== undefined && c.budget_cents !== null) ? Number(c.budget_cents) : Math.round(Number(c.budget || 0) * 100);
+    var st = c.active ? "active" : String(c.status || "paused").toLowerCase();
+    return "<tr><td><strong>" + esc(c.campaign || c.title || c.name || "Campaign") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + fmtDate(c.start_date || c.starts_at) + " to " + fmtDate(c.end_date || c.ends_at) + "</span></td><td>" + esc(c.advertiser || c.advertiser_name || "") + "</td><td>" + esc(c.format || c.type || "") + "</td>" +
+      "<td>" + fmtMoneyCents(budgetCents) + "</td><td>" + fmtMoneyCents(spentCents) + "</td><td>" + Number(c.billable_views || 0).toLocaleString("en-ZA") + "</td><td>" + Number(c.completed_views || 0).toLocaleString("en-ZA") + "</td><td>" + statusPill(st) + "</td>" +
       '<td><div class="rowbtns"><button class="btn small" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'active\')">Approve</button><button class="btn small ghost" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'paused\')">Pause</button><button class="btn small danger" type="button" onclick="setCampaignStatus(\'' + c.id + '\',\'rejected\')">Reject</button></div></td></tr>';
   }).join("") : '<tr><td colspan="9">No campaigns yet.</td></tr>';
 }
 async function setCampaignStatus(id, val){
-  var res = await sb.from("ad_campaigns").update({ status: val }).eq("id", id);
+  var res = await sb.from("ads").update({ status: val, active: val === "active" }).eq("id", id);
   if(res.error){ toast(res.error.message); return; }
   await logAction("campaign.status", id, { status: val });
   toast("Campaign " + val);
