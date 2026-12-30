@@ -214,6 +214,28 @@ return{balance:balanceCents/100,monthCount:monthCount};
 }
 var availableNow=0;
 var canWithdrawNow=false;
+var verificationStatus='not_verified';
+function loadVerificationStatus(cid){
+var fallback='not_verified';
+try{
+var s=JSON.parse(store.get('moviee_verification')||'{}');
+if(s.adminApproved===true||s.status==='approved')fallback='approved';
+else if(s.status==='pending')fallback='pending';
+}catch(e){}
+if(!cid)return Promise.resolve(fallback);
+var phone='';
+try{var u=JSON.parse(store.get('moviee_user')||'{}');phone=u.phone||'';}catch(e){}
+return getTable('creator_verifications','select=status&user_id=eq.'+encodeURIComponent(cid)+'&order=created_at.desc&limit=1').then(function(rows){
+if(rows&&rows.length&&rows[0].status)return String(rows[0].status).toLowerCase();
+if(phone){
+return getTable('creator_verifications','select=status&phone=eq.'+encodeURIComponent(phone)+'&order=created_at.desc&limit=1').then(function(rows2){
+if(rows2&&rows2.length&&rows2[0].status)return String(rows2[0].status).toLowerCase();
+return fallback;
+});
+}
+return fallback;
+}).catch(function(){return fallback});
+}
 function fmtDate(d){
 try{return d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d.toDateString()}
 }
@@ -233,6 +255,20 @@ btn.disabled=true;
 btn.textContent='Upload a video to start';
 pill.textContent='Not started';
 note.textContent='Your 30 days start on your first upload date. Upload your first video to start counting.';
+return;
+}
+if(verificationStatus==='pending'){
+btn.disabled=true;
+btn.textContent='Verification pending';
+pill.textContent='Pending approval';
+note.textContent='Your verification documents are with Moviee admin. You can still upload and publish videos. You can withdraw your full balance from R200 after approval and after your 30 days. Available now: '+money(availableNow)+'.';
+return;
+}
+if(verificationStatus!=='approved'){
+btn.disabled=false;
+btn.textContent='Verify to withdraw';
+pill.textContent='Verify first';
+note.textContent='Verification is once only, for your first withdrawal. Press the button to add your name, surname, ID picture and 3 months bank statement. Once approved, you can withdraw your full balance from R200 for life without sending documents again. Available now: '+money(availableNow)+'.';
 return;
 }
 var now=new Date();
@@ -262,6 +298,8 @@ note.textContent='You reached R200 and 30 days have passed since '+fmtDate(first
 }
 document.getElementById('withdrawBtn').addEventListener('click',function(){
 var btn=this;
+if(verificationStatus==='pending'){alert('Your verification is still pending approval.');return}
+if(verificationStatus!=='approved'){window.location.href='verification.html?next=withdraw';return}
 if(!canWithdrawNow)return;
 var amt=availableNow;
 if(amt<MIN_WITHDRAW){alert('Minimum withdrawal is R200.');return}
@@ -336,7 +374,15 @@ var payoutsPromise=getTable('creator_payouts','select=amount_cents,status&creato
 var tipsDataPromise=tipsPromise(cid);
 var paymentsPromise=getTable('payments','select=*&order=created_at.desc&limit=1000');
 var followersPromise=fetch(SUPABASE_URL+'/rest/v1/rpc/get_follow_info',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_creator_id:cid,p_viewer_id:cid})}).then(function(r){return r.ok?r.json():{count:0}}).catch(function(){return{count:0}});
-Promise.all([allStatsPromise,videoStatsPromise,videosPromise,firstPromise,payoutsPromise,tipsDataPromise,paymentsPromise,followersPromise]).then(function(r){
+var verificationPromise=loadVerificationStatus(cid);
+Promise.all([allStatsPromise,videoStatsPromise,videosPromise,firstPromise,payoutsPromise,tipsDataPromise,paymentsPromise,followersPromise,verificationPromise]).then(function(r){
+verificationStatus=r[8]||'not_verified';
+try{
+var sv=JSON.parse(store.get('moviee_verification')||'{}');
+sv.status=verificationStatus;
+if(verificationStatus==='approved')sv.adminApproved=true;
+store.set('moviee_verification',JSON.stringify(sv));
+}catch(e){}
 var videos=r[2]||[];
 var firstRow=(r[3]||[])[0]||null;
 var firstDateStr=firstRow?firstRow.created_at:null;
