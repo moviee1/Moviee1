@@ -395,7 +395,7 @@ if(!configured) document.getElementById("configWarn").classList.add("show");
 const sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 let adminUser = null;
-let profiles = [], creators = [], videos = [], payments = [], subscriptions = [], plans = [], payouts = [], earnings = [], tips = [], categories = [], adjustments = [];
+let profiles = [], creators = [], videos = [], payments = [], subscriptions = [], plans = [], payouts = [], earnings = [], tips = [], categories = [], adjustments = [], verifications = [];
 let profilesById = {}, plansById = {}, creatorNameById = {};
 let currentPage = "overview";
 
@@ -459,8 +459,9 @@ function profileOf(id){
   return profilesById[id] || {};
 }
 function creatorDisplay(cp){
-  var p = profileOf(cp.creator_id);
-  return cp.channel_name || p.display_name || "Unnamed channel";
+  var cid = cp.creator_id || cp.user_id || "";
+  var p = profileOf(cid);
+  return cp.channel_name || cp.full_name || p.display_name || cp.phone || "Unnamed channel";
 }
 
 // ---------- AUTH ----------
@@ -606,7 +607,8 @@ async function loadAll(){
     sb.from("creator_payouts").select("*").order("created_at", {ascending:false}).limit(500),
     sb.from("creator_earnings").select("*").order("created_at", {ascending:false}).limit(500),
     sb.from("categories").select("*").order("created_at", {ascending:true}),
-    sb.from("earning_adjustments").select("*").order("created_at", {ascending:false}).limit(200)
+    sb.from("earning_adjustments").select("*").order("created_at", {ascending:false}).limit(200),
+    sb.from("creator_verifications").select("*").order("created_at", {ascending:false}).limit(500)
   ]);
   profiles = results[0].data || [];
   creators = results[1].data || [];
@@ -618,6 +620,7 @@ async function loadAll(){
   earnings = results[7].data || [];
   categories = results[8].data || [];
   adjustments = results[9].data || [];
+  verifications = results[10].data || [];
 
   profilesById = {}; plansById = {}; creatorNameById = {};
   profiles.forEach(function(p){ profilesById[p.id] = p; });
@@ -634,11 +637,36 @@ function subStatusFor(userId){
   var plan = plansById[s.plan_id];
   return statusPill(s.status || "active") + (plan ? ' <span style="color:var(--muted)">' + esc(plan.name || "") + "</span>" : "");
 }
+function verificationFor(cid){
+  if(!cid || !verifications) return null;
+  return verifications.find(function(v){ return String(v.user_id || v.creator_id || "") === String(cid); }) || null;
+}
+function verifStatusFor(cid, cp){
+  var v = verificationFor(cid);
+  if(v){
+    var s = String(v.status || "pending").toLowerCase();
+    if(s === "approved") return "verified";
+    if(s === "pending") return "under_review";
+    if(s === "rejected") return "rejected";
+    return s;
+  }
+  return cp ? String(cp.verification_status || "not_submitted").toLowerCase() : "not_submitted";
+}
+function latestVerifications(){
+  var m = {};
+  (verifications || []).forEach(function(v){
+    var k = String(v.user_id || v.creator_id || v.phone || "");
+    if(k && !m[k]) m[k] = v;
+  });
+  return Object.keys(m).map(function(k){ return m[k]; });
+}
 
 // ---------- OVERVIEW ----------
 async function renderOverview(){
-  var verifiedCount = creators.filter(function(c){ return String(c.verification_status || "").toLowerCase() === "verified"; }).length;
-  var pendingVerif = creators.filter(function(c){ var s = String(c.verification_status || "").toLowerCase(); return s === "under_review" || s === "pending"; });
+  var latestVerifs = latestVerifications();
+  var verifiedCount = latestVerifs.length ? latestVerifs.filter(function(v){ return String(v.status || "").toLowerCase() === "approved"; }).length : creators.filter(function(c){ return String(c.verification_status || "").toLowerCase() === "verified"; }).length;
+  var pendingVerif = latestVerifs.length ? latestVerifs.filter(function(v){ return String(v.status || "").toLowerCase() === "pending"; }) : creators.filter(function(c){ var s = String(c.verification_status || "").toLowerCase(); return s === "under_review" || s === "pending"; });
+  var totalCreators = Math.max(creators.length, profiles.filter(function(p){ return String(p.role || "").toLowerCase() === "creator"; }).length, latestVerifs.length);
   var viewsTotal = 0;
   videos.forEach(function(v){ viewsTotal += Number(v.view_count || v.views || v.viewCount || 0); });
   if(sb && viewsTotal === 0){
@@ -667,7 +695,7 @@ async function renderOverview(){
   }
   var cards = [
     ["Total registered users", profiles.length, ""],
-    ["Total creators", creators.length, ""],
+    ["Total creators", totalCreators, ""],
     ["Verified creators", verifiedCount, "teal"],
     ["Pending creator verifications", pendingVerif.length, ""],
     ["Total uploaded videos", videos.length, ""],
@@ -694,7 +722,7 @@ async function renderOverview(){
   var pv = document.getElementById("pendingVerifs");
   if(pendingVerif.length){
     pv.innerHTML = pendingVerif.slice(0,5).map(function(c){
-      return "<p style='margin-bottom:9px;font-size:13.5px'>" + esc(creatorDisplay(c)) + " " + verifPill(c.verification_status) + "<br><span style='color:var(--muted)'>Submitted " + fmtDate(c.verification_submitted_at || c.updated_at) + "</span></p>";
+      return "<p style='margin-bottom:9px;font-size:13.5px'>" + esc(c.full_name || creatorDisplay(c)) + " " + verifPill(c.status ? (String(c.status).toLowerCase() === "approved" ? "verified" : c.status) : c.verification_status) + "<br><span style='color:var(--muted)'>Submitted " + fmtDate(c.created_at || c.verification_submitted_at || c.updated_at) + "</span></p>";
     }).join("") + '<button class="btn small" type="button" onclick="showPage(\'creators\')">Review verifications</button>';
   } else pv.textContent = "No creators are waiting for verification review.";
 }
@@ -741,7 +769,7 @@ function renderCreators(){
     var vids = videos.filter(function(v){ return (v.creator_id || v.user_id) === c.creator_id; }).length;
     var suspended = !!p.suspended_at;
     return "<tr><td><strong>" + esc(c.channel_name || "Unnamed") + "</strong></td><td>" + esc(p.display_name || "") + "</td><td>" + esc(p.email || "") + "</td>" +
-      "<td>" + (c.is_monetised ? '<span class="pill teal">Yes</span>' : '<span class="pill grey">No</span>') + "</td><td>" + vids + "</td><td>" + verifPill(c.verification_status) + "</td>" +
+      "<td>" + (c.is_monetised ? '<span class="pill teal">Yes</span>' : '<span class="pill grey">No</span>') + "</td><td>" + vids + "</td><td>" + verifPill(verifStatusFor(c.creator_id, c)) + "</td>" +
       '<td><div class="rowbtns"><button class="btn small ghost" type="button" onclick="toggleMonetised(\'' + c.creator_id + '\',' + (c.is_monetised ? "false" : "true") + ')">' + (c.is_monetised ? "Turn off monetisation" : "Turn on monetisation") + '</button>' +
       (suspended ? '<button class="btn small" type="button" onclick="toggleSuspendUser(\'' + c.creator_id + '\',false)">Reactivate</button>' : '<button class="btn small danger" type="button" onclick="toggleSuspendUser(\'' + c.creator_id + '\',true)">Suspend</button>') + "</div></td></tr>";
   }).join("") : '<tr><td colspan="7">No creators found.</td></tr>';
@@ -1023,13 +1051,15 @@ function renderPayouts(){
   var rows = payouts.filter(function(p){ return !f || String(p.status || "").toLowerCase() === f; });
   document.getElementById("payoutsBody").innerHTML = rows.length ? rows.map(function(p){
     var cp = creators.find(function(c){ return c.creator_id === p.creator_id; }) || {};
-    var bankText = [cp.bank_name, cp.bank_account_last4 ? "••••" + cp.bank_account_last4 : "", cp.bank_account_type || ""].filter(Boolean).join(" • ");
+    var vf = verificationFor(p.creator_id) || {};
+    var acctLast4 = vf.account_number ? "••••" + String(vf.account_number).slice(-4) : (cp.bank_account_last4 ? "••••" + cp.bank_account_last4 : "");
+    var bankText = [vf.bank_name || cp.bank_name, acctLast4, vf.account_type || cp.bank_account_type || ""].filter(Boolean).join(" • ");
     var st = String(p.status || "pending").toLowerCase();
     var actions = "";
     if(st === "pending" || st === "requested" || st === "approved"){
       actions = '<button class="btn small" type="button" onclick="approvePayout(\'' + p.id + '\')">Approve &amp; Mark Paid</button> <button class="btn small danger" type="button" onclick="rejectPayout(\'' + p.id + '\')">Reject</button>';
     }
-    return "<tr><td>" + fmtDate(p.created_at) + "</td><td><strong>" + esc(creatorNameById[p.creator_id] || "Creator") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(p.payout_type || "") + "</span></td>" +
+    return "<tr><td>" + fmtDate(p.created_at) + "</td><td><strong>" + esc(vf.full_name || creatorNameById[p.creator_id] || "Creator") + "</strong><br><span style='color:var(--muted);font-size:12px'>" + esc(p.payout_type || "") + "</span></td>" +
       "<td><strong>" + fmtMoneyCents(p.amount_cents) + "</strong></td><td>" + esc(p.payout_type || "") + "<br><span style='color:var(--muted);font-size:12px'>" + fmtDate(p.period_start) + " to " + fmtDate(p.period_end) + "</span></td>" +
       "<td>" + statusPill(st) + "</td><td>" + esc(bankText || "See creator profile") + "</td><td style='word-break:break-all'>" + esc(p.provider_ref || "") + (p.paid_at ? "<br><span style='color:var(--muted);font-size:12px'>Paid " + fmtDate(p.paid_at) + "</span>" : "") + "</td>" +
       "<td><div class='rowbtns'>" + actions + "</div></td></tr>";
