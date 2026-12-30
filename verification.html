@@ -313,7 +313,10 @@ async function uploadToBucket(file, path){
     },
     body: file
   });
-  if(!res.ok) throw new Error("upload failed");
+  if(!res.ok){
+    var txt = await res.text();
+    throw new Error("Upload " + res.status + ": " + txt.slice(0,150));
+  }
   return path;
 }
 async function insertVerification(row){
@@ -327,7 +330,10 @@ async function insertVerification(row){
     },
     body: JSON.stringify(row)
   });
-  if(!res.ok) throw new Error("insert failed");
+  if(!res.ok){
+    var txt2 = await res.text();
+    throw new Error("Insert " + res.status + ": " + txt2.slice(0,150));
+  }
 }
 
 document.getElementById("verifyForm").addEventListener("submit", async function(e){
@@ -380,7 +386,8 @@ document.getElementById("verifyForm").addEventListener("submit", async function(
   } catch(err) {
     btn.disabled = false;
     btn.textContent = "🔒 Submit for Approval";
-    toast("Could not submit documents. Check your connection and try again.");
+    alert("PROBLEM: " + (err.message || err));
+    toast(err.message || "Could not submit documents");
     return;
   }
 
