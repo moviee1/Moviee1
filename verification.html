@@ -250,33 +250,99 @@ if(movieeUser && movieeUser.phone && !document.getElementById("phone").value){
   document.getElementById("phone").value = movieeUser.phone;
 }
 
-function showStatus(){
+function currentUserId(){
+  var candidates = [];
+  if(movieeUser) candidates.push(movieeUser.id, movieeUser.user_id, movieeUser.creator_id);
+  if(profile) candidates.push(profile.id, profile.user_id, profile.creator_id);
+  for(var i = 0; i < candidates.length; i++){
+    if(candidates[i] !== undefined && candidates[i] !== null && String(candidates[i]).trim() !== "") return String(candidates[i]).trim();
+  }
+  return "";
+}
+function phoneDigits(){
+  var raw = "";
+  var phoneEl = document.getElementById("phone");
+  if(phoneEl && phoneEl.value.trim()) raw = phoneEl.value;
+  else if(movieeUser && movieeUser.phone) raw = movieeUser.phone;
+  else if(profile && profile.phone) raw = profile.phone;
+  else if(saved.phone) raw = saved.phone;
+  return String(raw || "").replace(/\D/g, "");
+}
+function applyDbStatus(row){
   var pill = document.getElementById("statusPill");
   var desc = document.getElementById("statusDesc");
   pill.className = "pill";
-  if(saved.adminApproved === true || saved.status === "approved"){
+  var st = row ? String(row.status || "").toLowerCase() : "";
+  if(row && st === "approved"){
     pill.textContent = "Verified";
     pill.classList.add("done");
     desc.textContent = "You are approved. You can withdraw your full balance from R200, any time, without sending documents again.";
     document.getElementById("verifiedBox").classList.add("show");
     document.getElementById("pendingBox").classList.remove("show");
     document.getElementById("formWrap").style.display = "none";
+    saved.status = "approved";
+    saved.adminApproved = true;
+    storeSet("moviee_verification", JSON.stringify(saved));
     if(next === "withdraw"){
       setTimeout(function(){ location.href = "creator.html?verified=1"; }, 1200);
     }
-  } else if(saved.status === "pending"){
+  } else if(row && st === "pending"){
     pill.textContent = "Pending Approval";
     pill.classList.add("pending");
     desc.textContent = "Your documents were submitted. Moviee admin must approve you before your first withdrawal.";
     document.getElementById("pendingBox").classList.add("show");
     document.getElementById("verifiedBox").classList.remove("show");
     document.getElementById("formWrap").style.display = "none";
+    saved.status = "pending";
+    saved.adminApproved = false;
+    storeSet("moviee_verification", JSON.stringify(saved));
+  } else if(row && st === "rejected"){
+    pill.textContent = "Rejected";
+    desc.textContent = "Your verification was rejected. Please check your documents and submit again.";
+    document.getElementById("verifiedBox").classList.remove("show");
+    document.getElementById("pendingBox").classList.remove("show");
+    document.getElementById("formWrap").style.display = "block";
+    saved.status = "rejected";
+    saved.adminApproved = false;
+    storeSet("moviee_verification", JSON.stringify(saved));
   } else {
     pill.textContent = "Not Verified";
     desc.textContent = "Complete this form once for your first withdrawal of R200 or more. Withdrawals are for the full balance every time.";
     document.getElementById("verifiedBox").classList.remove("show");
     document.getElementById("pendingBox").classList.remove("show");
     document.getElementById("formWrap").style.display = "block";
+    saved.status = "";
+    saved.adminApproved = false;
+    storeSet("moviee_verification", JSON.stringify(saved));
+  }
+}
+async function refreshStatusFromDb(){
+  var uid = currentUserId();
+  var ph = phoneDigits();
+  var filters = [];
+  if(uid) filters.push("user_id.eq." + encodeURIComponent(uid));
+  if(ph && ph !== uid) filters.push("user_id.eq." + encodeURIComponent(ph));
+  if(!filters.length){
+    applyDbStatus(null);
+    return;
+  }
+  try {
+    var url = SUPABASE_URL + "/rest/v1/creator_verifications?select=*&or=(" + filters.join(",") + ")&order=created_at.desc&limit=1";
+    var res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Accept": "application/json"
+      }
+    });
+    if(!res.ok){
+      applyDbStatus(null);
+      return;
+    }
+    var rows = await res.json();
+    applyDbStatus(rows && rows.length ? rows[0] : null);
+  } catch(e) {
+    applyDbStatus(null);
   }
 }
 
@@ -290,7 +356,8 @@ if(saved.accountType){
 if(saved.refundAgreed) document.getElementById("agreeRefund").checked = true;
 if(saved.idFileName) document.getElementById("idChosenText").textContent = "Selected: " + saved.idFileName;
 if(saved.stmtFileName) document.getElementById("stmtChosenText").textContent = "Selected: " + saved.stmtFileName;
-showStatus();
+applyDbStatus(null);
+refreshStatusFromDb();
 
 document.getElementById("idFile").addEventListener("change", function(){
   if(this.files && this.files[0]) document.getElementById("idChosenText").textContent = "Selected: " + this.files[0].name;
@@ -361,7 +428,7 @@ document.getElementById("verifyForm").addEventListener("submit", async function(
   btn.disabled = true;
   btn.textContent = "Submitting...";
 
-  var userId = (movieeUser && movieeUser.id) ? String(movieeUser.id) : phone.replace(/\D/g,"");
+  var userId = currentUserId() || phone.replace(/\D/g,"");
   var stamp = Date.now();
   var idPath = userId + "/id_" + stamp + "_" + safeName(idFile.name);
   var stmtPath = userId + "/statement_" + stamp + "_" + safeName(stmtFile.name);
@@ -406,7 +473,7 @@ document.getElementById("verifyForm").addEventListener("submit", async function(
   saved.adminApproved = false;
   saved.submittedAt = new Date().toISOString();
   storeSet("moviee_verification", JSON.stringify(saved));
-  showStatus();
+  await refreshStatusFromDb();
   toast("Submitted. Pending admin approval.");
 
   btn.disabled = false;
