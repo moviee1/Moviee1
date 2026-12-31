@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moviee Bonus</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--muted:#B0B8C5}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
+.topbar{background:#0A1428;padding:10px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20}
+.burger{width:46px;height:46px;border-radius:50%;background:#fff;color:#000;border:0;font-size:20px;cursor:pointer;flex-shrink:0}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
+.logo svg{height:38px;width:38px;display:block}
+.top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.06em}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
+.overlay.show{display:block}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #1e2f4d}
+.drawer-head .logo svg{height:34px;width:34px}
+.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #1e2f4d}
+.avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.creator b{display:block;font-size:17px}
+.creator small{color:var(--muted);font-size:13px}
+.section{font-size:14px;font-weight:900;margin:20px 0 8px}
+.item{display:flex;align-items:center;gap:14px;padding:13px 4px;color:#E8EEF7;text-decoration:none;font-size:16px;border-radius:10px}
+.item:active{background:#0A1E38}
+.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0}
+.divider{height:1px;background:#1e2f4d;margin:16px 0 4px}
+.logout{color:#FF6B6B !important}
+.logout .ic{color:#FF6B6B}
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px 30px}
+.wrap h1{font-size:30px;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;padding:18px 8px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--accent);font-weight:900;margin-bottom:6px}
+.stat small{color:#D6DEEA;font-size:13px;line-height:1.3;display:block}
+.big-card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
+.big-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.big-card-head h2{font-size:18px;color:#fff}
+.pill{background:#12325E;color:#7EC8FF;font-size:12px;font-weight:800;padding:7px 12px;border-radius:20px}
+.empty{text-align:center;padding:18px 10px 8px}
+.empty .icon{font-size:36px;color:var(--accent);margin-bottom:12px}
+.empty b{display:block;font-size:17px;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:14px}
+.tip-note{color:var(--muted);font-size:13px;line-height:1.5}
+.progress-big{font-size:36px;font-weight:900;color:var(--accent);margin:4px 0 6px}
+.track{height:14px;background:#071224;border:1px solid #1c304a;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:#00E5C0;width:0%}
+.vidrow{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#071224;border:1px solid #1c304a;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left}
+.vidrow b{display:block;font-size:15px;line-height:1.35}
+.vidrow small{color:var(--muted);font-size:13px}
+.vidrow .nums{text-align:right;flex-shrink:0}
+.vidrow .nums b{color:var(--accent);font-size:16px}
+</style>
+</head>
+<body>
+<div class="topbar">
+<button class="burger" onclick="openMenu()">☰</button>
+<a href="welcome.html" class="logo" aria-label="Moviee home"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></a>
+<div class="top-right">CREATOR</div>
+</div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="drawer" id="drawer">
+<div class="drawer-head">
+<div class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></div>
+<button class="close" onclick="closeMenu()">×</button>
+</div>
+<div class="creator">
+<div class="avatar" id="drawerAvatar">👤</div>
+<div><b id="creatorName">Creator Name</b><small id="creatorHandle">@username</small></div>
+</div>
+<div class="section">MAIN MENU</div>
+<a class="item" href="creator.html"><span class="ic">▦</span>Dashboard</a>
+<a class="item" href="my-content.html"><span class="ic">🎞️</span>My Content</a>
+<a class="item" href="upload.html"><span class="ic">⬆️</span>Upload Content</a>
+<a class="item" href="bonus.html"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-label="Bonus" style="vertical-align:middle"><ellipse cx="12" cy="19" rx="8" ry="3" fill="#E8A317" stroke="#8A6100" stroke-width="1"/><ellipse cx="12" cy="15.5" rx="8" ry="3" fill="#FFC93C" stroke="#8A6100" stroke-width="1"/><ellipse cx="12" cy="12" rx="8" ry="3" fill="#FFD75E" stroke="#8A6100" stroke-width="1"/><polygon points="12,3.2 13,6.2 16.2,6.2 13.6,8.1 14.6,11.2 12,9.3 9.4,11.2 10.4,8.1 7.8,6.2 11,6.2" fill="#FFF3B0" stroke="#8A6100" stroke-width="0.8" stroke-linejoin="round"/></svg></span>Bonus</a>
+<a class="item" href="analytics.html"><span class="ic">📊</span>Analytics</a>
+<a class="item" href="create-ads.html"><span class="ic">📣</span>Create Ad</a>
+<div class="divider"></div>
+<div class="section">ACCOUNT</div>
+<a class="item" href="profile.html"><span class="ic">👤</span>Creator Profile</a>
+<a class="item" href="verification.html"><span class="ic">✔️</span>Verification</a>
+<a class="item" href="settings.html"><span class="ic">⚙️</span>Settings</a>
+<a class="item" href="help.html"><span class="ic">🎧</span>Help &amp; Support</a>
+<div class="divider"></div>
+<a class="item logout" href="#" onclick="logout();return false;"><span class="ic">↪</span>Log Out</a>
+</div>
+<div class="wrap">
+<h1>Bonus</h1>
+<p class="sub">Your follower bonus progress and history. Bonus is separate from Creator Pool money.</p>
+<div class="stats">
+<div class="stat"><b id="statFollowers">0</b><small>Current Followers</small></div>
+<div class="stat"><b id="statTotalPaid">R0</b><small>Total Bonus Paid</small></div>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>Current Progress</h2><span class="pill" id="nextPill">Next R2,000</span></div>
+<div class="progress-big" id="progressText">0/1000</div>
+<div class="track"><div class="fill" id="progressFill"></div></div>
+<p class="tip-note" id="progressNote">Checking your followers.</p>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>Bonus History</h2><span class="pill">Paid</span></div>
+<div id="historyList">
+<div class="empty">
+<div class="icon">🪙</div>
+<b>No bonuses paid yet</b>
+<p>When you reach 1,000 followers, your first R2,000 bonus will show here.</p>
+</div>
+</div>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>How Bonus Works</h2></div>
+<p class="tip-note">You get R2,000 for every 1,000 followers. 1,000 followers pays R2,000, 2,000 pays the next R2,000, 3,000 pays the next R2,000.</p>
+<p class="tip-note" style="margin-top:10px">Bonus and Creator Pool are separate. Bonus adds nothing to Estimated Earnings. Bonus is paid from Moviee only, from Moviee share, Pool money is not touched, so no creator loses Pool money to pay another creator bonus.</p>
+<p class="tip-note" style="margin-top:10px">A milestone that is already paid will not be paid again if your count drops and climbs back. Money already paid stays paid, there is no refund. Bonus is added to your normal payout and you withdraw everything together.</p>
+</div>
+</div>
+<script>
+var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+var BONUS_CENTS=200000;
+var store={
+get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+remove:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show')}
+function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
+function logout(){store.remove('moviee_logged_in');window.location.href='login.html'}
+function money(n){return n===0?'R0':'R'+Number(n||0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function headers(){return{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}
+function getTable(t,q){return fetch(SUPABASE_URL+'/rest/v1/'+t+'?'+q,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
+function creatorId(){
+try{
+var p=JSON.parse(store.get('moviee_profile')||'{}');
+if(p.id)return String(p.id);
+var u=JSON.parse(store.get('moviee_user')||'{}');
+var id=u.id||u.creator_id||u.user_id;
+if(id)return String(id);
+for(var k in localStorage){if(k.indexOf('auth-token')>-1){var s=JSON.parse(localStorage[k]);var user=(s.currentSession||s||{}).user;if(user&&user.id)return String(user.id)}}
+}catch(e){}
+return null;
+}
+function paintLocalProfile(){
+try{
+var profile=JSON.parse(store.get('moviee_profile')||'null');
+var user=JSON.parse(store.get('moviee_user')||'null');
+var displayName=(profile&&(profile.display_name||profile.name))||(user&&(user.channel||user.name||user.full_name))||'';
+var handle=(profile&&profile.handle)||(user&&user.handle)||'';
+if(!handle&&displayName)handle=displayName.replace(/\s/g,'');
+if(displayName){
+document.getElementById('creatorName').textContent=displayName;
+document.getElementById('creatorHandle').textContent='@'+String(handle).replace('@','');
+document.getElementById('drawerAvatar').textContent=displayName.charAt(0).toUpperCase();
+}
+return displayName;
+}catch(e){return''}
+}
+function loadProfileFromDb(cid){
+if(!cid)return;
+getTable('profiles','select=*&id=eq.'+encodeURIComponent(cid)+'&limit=1').then(function(rows){
+var p=(rows||[])[0];if(!p)return;
+var name=p.display_name||p.channel_name||p.full_name||p.name||'';
+var handle=p.handle||p.username||'';
+if(name){
+document.getElementById('creatorName').textContent=name;
+document.getElementById('creatorHandle').textContent='@'+String(handle||name.replace(/\s/g,'')).replace('@','');
+document.getElementById('drawerAvatar').textContent=name.charAt(0).toUpperCase();
+}
+});
+}
+function fmtDate(d){
+try{return d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d.toDateString()}
+}
+function renderHistory(rows){
+var box=document.getElementById('historyList');
+if(!rows||!rows.length){
+box.innerHTML='<div class="empty"><div class="icon">🪙</div><b>No bonuses paid yet</b><p>When you reach 1,000 followers, your first R2,000 bonus will show here.</p></div>';
+return;
+}
+box.innerHTML='';
+rows.forEach(function(b){
+var cents=parseFloat(b.bonus_cents);
+if(isNaN(cents))cents=BONUS_CENTS;
+var d=new Date(b.paid_at||b.created_at||0);
+var dateText=isNaN(d)?'Paid':fmtDate(d);
+var row=document.createElement('div');
+row.className='vidrow';
+var left=document.createElement('div');
+var title=document.createElement('b');
+title.textContent=(parseInt(b.milestone,10)||0).toLocaleString('en-ZA')+' followers milestone';
+var sub=document.createElement('small');
+var extra='';
+if(b.followers_at_payment!==null&&b.followers_at_payment!==undefined)extra=' • '+(parseInt(b.followers_at_payment,10)||0).toLocaleString('en-ZA')+' followers when paid';
+sub.textContent=dateText+extra+' • Paid';
+left.appendChild(title);left.appendChild(sub);
+var right=document.createElement('div');
+right.className='nums';
+var amt=document.createElement('b');
+amt.textContent=money(cents/100);
+var lab=document.createElement('small');
+lab.textContent='bonus';
+right.appendChild(amt);right.appendChild(lab);
+row.appendChild(left);row.appendChild(right);
+box.appendChild(row);
+});
+}
+function loadBonus(){
+var cid=creatorId();
+paintLocalProfile();
+loadProfileFromDb(cid);
+if(!cid){
+document.getElementById('statFollowers').textContent='0';
+document.getElementById('statTotalPaid').textContent='R0';
+document.getElementById('progressText').textContent='0/1000';
+document.getElementById('progressFill').style.width='0%';
+document.getElementById('progressNote').textContent='Log in as a creator to see your bonus progress.';
+document.getElementById('nextPill').textContent='Next R2,000';
+renderHistory([]);
+return;
+}
+var followersPromise=fetch(SUPABASE_URL+'/rest/v1/rpc/get_follow_info',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_creator_id:cid,p_viewer_id:cid})}).then(function(r){return r.ok?r.json():{count:0}}).catch(function(){return{count:0}});
+var bonusesPromise=getTable('creator_bonuses','select=creator_id,milestone,bonus_cents,followers_at_payment,status,paid_at,created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=milestone.asc&limit=10000');
+Promise.all([followersPromise,bonusesPromise]).then(function(r){
+var live=parseInt((r[0]&&r[0].count!==undefined)?r[0].count:0,10)||0;
+var bad={failed:1,cancelled:1,canceled:1,refunded:1,pending:1,chargeback:1,expired:1,rejected:1};
+var paidRows=(r[1]||[]).filter(function(b){
+var stt=String(b.status||'paid').toLowerCase();
+return !bad[stt];
+});
+var highestPaid=0;
+var totalCents=0;
+paidRows.forEach(function(b){
+var m=parseInt(b.milestone,10)||0;
+if(m>highestPaid)highestPaid=m;
+var cents=parseFloat(b.bonus_cents);
+if(isNaN(cents))cents=BONUS_CENTS;
+totalCents+=cents;
+});
+var nextUnpaid=highestPaid+1000;
+var displayTarget=1000;
+if(live>=1000)displayTarget=nextUnpaid;
+var pct=displayTarget>0?Math.min(100,Math.floor(live*100/displayTarget)):0;
+document.getElementById('statFollowers').textContent=live.toLocaleString('en-ZA');
+document.getElementById('statTotalPaid').textContent=money(totalCents/100);
+document.getElementById('progressText').textContent=live.toLocaleString('en-ZA')+'/'+displayTarget.toLocaleString('en-ZA');
+document.getElementById('progressFill').style.width=pct+'%';
+document.getElementById('nextPill').textContent='Next at '+nextUnpaid.toLocaleString('en-ZA');
+var note='';
+if(live>=nextUnpaid){
+note='You reached '+nextUnpaid.toLocaleString('en-ZA')+' followers. Your next R2,000 bonus is ready to be added to your payout by Moviee. It will show in Bonus History once paid.';
+}else{
+var need=nextUnpaid-live;
+note='You need '+need.toLocaleString('en-ZA')+' more followers to reach '+nextUnpaid.toLocaleString('en-ZA')+' and get the next R2,000 bonus.';
+if(highestPaid>=1000&&live<1000){
+note+=' Under 1,000 always shows /1000. Your '+highestPaid.toLocaleString('en-ZA')+' milestone is already marked as paid, so it will not be paid again.';
+}
+}
+document.getElementById('progressNote').textContent=note;
+renderHistory(paidRows);
+});
+}
+loadBonus();
+setInterval(loadBonus,20000);
+</script>
+</body>
+</html>
