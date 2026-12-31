@@ -55,6 +55,40 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 .vidrow small{color:var(--muted);font-size:13px}
 .vidrow .nums{text-align:right;flex-shrink:0}
 .vidrow .nums b{color:var(--accent);font-size:16px}
+.title-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.title-row h1{font-size:32px;margin-bottom:8px}
+.title-row .sub{margin-bottom:0}
+.bonus-stats{gap:12px}
+.bonus-stats .stat{border:1px solid #1E3A5F;border-radius:18px;padding:20px 8px 16px}
+.bonus-stats .stat b{color:#fff;font-size:30px;margin-bottom:4px}
+.bonus-stats .stat small{color:var(--muted);font-size:14px}
+.sic{height:34px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.milestone-card{background:linear-gradient(180deg,#0B2B33,#071C2E);border:1px solid #00E5C0;border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 0 18px rgba(0,229,192,.35)}
+.mile-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.mile-head b{font-size:20px}
+.pill-outline{border:1px solid #1F8A78;background:rgba(0,229,192,.08);color:#D9FFF6;font-size:13px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.pill-outline .star{color:var(--accent)}
+.big-progress{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.big-progress .nums{font-size:42px;font-weight:900;line-height:1}
+.big-progress .cur{color:var(--accent)}
+.big-progress .slash{color:#5A6B82}
+.big-progress .pct{color:var(--muted);font-size:16px;padding-bottom:6px}
+.milestone-card .track{height:12px;background:#123043;border:0;margin:0 0 14px}
+.milestone-card .fill{border-radius:20px}
+.info-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:#C7D2E0;margin-bottom:12px}
+.info-ic{width:22px;height:22px;flex-shrink:0;border:2px solid var(--accent);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;margin-top:1px}
+.info-row b{color:var(--accent)}
+.upcoming{font-size:13px;color:var(--muted);line-height:1.5;border-top:1px solid rgba(255,255,255,.06);padding-top:12px}
+.history-head{justify-content:flex-start;gap:12px}
+.history-head h2{font-size:20px}
+.coin-wrap{position:relative;width:150px;margin:6px auto 14px;text-align:center}
+.coin{font-size:76px;line-height:1;display:inline-block;filter:drop-shadow(0 0 14px rgba(255,201,60,.55))}
+.spark{position:absolute;color:#FFD75E;font-size:20px}
+.s1{left:8px;top:14px}
+.s2{right:10px;top:6px;font-size:24px}
+.s3{right:22px;bottom:8px;font-size:15px}
+.empty-dark{padding:8px 10px 4px}
+.empty-dark b{font-size:20px}
 </style>
 </head>
 <body>
@@ -90,33 +124,39 @@ body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
 <a class="item logout" href="#" onclick="logout();return false;"><span class="ic">↪</span>Log Out</a>
 </div>
 <div class="wrap">
-<h1>Bonus</h1>
-<p class="sub">Your follower bonus progress and history. Bonus is separate from Creator Pool money.</p>
-<div class="stats">
-<div class="stat"><b id="statFollowers">0</b><small>Current Followers</small></div>
-<div class="stat"><b id="statTotalPaid">R0</b><small>Total Bonus Paid</small></div>
+<div class="title-row">
+<svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><circle cx="17" cy="10" r="6" fill="none" stroke="#00E5C0" stroke-width="4"/><circle cx="31" cy="10" r="6" fill="none" stroke="#00E5C0" stroke-width="4"/><rect x="7" y="16" width="34" height="7" rx="2" fill="#00E5C0"/><rect x="10" y="23" width="28" height="19" rx="2" fill="#00E5C0"/><rect x="21.5" y="16" width="5" height="26" fill="#060D1A"/></svg>
+<div>
+<h1>Follower Milestones</h1>
+<p class="sub">Earn R2,000 for every 1,000 followers. Paid separately from your Creator Pool earnings.</p>
 </div>
-<div class="big-card">
-<div class="big-card-head"><h2>Current Progress</h2><span class="pill" id="nextPill">Next R2,000</span></div>
-<div class="progress-big" id="progressText">0/1000</div>
+</div>
+<div class="stats bonus-stats">
+<div class="stat">
+<div class="sic"><svg width="34" height="34" viewBox="0 0 24 24" fill="#00E5C0"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6v1H2v-1z"/><circle cx="17.5" cy="9" r="2.8" opacity=".75"/><path d="M16 14.2c3 .3 5.5 2.4 5.5 5.3v1H18v-1c0-2-.8-3.9-2-5.3z" opacity=".75"/></svg></div>
+<b id="statFollowers">0</b><small>Followers</small>
+</div>
+<div class="stat">
+<div class="sic"><svg width="32" height="32" viewBox="0 0 24 24" fill="#00E5C0"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></div>
+<b id="statTotalPaid">R0</b><small>Bonuses Earned</small>
+</div>
+</div>
+<div class="milestone-card">
+<div class="mile-head"><b id="milestoneTitle">Milestone 1 · R2,000</b><span class="pill-outline"><span class="star">★</span> <span id="targetPill">1,000 Followers</span></span></div>
+<div class="big-progress"><div class="nums"><span class="cur" id="progressCurrent">0</span> <span class="slash">/</span> <span id="progressTarget">1,000</span></div><div class="pct" id="pctText">0.0%</div></div>
 <div class="track"><div class="fill" id="progressFill"></div></div>
-<p class="tip-note" id="progressNote">Checking your followers.</p>
+<div class="info-row"><span class="info-ic">i</span><p><b id="needText">1,000 followers</b> <span id="needRest">to go to unlock your first R2,000 payout.</span></p></div>
+<p class="upcoming" id="upcomingText">Upcoming: • 2,000 followers (+R2,000) • 3,000 followers (+R2,000)</p>
 </div>
 <div class="big-card">
-<div class="big-card-head"><h2>Bonus History</h2><span class="pill">Paid</span></div>
+<div class="big-card-head history-head"><svg width="28" height="28" viewBox="0 0 24 24" fill="#00E5C0"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg><h2>Payout History</h2></div>
 <div id="historyList">
-<div class="empty">
-<div class="icon">🪙</div>
-<b>No bonuses paid yet</b>
-<p>When you reach 1,000 followers, your first R2,000 bonus will show here.</p>
+<div class="empty empty-dark">
+<div class="coin-wrap"><span class="spark s1">✦</span><span class="coin">🪙</span><span class="spark s2">✦</span><span class="spark s3">✦</span></div>
+<b>No payouts yet</b>
+<p>Your R2,000 milestone bonuses will appear here once unlocked.</p>
 </div>
 </div>
-</div>
-<div class="big-card">
-<div class="big-card-head"><h2>How Bonus Works</h2></div>
-<p class="tip-note">You get R2,000 for every 1,000 followers. 1,000 followers pays R2,000, 2,000 pays the next R2,000, 3,000 pays the next R2,000.</p>
-<p class="tip-note" style="margin-top:10px">Bonus and Creator Pool are separate. Bonus adds nothing to Estimated Earnings. Bonus is paid from Moviee only, from Moviee share, Pool money is not touched, so no creator loses Pool money to pay another creator bonus.</p>
-<p class="tip-note" style="margin-top:10px">A milestone that is already paid will not be paid again if your count drops and climbs back. Money already paid stays paid, there is no refund. Bonus is added to your normal payout and you withdraw everything together.</p>
 </div>
 </div>
 <script>
@@ -179,7 +219,7 @@ try{return d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numer
 function renderHistory(rows){
 var box=document.getElementById('historyList');
 if(!rows||!rows.length){
-box.innerHTML='<div class="empty"><div class="icon">🪙</div><b>No bonuses paid yet</b><p>When you reach 1,000 followers, your first R2,000 bonus will show here.</p></div>';
+box.innerHTML='<div class="empty empty-dark"><div class="coin-wrap"><span class="spark s1">✦</span><span class="coin">🪙</span><span class="spark s2">✦</span><span class="spark s3">✦</span></div><b>No payouts yet</b><p>Your R2,000 milestone bonuses will appear here once unlocked.</p></div>';
 return;
 }
 box.innerHTML='';
@@ -216,10 +256,15 @@ loadProfileFromDb(cid);
 if(!cid){
 document.getElementById('statFollowers').textContent='0';
 document.getElementById('statTotalPaid').textContent='R0';
-document.getElementById('progressText').textContent='0/1000';
+document.getElementById('progressCurrent').textContent='0';
+document.getElementById('progressTarget').textContent='1,000';
+document.getElementById('pctText').textContent='0.0%';
 document.getElementById('progressFill').style.width='0%';
-document.getElementById('progressNote').textContent='Log in as a creator to see your bonus progress.';
-document.getElementById('nextPill').textContent='Next R2,000';
+document.getElementById('needText').textContent='Log in as a creator';
+document.getElementById('needRest').textContent='to see your bonus progress.';
+document.getElementById('milestoneTitle').textContent='Milestone 1 · R2,000';
+document.getElementById('targetPill').textContent='1,000 Followers';
+document.getElementById('upcomingText').textContent='Upcoming: • 2,000 followers (+R2,000) • 3,000 followers (+R2,000)';
 renderHistory([]);
 return;
 }
@@ -244,23 +289,32 @@ totalCents+=cents;
 var nextUnpaid=highestPaid+1000;
 var displayTarget=1000;
 if(live>=1000)displayTarget=nextUnpaid;
-var pct=displayTarget>0?Math.min(100,Math.floor(live*100/displayTarget)):0;
+var pct=displayTarget>0?Math.min(100,live*100/displayTarget):0;
 document.getElementById('statFollowers').textContent=live.toLocaleString('en-ZA');
 document.getElementById('statTotalPaid').textContent=money(totalCents/100);
-document.getElementById('progressText').textContent=live.toLocaleString('en-ZA')+'/'+displayTarget.toLocaleString('en-ZA');
+document.getElementById('progressCurrent').textContent=live.toLocaleString('en-ZA');
+document.getElementById('progressTarget').textContent=displayTarget.toLocaleString('en-ZA');
+document.getElementById('pctText').textContent=(Math.round(pct*10)/10).toFixed(1)+'%';
 document.getElementById('progressFill').style.width=pct+'%';
-document.getElementById('nextPill').textContent='Next at '+nextUnpaid.toLocaleString('en-ZA');
-var note='';
+document.getElementById('milestoneTitle').textContent='Milestone '+(displayTarget/1000)+' · R2,000';
+document.getElementById('targetPill').textContent=displayTarget.toLocaleString('en-ZA')+' Followers';
+document.getElementById('upcomingText').textContent='Upcoming: • '+(nextUnpaid+1000).toLocaleString('en-ZA')+' followers (+R2,000) • '+(nextUnpaid+2000).toLocaleString('en-ZA')+' followers (+R2,000)';
+var needEl=document.getElementById('needText');
+var restEl=document.getElementById('needRest');
 if(live>=nextUnpaid){
-note='You reached '+nextUnpaid.toLocaleString('en-ZA')+' followers. Your next R2,000 bonus is ready to be added to your payout by Moviee. It will show in Bonus History once paid.';
+needEl.textContent='You reached '+nextUnpaid.toLocaleString('en-ZA')+' followers.';
+restEl.textContent='Your next R2,000 bonus is ready to be added to your payout by Moviee.';
 }else{
 var need=nextUnpaid-live;
-note='You need '+need.toLocaleString('en-ZA')+' more followers to reach '+nextUnpaid.toLocaleString('en-ZA')+' and get the next R2,000 bonus.';
+needEl.textContent=need.toLocaleString('en-ZA')+(need===1?' follower':' followers');
 if(highestPaid>=1000&&live<1000){
-note+=' Under 1,000 always shows /1000. Your '+highestPaid.toLocaleString('en-ZA')+' milestone is already marked as paid, so it will not be paid again.';
+restEl.textContent='to go to your next R2,000 payout at '+nextUnpaid.toLocaleString('en-ZA')+' followers. Your '+highestPaid.toLocaleString('en-ZA')+' milestone is already paid and will not be paid again.';
+}else if(highestPaid===0){
+restEl.textContent='to go to unlock your first R2,000 payout.';
+}else{
+restEl.textContent='to go to unlock your next R2,000 payout.';
 }
 }
-document.getElementById('progressNote').textContent=note;
 renderHistory(paidRows);
 });
 }
