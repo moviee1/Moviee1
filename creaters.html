@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moviee Creator Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#00E5C0;--bg:#060D1A;--panel:#071224;--card:#0A1930;--muted:#B0B8C5}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
+.topbar{background:#0A1428;padding:10px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #16233d;position:sticky;top:0;z-index:20}
+.burger{width:46px;height:46px;border-radius:50%;background:#fff;color:#000;border:0;font-size:20px;cursor:pointer;flex-shrink:0}
+.logo{display:flex;align-items:center;line-height:0;text-decoration:none}
+.logo svg{height:38px;width:38px;display:block}
+.top-right{margin-left:auto;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.06em}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
+.overlay.show{display:block}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:86%;max-width:340px;background:var(--panel);border-radius:22px;z-index:40;transform:translateX(-110%);transition:.3s;overflow-y:auto;padding:18px}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #1e2f4d}
+.drawer-head .logo svg{height:34px;width:34px}
+.close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.creator{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #1e2f4d}
+.avatar{width:52px;height:52px;border-radius:50%;background:#0E2F3D;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.creator b{display:block;font-size:17px}
+.creator small{color:var(--muted);font-size:13px}
+.section{font-size:14px;font-weight:900;margin:20px 0 8px}
+.item{display:flex;align-items:center;gap:14px;padding:13px 4px;color:#E8EEF7;text-decoration:none;font-size:16px;border-radius:10px}
+.item:active{background:#0A1E38}
+.item .ic{width:24px;text-align:center;font-size:18px;color:#C7D2E0}
+.divider{height:1px;background:#1e2f4d;margin:16px 0 4px}
+.logout{color:#FF6B6B !important}
+.logout .ic{color:#FF6B6B}
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px 30px}
+.wrap h1{font-size:30px;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+.tip-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.stat{background:var(--card);border-radius:16px;padding:18px 8px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--accent);font-weight:900;margin-bottom:6px}
+.stat small{color:#D6DEEA;font-size:13px;line-height:1.3;display:block}
+.big-card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
+.big-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.big-card-head h2{font-size:18px;color:#fff}
+.pill{background:#12325E;color:#7EC8FF;font-size:12px;font-weight:800;padding:7px 12px;border-radius:20px}
+.empty{text-align:center;padding:18px 10px 8px}
+.empty .icon{font-size:36px;color:var(--accent);margin-bottom:12px}
+.empty b{display:block;font-size:17px;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:14px}
+.upload-btn{display:inline-block;margin-top:16px;background:var(--accent);color:#000;font-weight:900;padding:13px 20px;border-radius:12px;text-decoration:none;font-size:15px}
+.tip-note{color:var(--muted);font-size:13px;line-height:1.5}
+.avail-amount{font-size:36px;font-weight:900;color:var(--accent);margin:4px 0 8px}
+.avail-break{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.withdraw-btn{display:block;width:100%;background:var(--accent);color:#000;font-weight:900;padding:15px;border-radius:12px;border:0;font-size:16px;cursor:pointer;margin-top:6px}
+.withdraw-btn:disabled{background:#1E2F4D;color:#7A8AA0;cursor:not-allowed}
+.vidrow{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#071224;border:1px solid #1c304a;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left}
+.vidrow b{display:block;font-size:15px;line-height:1.35}
+.vidrow small{color:var(--muted);font-size:13px}
+.vidrow .nums{text-align:right;flex-shrink:0}
+.vidrow .nums b{color:var(--accent);font-size:16px}
+</style>
+</head>
+<body>
+<div class="topbar">
+<button class="burger" onclick="openMenu()">☰</button>
+<a href="welcome.html" class="logo" aria-label="Moviee home"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></a>
+<div class="top-right">CREATOR</div>
+</div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="drawer" id="drawer">
+<div class="drawer-head">
+<div class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moviee logo"><path d="M22 14 L86 50 L22 86 Z M40 33 L63 50 L40 67 Z" fill="#00E5C0" fill-rule="evenodd" stroke="#00E5C0" stroke-width="6" stroke-linejoin="round"/></svg></div>
+<button class="close" onclick="closeMenu()">×</button>
+</div>
+<div class="creator">
+<div class="avatar" id="drawerAvatar">👤</div>
+<div><b id="creatorName">Creator Name</b><small id="creatorHandle">@username</small></div>
+</div>
+<div class="section">MAIN MENU</div>
+<a class="item" href="creator.html"><span class="ic">▦</span>Dashboard</a>
+<a class="item" href="my-content.html"><span class="ic">🎞️</span>My Content</a>
+<a class="item" href="upload.html"><span class="ic">⬆️</span>Upload Content</a>
+<a class="item" href="bonus.html"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-label="Bonus" style="vertical-align:middle"><ellipse cx="12" cy="19" rx="8" ry="3" fill="#E8A317" stroke="#8A6100" stroke-width="1"/><ellipse cx="12" cy="15.5" rx="8" ry="3" fill="#FFC93C" stroke="#8A6100" stroke-width="1"/><ellipse cx="12" cy="12" rx="8" ry="3" fill="#FFD75E" stroke="#8A6100" stroke-width="1"/><polygon points="12,3.2 13,6.2 16.2,6.2 13.6,8.1 14.6,11.2 12,9.3 9.4,11.2 10.4,8.1 7.8,6.2 11,6.2" fill="#FFF3B0" stroke="#8A6100" stroke-width="0.8" stroke-linejoin="round"/></svg></span>Bonus</a>
+<a class="item" href="analytics.html"><span class="ic">📊</span>Analytics</a>
+<a class="item" href="create-ads.html"><span class="ic">📣</span>Create Ad</a>
+<div class="divider"></div>
+<div class="section">ACCOUNT</div>
+<a class="item" href="profile.html"><span class="ic">👤</span>Creator Profile</a>
+<a class="item" href="verification.html"><span class="ic">✔️</span>Verification</a>
+<a class="item" href="settings.html"><span class="ic">⚙️</span>Settings</a>
+<a class="item" href="help.html"><span class="ic">🎧</span>Help &amp; Support</a>
+<div class="divider"></div>
+<a class="item logout" href="#" onclick="logout();return false;"><span class="ic">↪</span>Log Out</a>
+</div>
+<div class="wrap">
+<h1>Creator Dashboard</h1>
+<p class="sub">Welcome back! Here's an overview of your channel's performance.</p>
+<div class="stats">
+<div class="stat"><b id="statViews">0</b><small>Total Views</small></div>
+<div class="stat"><b id="statHours">0h</b><small>Watch Hours</small></div>
+<div class="stat"><b id="statEarnings">R0</b><small>Estimated Earnings</small></div>
+<div class="stat"><b id="statFollowers">0</b><small>Total Followers</small></div>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>Available Balance</h2><span class="pill" id="eligPill">Checking</span></div>
+<div class="avail-amount" id="availBalance">R0</div>
+<p class="tip-note">Pool share plus tips, minus Paid Out and Pending. You can withdraw when you reach R200 and 30 days have passed since your first upload.</p>
+<div class="avail-break">
+<div class="stat"><b id="availPending">R0</b><small>Pending</small></div>
+<div class="stat"><b id="availEarned">R0</b><small>Total Earned</small></div>
+<div class="stat"><b id="availPaid">R0</b><small>Paid Out</small></div>
+</div>
+<button class="withdraw-btn" id="withdrawBtn" disabled>Checking</button>
+<p class="tip-note" id="availNote" style="margin-top:10px">Checking your balance and your 30 days.</p>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>Tips</h2><span class="pill">Private</span></div>
+<div class="tip-stats">
+<div class="stat"><b id="tipBalance">R0</b><small>Tip Balance</small></div>
+<div class="stat"><b id="tipsMonth">0</b><small>Tips This Month</small></div>
+</div>
+<p class="tip-note" id="tipNote">No tips yet this month. Tip Balance is your 75% share and it is counted inside Estimated Earnings and Available Balance above. Only you can see this on your dashboard.</p>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>Performance Overview</h2><span class="pill">Creator Pool</span></div>
+<div class="empty">
+<div class="icon">📈</div>
+<p id="perfText">Your performance data will appear here.</p>
+</div>
+</div>
+<div class="big-card">
+<div class="big-card-head"><h2>Your Content</h2></div>
+<div id="contentList">
+<div class="empty">
+<div class="icon">🎬</div>
+<b>No videos uploaded yet</b>
+<p>Upload your first video to get started.</p>
+<a class="upload-btn" href="upload.html">⬆️ Upload Video</a>
+</div>
+</div>
+</div>
+</div>
+<script>
+var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
+var MIN_WITHDRAW=200;
+var WAIT_DAYS=30;
+var store={
+get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+remove:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show')}
+function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
+function logout(){store.remove('moviee_logged_in');window.location.href='login.html'}
+function money(n){return n===0?'R0':'R'+Number(n||0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function headers(){return{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}
+function getTable(t,q){return fetch(SUPABASE_URL+'/rest/v1/'+t+'?'+q,{headers:headers()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
+function creatorId(){
+try{
+var p=JSON.parse(store.get('moviee_profile')||'{}');
+if(p.id)return String(p.id);
+var u=JSON.parse(store.get('moviee_user')||'{}');
+var id=u.id||u.creator_id||u.user_id;
+if(id)return String(id);
+for(var k in localStorage){if(k.indexOf('auth-token')>-1){var s=JSON.parse(localStorage[k]);var user=(s.currentSession||s||{}).user;if(user&&user.id)return String(user.id)}}
+}catch(e){}
+return null;
+}
+function paintLocalProfile(){
+try{
+var profile=JSON.parse(store.get('moviee_profile')||'null');
+var user=JSON.parse(store.get('moviee_user')||'null');
+var displayName=(profile&&(profile.display_name||profile.name))||(user&&(user.channel||user.name||user.full_name))||'';
+var handle=(profile&&profile.handle)||(user&&user.handle)||'';
+if(!handle&&displayName)handle=displayName.replace(/\s/g,'');
+if(displayName){
+document.getElementById('creatorName').textContent=displayName;
+document.getElementById('creatorHandle').textContent='@'+String(handle).replace('@','');
+document.getElementById('drawerAvatar').textContent=displayName.charAt(0).toUpperCase();
+}
+return displayName;
+}catch(e){return''}
+}
+function loadProfileFromDb(cid){
+if(!cid)return;
+getTable('profiles','select=*&id=eq.'+encodeURIComponent(cid)+'&limit=1').then(function(rows){
+var p=(rows||[])[0];if(!p)return;
+var name=p.display_name||p.channel_name||p.full_name||p.name||'';
+var handle=p.handle||p.username||'';
+if(name){
+document.getElementById('creatorName').textContent=name;
+document.getElementById('creatorHandle').textContent='@'+String(handle||name.replace(/\s/g,'')).replace('@','');
+document.getElementById('drawerAvatar').textContent=name.charAt(0).toUpperCase();
+}
+});
+}
+function tipsPromise(cid){
+if(!cid)return Promise.resolve({balance:0,monthCount:0});
+return getTable('creator_tips','select=creator_share_cents,amount_cents,created_at,status&creator_id=eq.'+encodeURIComponent(cid)+'&limit=10000').then(function(rows){
+if(!rows||!rows.length)return{balance:0,monthCount:0};
+var balanceCents=0,monthCount=0,now=new Date();
+rows.forEach(function(t){
+var stt=String(t.status||'paid').toLowerCase();
+if(stt!=='paid'&&stt!=='succeeded'&&stt!=='completed')return;
+var share=parseFloat(t.creator_share_cents);
+if(isNaN(share))share=(parseFloat(t.amount_cents)||0)*0.75;
+balanceCents+=share;
+var d=new Date(t.created_at||0);
+if(!isNaN(d)&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())monthCount+=1;
+});
+return{balance:balanceCents/100,monthCount:monthCount};
+}).catch(function(){return{balance:0,monthCount:0}});
+}
+var availableNow=0;
+var canWithdrawNow=false;
+var verificationStatus='not_verified';
+function loadVerificationStatus(cid){
+var fallback='not_verified';
+try{
+var s=JSON.parse(store.get('moviee_verification')||'{}');
+if(s.adminApproved===true||s.status==='approved')fallback='approved';
+else if(s.status==='pending')fallback='pending';
+}catch(e){}
+if(!cid)return Promise.resolve(fallback);
+var phone='';
+try{var u=JSON.parse(store.get('moviee_user')||'{}');phone=u.phone||'';}catch(e){}
+return getTable('creator_verifications','select=status&user_id=eq.'+encodeURIComponent(cid)+'&order=created_at.desc&limit=1').then(function(rows){
+if(rows&&rows.length&&rows[0].status)return String(rows[0].status).toLowerCase();
+if(phone){
+return getTable('creator_verifications','select=status&phone=eq.'+encodeURIComponent(phone)+'&order=created_at.desc&limit=1').then(function(rows2){
+if(rows2&&rows2.length&&rows2[0].status)return String(rows2[0].status).toLowerCase();
+return fallback;
+});
+}
+return fallback;
+}).catch(function(){return fallback});
+}
+function fmtDate(d){
+try{return d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d.toDateString()}
+}
+function renderAvailable(totalEarned,requested,paid,available,firstDateStr){
+availableNow=Math.max(0,available||0);
+canWithdrawNow=false;
+document.getElementById('availBalance').textContent=money(availableNow);
+document.getElementById('availPending').textContent=money(requested||0);
+document.getElementById('availEarned').textContent=money(totalEarned||0);
+document.getElementById('availPaid').textContent=money(paid||0);
+var btn=document.getElementById('withdrawBtn');
+var note=document.getElementById('availNote');
+var pill=document.getElementById('eligPill');
+var firstDate=firstDateStr?new Date(firstDateStr):null;
+if(!firstDate||isNaN(firstDate)){
+btn.disabled=true;
+btn.textContent='Upload a video to start';
+pill.textContent='Not started';
+note.textContent='Your 30 days start on your first upload date. Upload your first video to start counting.';
+return;
+}
+if(verificationStatus==='pending'){
+btn.disabled=true;
+btn.textContent='Verification pending';
+pill.textContent='Pending approval';
+note.textContent='Your verification documents are with Moviee admin. You can still upload and publish videos. You can withdraw your full balance from R200 after approval and after your 30 days. Available now: '+money(availableNow)+'.';
+return;
+}
+if(verificationStatus!=='approved'){
+btn.disabled=false;
+btn.textContent='Verify to withdraw';
+pill.textContent='Verify first';
+note.textContent='Verification is once only, for your first withdrawal. Press the button to add your name, surname, ID picture and 3 months bank statement. Once approved, you can withdraw your full balance from R200 for life without sending documents again. Available now: '+money(availableNow)+'.';
+return;
+}
+var now=new Date();
+var days=Math.floor((now-firstDate)/86400000);
+var eligibleDate=new Date(firstDate.getTime()+WAIT_DAYS*86400000);
+if(days<WAIT_DAYS){
+var left=WAIT_DAYS-days;
+btn.disabled=true;
+btn.textContent='Withdraw after 30 days';
+pill.textContent=left+(left===1?' day left':' days left');
+note.textContent='First upload: '+fmtDate(firstDate)+'. You can withdraw from '+fmtDate(eligibleDate)+' if your balance is R200 or more. Available now: '+money(availableNow)+'.';
+return;
+}
+if(availableNow<MIN_WITHDRAW){
+var need=MIN_WITHDRAW-availableNow;
+btn.disabled=true;
+btn.textContent='Reach R200 to withdraw';
+pill.textContent='Need '+money(need);
+note.textContent='Your 30 days are done. You need '+money(need)+' more to reach the R200 minimum. Available now: '+money(availableNow)+'.';
+return;
+}
+canWithdrawNow=true;
+btn.disabled=false;
+btn.textContent='Withdraw '+money(availableNow);
+pill.textContent='Ready';
+note.textContent='You reached R200 and 30 days have passed since '+fmtDate(firstDate)+'. Tap Withdraw to request payout to your bank.';
+}
+document.getElementById('withdrawBtn').addEventListener('click',function(){
+var btn=this;
+if(verificationStatus==='pending'){alert('Your verification is still pending approval.');return}
+if(verificationStatus!=='approved'){window.location.href='verification.html?next=withdraw';return}
+if(!canWithdrawNow)return;
+var amt=availableNow;
+if(amt<MIN_WITHDRAW){alert('Minimum withdrawal is R200.');return}
+if(!confirm('Withdraw '+money(amt)+'? This amount will move to Pending and cannot be withdrawn again.'))return;
+btn.disabled=true;
+btn.textContent='Requesting';
+fetch(SUPABASE_URL+'/rest/v1/rpc/request_creator_withdrawal',{
+method:'POST',
+headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+body:JSON.stringify({p_creator_id:creatorId(),p_amount_cents:Math.round(amt*100)})
+}).then(function(r){
+return r.json().catch(function(){return{}}).then(function(j){
+if(r.ok){alert('Withdrawal requested. It is now Pending.')}
+else{alert('Server blocked this withdrawal: '+(j.message||'amount is above your available balance or the 30 days are not finished.'))}
+loadDashboard();
+});
+}).catch(function(){alert('No connection. Try again.');loadDashboard()});
+});
+function renderContent(videos,byVideo){
+var box=document.getElementById('contentList');
+if(!videos||!videos.length){
+box.innerHTML='<div class="empty"><div class="icon">🎬</div><b>No videos uploaded yet</b><p>Upload your first video to get started.</p><a class="upload-btn" href="upload.html">⬆️ Upload Video</a></div>';
+return;
+}
+box.innerHTML='';
+videos.forEach(function(vid){
+var g=byVideo[String(vid.id||'')]||{views:0,sec:0,points:0};
+var row=document.createElement('div');
+row.className='vidrow';
+var left=document.createElement('div');
+var title=document.createElement('b');
+title.textContent=vid.title||'Untitled video';
+var sub=document.createElement('small');
+sub.textContent='Watch hours '+((g.sec||0)/3600).toFixed(2)+'h • '+numPoints(g.points)+' points';
+left.appendChild(title);left.appendChild(sub);
+var right=document.createElement('div');
+right.className='nums';
+var vn=document.createElement('b');
+vn.textContent=g.views.toLocaleString('en-ZA');
+var vs=document.createElement('small');
+vs.textContent='views';
+right.appendChild(vn);right.appendChild(vs);
+row.appendChild(left);row.appendChild(right);
+row.onclick=function(){window.location.href='player.html?id='+encodeURIComponent(vid.id||'')};
+box.appendChild(row);
+});
+}
+function numPoints(n){
+var v=parseFloat(n||0)||0;
+return (Math.round(v*10)/10).toLocaleString('en-ZA');
+}
+function loadDashboard(){
+var cid=creatorId();
+paintLocalProfile();
+loadProfileFromDb(cid);
+if(!cid){
+document.getElementById('statViews').textContent='0';
+document.getElementById('statHours').textContent='0h';
+document.getElementById('statEarnings').textContent='R0';
+document.getElementById('statFollowers').textContent='0';
+document.getElementById('perfText').textContent='Log in as a creator to see your views from the player.';
+document.getElementById('tipBalance').textContent='R0';
+document.getElementById('tipsMonth').textContent='0';
+renderAvailable(0,0,0,0,null);
+return;
+}
+var allStatsPromise=getTable('creator_stats','select=creator_id,total_views,qualified_views,total_seconds,qualified_seconds,watch_hours,points&limit=10000');
+var videoStatsPromise=getTable('video_stats','select=video_id,total_views,qualified_views,total_seconds,watch_hours,points&creator_id=eq.'+encodeURIComponent(cid)+'&limit=10000');
+var videosPromise=getTable('videos','select=id,title,created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=created_at.desc&limit=100');
+var firstPromise=getTable('videos','select=created_at&creator_id=eq.'+encodeURIComponent(cid)+'&order=created_at.asc&limit=1');
+var payoutsPromise=getTable('creator_payouts','select=amount_cents,status&creator_id=eq.'+encodeURIComponent(cid)+'&limit=10000');
+var tipsDataPromise=tipsPromise(cid);
+var paymentsPromise=getTable('payments','select=*&order=created_at.desc&limit=1000');
+var followersPromise=fetch(SUPABASE_URL+'/rest/v1/rpc/get_follow_info',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_creator_id:cid,p_viewer_id:cid})}).then(function(r){return r.ok?r.json():{count:0}}).catch(function(){return{count:0}});
+var verificationPromise=loadVerificationStatus(cid);
+Promise.all([allStatsPromise,videoStatsPromise,videosPromise,firstPromise,payoutsPromise,tipsDataPromise,paymentsPromise,followersPromise,verificationPromise]).then(function(r){
+verificationStatus=r[8]||'not_verified';
+try{
+var sv=JSON.parse(store.get('moviee_verification')||'{}');
+sv.status=verificationStatus;
+if(verificationStatus==='approved')sv.adminApproved=true;
+store.set('moviee_verification',JSON.stringify(sv));
+}catch(e){}
+var videos=r[2]||[];
+var firstRow=(r[3]||[])[0]||null;
+var firstDateStr=firstRow?firstRow.created_at:null;
+var tipsData=r[5]||{balance:0,monthCount:0};
+var tipsBalance=parseFloat(tipsData.balance||0)||0;
+var followersCount=(r[7]&&r[7].count!==undefined)?(parseInt(r[7].count,10)||0):0;
+var st=null;
+(r[0]||[]).forEach(function(row){if(String(row.creator_id||'')===String(cid))st=row;});
+st=st||{};
+var totalViews=parseInt(st.total_views||0,10)||0;
+var qViews=parseInt(st.qualified_views||0,10)||0;
+var totalSec=parseFloat(st.total_seconds||0)||0;
+var qSec=parseFloat(st.qualified_seconds||0)||0;
+var watchHours=parseFloat(st.watch_hours);
+if(isNaN(watchHours))watchHours=totalSec/3600;
+var myPoints=(st.points!==undefined&&st.points!==null)?parseFloat(st.points)||0:Math.floor(qSec/60);
+var totalPointsAll=(r[0]||[]).reduce(function(a,x){return a+((x.points!==undefined&&x.points!==null)?parseFloat(x.points)||0:Math.floor((parseFloat(x.qualified_seconds)||0)/60))},0);
+var nowD=new Date();
+var firstD=firstDateStr?new Date(firstDateStr):null;
+var cycStart,cycEnd;
+if(firstD&&!isNaN(firstD)){
+var idxC=Math.floor((nowD-firstD)/(30*86400000));
+if(idxC<0)idxC=0;
+cycStart=new Date(firstD.getTime()+idxC*30*86400000);
+cycEnd=new Date(cycStart.getTime()+30*86400000);
+}else{
+cycStart=nowD;
+cycEnd=new Date(nowD.getTime()+30*86400000);
+}
+var badStatus={failed:1,cancelled:1,canceled:1,refunded:1,pending:1,chargeback:1,expired:1};
+var subIncome=(r[6]||[]).filter(function(x){
+if(badStatus[String(x.status||'').toLowerCase()])return false;
+var t=new Date(x.paid_at||x.created_at);
+return t>=cycStart&&t<cycEnd;
+}).reduce(function(a,x){
+if(x.amount_cents!==undefined&&x.amount_cents!==null)return a+(parseFloat(x.amount_cents)||0)/100;
+return a+(parseFloat(x.amount||0)||0);
+},0);
+var poolTotal=subIncome*0.60;
+var poolShare=totalPointsAll>0?(poolTotal*myPoints/totalPointsAll):0;
+var cycleText='';
+if(firstD&&!isNaN(firstD)){cycleText=' Cycle: '+fmtDate(cycStart)+' to '+fmtDate(cycEnd)+'.';}
+var totalEarned=poolShare+tipsBalance;
+var requested=0,paid=0;
+(r[4]||[]).forEach(function(x){
+var amt=(parseFloat(x.amount_cents||0)||0)/100;
+var stt=String(x.status||'pending').toLowerCase();
+if(stt==='paid'||stt==='completed')paid+=amt;
+else if(stt==='failed'||stt==='rejected'||stt==='cancelled')return;
+else requested+=amt;
+});
+var available=Math.max(0,totalEarned-paid-requested);
+document.getElementById('statViews').textContent=totalViews.toLocaleString('en-ZA');
+document.getElementById('statHours').textContent=((Math.round(watchHours*100))/100)+'h';
+document.getElementById('statEarnings').textContent=money(totalEarned);
+document.getElementById('statFollowers').textContent=followersCount.toLocaleString('en-ZA');
+document.getElementById('tipBalance').textContent=money(tipsBalance);
+document.getElementById('tipsMonth').textContent=tipsData.monthCount||0;
+if((tipsData.monthCount||0)>0){
+document.getElementById('tipNote').textContent=tipsData.monthCount+(tipsData.monthCount===1?' person tipped':' people tipped')+' you this month. Tip Balance is your 75% share and it is counted inside Estimated Earnings and Available Balance above.';
+}else{
+document.getElementById('tipNote').textContent='No tips yet this month. Tip Balance is your 75% share and it is counted inside Estimated Earnings and Available Balance above. Only you can see this on your dashboard.';
+}
+var extraText=' '+qViews.toLocaleString('en-ZA')+' qualified views ('+Math.round(qSec)+' qualified seconds). '+followersCount.toLocaleString('en-ZA')+' total followers.';
+if(totalPointsAll>0){
+document.getElementById('perfText').textContent=numPoints(myPoints)+' points of '+numPoints(totalPointsAll)+' total points. Subscription income '+money(subIncome)+'. Pool is 60% = '+money(poolTotal)+'. Your pool share '+money(poolShare)+' plus tips '+money(tipsBalance)+' = '+money(totalEarned)+'. Points only count when a paying subscriber watches at least 1 minute in a session. 1 minute = 1 point.'+extraText+cycleText;
+}else if(totalViews>0){
+document.getElementById('perfText').textContent=totalViews.toLocaleString('en-ZA')+' views and '+watchHours.toFixed(2)+' watch hours in total. No points yet. Points only count when a paying subscriber watches at least 1 minute in a session.'+extraText;
+}else{
+document.getElementById('perfText').textContent='No views yet. When a paying subscriber watches your video for at least 1 minute in a session, you will earn points for the Creator Pool.'+extraText;
+}
+var byVideo={};
+(r[1]||[]).forEach(function(x){
+byVideo[String(x.video_id||'')]={views:parseInt(x.total_views||0,10)||0,sec:parseFloat(x.total_seconds||0)||0,points:parseFloat(x.points||0)||0};
+});
+renderContent(videos,byVideo);
+renderAvailable(totalEarned,requested,paid,available,firstDateStr);
+});
+}
+loadDashboard();
+setInterval(loadDashboard,20000);
+</script>
+</body>
+</html>
