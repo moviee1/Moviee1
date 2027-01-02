@@ -712,8 +712,6 @@ document.getElementById("avatar").textContent=(creator||shownHandle||"C").charAt
 document.getElementById("tipCreatorName").textContent="@"+(shownHandle||"creator");
 }
 function paintProfileFallback(){
-if(!creator)creator="Creator";
-if(!shownHandle)shownHandle="creator";
 paintCreator();
 }
 function applyVideo(vid){
@@ -753,7 +751,7 @@ if(!creatorId){paintProfileFallback();return;}
 sendRpc('get_public_profile',{p_id:creatorId},false).then(function(rows){
 var p=(rows||[])[0];if(!p)return;
 creator=p.display_name||creator;
-if(!shownHandle)shownHandle=cleanHandle(p.display_name||"");
+shownHandle=cleanHandle(p.display_name||shownHandle||"");
 paintCreator();renderSubs();
 }).catch(function(err){logErr('creator profile failed',err&&err.message)});
 }
