@@ -228,7 +228,7 @@ h1{font-size:20px}
 <div id="recBox"><h2>Recommended videos</h2><div class="grid" id="grid"></div></div>
 </div>
 <script>
-  var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
 var TIP_PAYSTACK_PUBLIC_KEY="";
 var TIP_CREATOR_SUBACCOUNT="";
@@ -750,12 +750,12 @@ checkSubscription();loadViewerPlan();ensureAdSettings();ensureAds();loadCreatorP
 }
 function loadCreatorProfile(){
 if(!creatorId){paintProfileFallback();return;}
-getTable("profiles","select=*&id=eq."+encodeURIComponent(creatorId)+"&limit=1").then(function(rows){
+sendRpc('get_public_profile',{p_id:creatorId},false).then(function(rows){
 var p=(rows||[])[0];if(!p)return;
-creator=p.display_name||p.channel_name||p.full_name||p.name||creator;
+creator=p.display_name||creator;
 if(!shownHandle)shownHandle=cleanHandle(p.display_name||"");
 paintCreator();renderSubs();
-});
+}).catch(function(err){logErr('creator profile failed',err&&err.message)});
 }
 function loadDbCounts(){
 var vidKey=currentVideo&&(vidId(currentVideo)||videoId);
