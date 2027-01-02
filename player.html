@@ -228,7 +228,7 @@ h1{font-size:20px}
 <div id="recBox"><h2>Recommended videos</h2><div class="grid" id="grid"></div></div>
 </div>
 <script>
-var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
+  var SUPABASE_URL="https://rgxljpmgfvhrzqkdcfoo.supabase.co";
 var SUPABASE_KEY="sb_publishable_MANQ0UQnkReEK_XLfAgfiA_LZzfLu7t";
 var TIP_PAYSTACK_PUBLIC_KEY="";
 var TIP_CREATOR_SUBACCOUNT="";
@@ -242,8 +242,6 @@ function parseKey(k){try{return JSON.parse(store.get(k)||"null")}catch(e){return
 function headers(){
 var h={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
 try{
-var t=(typeof getAccessToken==="function")?getAccessToken():"";
-if(t)h["Authorization"]="Bearer "+t;
 var ph=localStorage.getItem("moviee_phone_token")||"";
 if(ph)h["x-phone-session"]=ph;
 }catch(e){}
